@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420">
+<defs><linearGradient id="bg" x2="1" y2="1"><stop stop-color="#1a2c42"/><stop offset="1" stop-color="#0b1421"/></linearGradient><linearGradient id="skin" x2="0" y2="1"><stop stop-color="#f0bd91"/><stop offset="1" stop-color="#c9805d"/></linearGradient></defs>
+<rect width="420" height="420" rx="28" fill="url(#bg)"/><path d="M70 354H350" stroke="#62788f" stroke-width="10" stroke-linecap="round"/>
+<circle cx="210" cy="75" r="34" fill="url(#skin)" stroke="#f5d0b1" stroke-width="5"/><path d="M166 119Q210 104 254 119L275 242L249 285H171L145 242Z" fill="#273d55" stroke="#8ca2b8" stroke-width="5"/>
+<path d="M160 135L130 226L143 274" stroke="url(#skin)" stroke-width="24" stroke-linecap="round" fill="none"/><path d="M260 135L290 226L277 274" stroke="url(#skin)" stroke-width="24" stroke-linecap="round" fill="none"/>
+<path d="M143 274L143 318M277 274L277 318" stroke="url(#skin)" stroke-width="23" stroke-linecap="round"/>
+<path d="M173 280H247" stroke="#a9bacb" stroke-width="9" stroke-linecap="round"/><path d="M85 312H335" stroke="#d0dbe5" stroke-width="11" stroke-linecap="round"/><rect x="72" y="292" width="22" height="40" rx="7" fill="#8fa4b9"/><rect x="326" y="292" width="22" height="40" rx="7" fill="#8fa4b9"/>
+<path d="M101 254Q118 221 139 247" stroke="#ef6e69" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M126 235L139 247L143 229" stroke="#ef6e69" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="210" y="390" fill="#9cb1c7" text-anchor="middle" font-family="Arial" font-size="17">PEGADA PRONADA</text>
+</svg>
