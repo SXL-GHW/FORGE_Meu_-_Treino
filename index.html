@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#0b1220"><meta name="description" content="Seu plano de treino semanal, com acompanhamento de séries e descanso.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css"><title>Meu Treino</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="assets/icon.svg" type="image/svg+xml"><link rel="stylesheet" href="styles.css?v=2"><title>Meu Treino</title>
 </head>
 <body>
 <header class="topbar"><div class="brand"><div class="brand-icon">✦</div><div><small>SEU PLANO DE TREINO</small><strong>FORGE<span>.</span></strong></div></div><button id="installBtn" class="install hidden">＋ Instalar</button></header>
@@ -12,7 +12,11 @@
 <div id="days" class="days"></div>
 <section id="workout" class="workout hidden"><button id="backBtn" class="back">← Semana</button><div id="workoutHead"></div><div id="exerciseList"></div><div class="finish-wrap"><button id="finishBtn" class="finish">Concluir treino ✓</button></div></section>
 </main>
-<nav class="bottom-nav"><span class="active">▦<small>Treinos</small></span><span>◷<small>Progresso</small></span><span>⚙<small>Ajustes</small></span></nav>
+<nav class="bottom-nav" aria-label="Navegação principal">
+<button class="nav-item active" type="button" data-view="treinos">▦<small>Treinos</small></button>
+<button class="nav-item" type="button" data-view="progresso">◷<small>Progresso</small></button>
+<button class="nav-item" type="button" data-view="ajustes">⚙<small>Ajustes</small></button>
+</nav><section id="extraView" class="extra-view hidden" aria-live="polite"></section>
 <div id="timer" class="timer hidden"><div><small>DESCANSO</small><strong id="timerValue">00:60</strong></div><button id="timerClose">Fechar</button></div>
-<script src="app.js"></script>
+<script src="app.js?v=2"></script>
 </body></html>
