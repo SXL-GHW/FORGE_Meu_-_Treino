@@ -1,0 +1,439 @@
+const $ = (selector) => document.querySelector(selector);
+const safeRead = (key, fallback) => {
+  try { const raw = localStorage.getItem(key); return raw ? JSON.parse(raw) : fallback; }
+  catch { return fallback; }
+};
+const uid = (prefix='ex') => `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,7)}`;
+
+const ex = (uidValue, name, series, reps, muscle, rest, tip, image, kind='strength') => ({uid:uidValue,name,series,reps,muscle,rest,tip,image,kind,individual:false});
+const day = (id,name,sub,focus,items,color='#55a8ff') => ({id,name,sub,focus,items,color,duration:'~ 60 min'});
+
+const DEFAULT_WORKOUTS = [
+ day(1,'Superiores A','Peito, costas, ombros, bíceps e tríceps','Força e volume de membros superiores.',[
+  ex('d1-e1','Supino reto (máquina)',3,'10–12','Peito','45–75 s','Mantenha as escápulas apoiadas e empurre sem travar os cotovelos.','chest-press'),
+  ex('d1-e2','Puxada frontal (pegada aberta)',3,'10–12','Costas','45–75 s','Puxe a barra em direção à parte alta do peito, sem balançar o tronco.','lat-pulldown'),
+  ex('d1-e3','Remada baixa (cabo)',3,'12','Costas','45–75 s','Puxe os cotovelos para trás e controle a volta.','seated-row'),
+  ex('d1-e4','Supino inclinado (halteres)',3,'12','Peito','45–75 s','Desça os halteres com controle e mantenha os punhos alinhados.','incline-press'),
+  ex('d1-e5','Elevação lateral (ombros)',3,'15','Ombros','45–75 s','Eleve até a linha dos ombros sem impulso.','lateral-raise'),
+  ex('d1-e6','Tríceps na polia (corda)',3,'12','Tríceps','45–75 s','Mantenha os cotovelos próximos ao tronco.','triceps-pushdown'),
+  ex('d1-e7','Rosca direta (bíceps)',3,'12','Bíceps','45–75 s','Evite balançar o corpo e controle a descida.','barbell-curl'),
+  ex('d1-e8','Rosca de punho (barra ou halteres)',3,'15','Antebraço • flexores','45–60 s','Apoie os antebraços nas coxas, deixe os punhos livres e flexione somente os punhos.','wrist-curl')
+ ],'#55a8ff'),
+ day(2,'Inferiores A','Ênfase em quadríceps','Fortalecimento de quadríceps e membros inferiores.',[
+  ex('d2-e1','Agachamento (Smith)',3,'10','Quadríceps','60–90 s','Mantenha os pés firmes e desça até a amplitude confortável.','smith-squat'),
+  ex('d2-e2','Leg press 45°',3,'12','Quadríceps','60–90 s','Não tire o quadril do encosto nem trave os joelhos.','leg-press'),
+  ex('d2-e3','Cadeira extensora',3,'12','Quadríceps','60–90 s','Suba e desça de forma controlada.','leg-extension'),
+  ex('d2-e4','Mesa flexora',3,'12','Posteriores','60–90 s','Mantenha o quadril apoiado e flexione os joelhos levando os calcanhares em direção aos glúteos.','leg-curl'),
+  ex('d2-e5','Cadeira abdutora',3,'15','Glúteos','60–90 s','Abra as pernas sem usar impulso.','hip-abduction'),
+  ex('d2-e6','Panturrilha (em pé)',3,'15','Panturrilhas','60–90 s','Faça amplitude completa, com pausa no alto.','calf-raise')
+ ],'#35d49a'),
+ day(3,'Cardio + Abdômen A','Condicionamento, queima de gordura e core','Ritmo moderado e fortalecimento do core.',[
+  ex('d3-e1','Esteira — caminhada acelerada',1,'20 min','Cardio','—','Mantenha um ritmo que permita sustentar o esforço.','treadmill','cardio'),
+  ex('d3-e2','Bicicleta',1,'15 min','Cardio','—','Pedale em ritmo moderado.','stationary-bike','cardio'),
+  ex('d3-e3','Abdominal na polia',3,'15','Abdômen','45 s','Flexione o tronco contraindo o abdômen, sem puxar com os braços.','cable-crunch','core'),
+  ex('d3-e4','Abdominal infra (elevação de pernas)',3,'15','Abdômen','45 s','Evite arquear a lombar durante a descida.','reverse-crunch','core'),
+  ex('d3-e5','Prancha (isométrica)',3,'40 s','Core','45 s','Mantenha o corpo alinhado e contraia o abdômen.','plank','core'),
+  ex('d3-e6','Abdominal bicicleta',3,'20','Abdômen','45 s','Alterne os lados sem puxar a cabeça.','bicycle-crunch','core')
+ ],'#ff9c53'),
+ day(4,'Superiores B','Variação de estímulos para membros superiores','Variação e definição da parte superior.',[
+  ex('d4-e1','Desenvolvimento (máquina)',3,'12','Ombros','45–75 s','Empurre mantendo as costas apoiadas e sem hiperestender a lombar.','shoulder-press'),
+  ex('d4-e2','Remada articulada (máquina)',3,'10–12','Costas','45–75 s','Puxe com os cotovelos e controle o retorno.','chest-supported-row'),
+  ex('d4-e3','Puxada neutra (polia)',3,'12','Costas','45–75 s','Puxe em direção à parte alta do peito.','lat-pulldown'),
+  ex('d4-e4','Crucifixo (máquina)',3,'12','Peito','45–75 s','Aproxime os braços sem perder o controle da carga.','pec-deck'),
+  ex('d4-e5','Elevação lateral (ombros)',3,'15','Ombros','45–75 s','Evite elevar os ombros em direção às orelhas.','lateral-raise'),
+  ex('d4-e6','Rosca martelo (bíceps)',3,'12','Bíceps','45–75 s','Mantenha as palmas voltadas uma para a outra.','hammer-curl'),
+  ex('d4-e7','Tríceps francês (halter)',3,'12','Tríceps','45–75 s','Mantenha os cotovelos apontados para frente e controle a descida do halter.','overhead-triceps'),
+  ex('d4-e8','Rosca inversa (barra ou halteres)',3,'12','Antebraço • braquiorradial','45–60 s','Use pegada pronada (palmas para baixo), mantenha os cotovelos junto ao corpo e evite embalar.','reverse-curl')
+ ],'#55a8ff'),
+ day(5,'Inferiores B','Ênfase em glúteos e posteriores','Fortalecimento de glúteos e cadeia posterior.',[
+  ex('d5-e1','Elevação pélvica (hip thrust)',3,'10–12','Glúteos','60–90 s','Finalize contraindo os glúteos sem hiperestender a lombar.','hip-thrust'),
+  ex('d5-e2','Stiff (com halteres)',3,'10–12','Posteriores','60–90 s','Leve o quadril para trás mantendo a coluna neutra.','romanian-deadlift'),
+  ex('d5-e3','Mesa flexora',3,'12','Posteriores','60–90 s','Controle a volta sem soltar a carga.','leg-curl'),
+  ex('d5-e4','Cadeira abdutora',3,'15','Glúteos','60–90 s','Abra as pernas com controle.','hip-abduction'),
+  ex('d5-e5','Agachamento sumô (com halter)',3,'12','Glúteos e adutores','60–90 s','Mantenha os joelhos acompanhando a direção dos pés.','goblet-squat'),
+  ex('d5-e6','Panturrilha (sentada)',3,'15','Panturrilhas','60–90 s','Faça a amplitude completa sem quicar.','seated-calf-raise')
+ ],'#35d49a'),
+ day(6,'Cardio + Abdômen B','Alta queima calórica e fortalecimento do core','Cardio intervalado e controle do core.',[
+  ex('d6-e1','Esteira — intervalado',1,'35 min','Cardio','—','5 min de aquecimento; alterne 2 min de caminhada rápida e 1 min de ritmo mais intenso até completar 35 min.','treadmill','cardio'),
+  ex('d6-e2','Abdominal na polia',3,'12','Abdômen','45 s','Flexione o tronco contraindo o abdômen.','cable-crunch','core'),
+  ex('d6-e3','Elevação de joelhos (cadeira romana)',3,'12','Abdômen','45 s','Eleve os joelhos sem balançar o corpo.','captains-chair','core'),
+  ex('d6-e4','Prancha lateral',3,'30 s (cada lado)','Core','45 s','Mantenha quadril elevado e corpo alinhado.','side-plank','core'),
+  ex('d6-e5','Dead bug',3,'12 (cada lado)','Core','45 s','Estenda braço e perna opostos sem tirar a lombar do chão.','dead-bug','core')
+ ],'#ff9c53')
+];
+
+const CATALOG = [
+ ['chest-press','Supino reto (máquina)','Peito','strength','chest-press','60–90 s','Mantenha as costas apoiadas e empurre com controle.','10–12'],
+ ['incline-press','Supino inclinado (halteres)','Peito','strength','incline-press','60–90 s','Desça os halteres com controle.','10–12'],
+ ['pec-deck','Crucifixo (máquina)','Peito','strength','pec-deck','60–90 s','Aproxime os braços sem tirar as costas do encosto.','10–12'],
+ ['lat-pulldown','Puxada frontal (polia)','Costas','strength','lat-pulldown','60–90 s','Puxe em direção à parte alta do peito.','10–12'],
+ ['seated-row','Remada baixa (cabo)','Costas','strength','seated-row','60–90 s','Puxe os cotovelos para trás sem embalar.','10–12'],
+ ['chest-supported-row','Remada articulada (máquina)','Costas','strength','chest-supported-row','60–90 s','Mantenha o peito apoiado e controle o retorno.','10–12'],
+ ['shoulder-press','Desenvolvimento (máquina)','Ombros','strength','shoulder-press','60–90 s','Empurre sem hiperestender a lombar.','10–12'],
+ ['lateral-raise','Elevação lateral','Ombros','strength','lateral-raise','45–75 s','Eleve os braços até a linha dos ombros.','12–15'],
+ ['triceps-pushdown','Tríceps na polia (corda)','Tríceps','strength','triceps-pushdown','45–75 s','Mantenha os cotovelos próximos ao tronco.','10–12'],
+ ['overhead-triceps','Tríceps francês (halter)','Tríceps','strength','overhead-triceps','45–75 s','Mantenha os cotovelos apontados para cima.','10–12'],
+ ['barbell-curl','Rosca direta (barra)','Bíceps','strength','barbell-curl','45–75 s','Não balance o tronco.','10–12'],
+ ['hammer-curl','Rosca martelo','Bíceps','strength','hammer-curl','45–75 s','Mantenha as palmas voltadas uma para a outra.','10–12'],
+ ['reverse-curl','Rosca inversa','Antebraço','strength','reverse-curl','45–60 s','Use pegada pronada e evite embalar.','10–12'],
+ ['wrist-curl','Rosca de punho','Antebraço','strength','wrist-curl','45–60 s','Flexione somente os punhos.','12–15'],
+ ['smith-squat','Agachamento (Smith)','Quadríceps','strength','smith-squat','90 s','Desça até uma amplitude confortável.','10–12'],
+ ['leg-press','Leg press 45°','Quadríceps','strength','leg-press','90 s','Não tire o quadril do encosto.','10–12'],
+ ['leg-extension','Cadeira extensora','Quadríceps','strength','leg-extension','60–90 s','Suba e desça de forma controlada.','10–12'],
+ ['leg-curl','Mesa flexora','Posteriores','strength','leg-curl','60–90 s','Flexione os joelhos sem tirar o quadril do apoio.','10–12'],
+ ['hip-abduction','Cadeira abdutora','Glúteos','strength','hip-abduction','60–90 s','Abra as pernas sem usar impulso.','12–15'],
+ ['hip-thrust','Elevação pélvica (hip thrust)','Glúteos','strength','hip-thrust','90 s','Finalize contraindo os glúteos sem hiperestender a lombar.','10–12'],
+ ['romanian-deadlift','Stiff / levantamento romeno','Posteriores','strength','romanian-deadlift','90 s','Leve o quadril para trás e mantenha a coluna neutra.','10–12'],
+ ['goblet-squat','Agachamento sumô (halter)','Glúteos e adutores','strength','goblet-squat','90 s','Mantenha os joelhos alinhados aos pés.','10–12'],
+ ['calf-raise','Panturrilha em pé','Panturrilhas','strength','calf-raise','60 s','Faça amplitude completa com pausa no alto.','12–15'],
+ ['seated-calf-raise','Panturrilha sentada','Panturrilhas','strength','seated-calf-raise','60 s','Faça a amplitude completa sem quicar.','12–15'],
+ ['treadmill','Esteira — caminhada','Cardio','cardio','treadmill','—','Mantenha ritmo sustentável e postura confortável.','20 min'],
+ ['stationary-bike','Bicicleta ergométrica','Cardio','cardio','stationary-bike','—','Pedale em intensidade moderada.','15 min'],
+ ['cable-crunch','Abdominal na polia','Abdômen','core','cable-crunch','45 s','Flexione o tronco contraindo o abdômen.','12–15'],
+ ['reverse-crunch','Abdominal infra (elevação de pernas)','Abdômen','core','reverse-crunch','45 s','Evite arquear a lombar durante a descida.','12–15'],
+ ['plank','Prancha','Core','core','plank','45 s','Mantenha o corpo alinhado.','30–40 s'],
+ ['bicycle-crunch','Abdominal bicicleta','Abdômen','core','bicycle-crunch','45 s','Alterne os lados sem puxar a cabeça.','16–20'],
+ ['captains-chair','Elevação de joelhos (cadeira romana)','Abdômen','core','captains-chair','45 s','Eleve os joelhos sem balançar o corpo.','10–12'],
+ ['side-plank','Prancha lateral','Core','core','side-plank','45 s','Mantenha o quadril elevado.','20–30 s'],
+ ['dead-bug','Dead bug','Core','core','dead-bug','45 s','Estenda braço e perna opostos sem tirar a lombar do chão.','10–12 cada lado']
+].map(([id,name,muscle,kind,image,rest,tip,reps])=>({id,name,muscle,kind,image,rest,tip,reps}));
+const CATALOG_BY_ID = Object.fromEntries(CATALOG.map(item=>[item.id,item]));
+
+const defaultPrefs={theme:'dark',accent:'red',series:3,reps:12,gender:'',photo:'',goal:'emagrecimento',level:'iniciante',days:4};
+const prefs={...defaultPrefs,...safeRead('prefsV3',{}),...safeRead('prefsV4',{})};
+if(!['blue','green','purple','orange','red'].includes(prefs.accent)) prefs.accent='blue';
+if(!['light','dark'].includes(prefs.theme)) prefs.theme='dark';
+const palettes={
+ blue:{main:'#55a8ff',soft:'#17365a',glow:'#1d4b7a'},
+ green:{main:'#35d49a',soft:'#123d35',glow:'#155d49'},
+ purple:{main:'#b18aff',soft:'#35245c',glow:'#4b2f7b'},
+ orange:{main:'#ff9c53',soft:'#54301b',glow:'#7b421c'},
+ red:{main:'#ff4655',soft:'#511c28',glow:'#7c2434'}
+};
+let workouts=safeRead('workoutsV4',null)||JSON.parse(JSON.stringify(DEFAULT_WORKOUTS));
+workouts.forEach(w=>w.items.forEach((item,i)=>{if(!item.uid)item.uid=`d${w.id}-e${i+1}`;if(!item.kind)item.kind='strength';if(item.individual===undefined)item.individual=false;}));
+let completed=safeRead('doneDays',[]);
+const oldChecks=safeRead('sets',{}); let checks={};
+workouts.forEach(w=>w.items.forEach((item,i)=>{const oldKey=`${w.id}-${i}`;checks[item.uid]=Array.isArray(oldChecks[item.uid])?oldChecks[item.uid]:(Array.isArray(oldChecks[oldKey])?oldChecks[oldKey]:[]);}));
+let exerciseLoads=safeRead('exerciseLoadsV4',safeRead('exerciseLoadsV3',{}));
+workouts.forEach(w=>w.items.forEach((item,i)=>{const oldKey=`${w.id}-${i}`;if(exerciseLoads[item.uid]===undefined&&exerciseLoads[oldKey]!==undefined)exerciseLoads[item.uid]=exerciseLoads[oldKey];}));
+let bodyProfile=safeRead('bodyProfileV3',{height:0,weight:0});
+let weightLog=safeRead('weightLogV3',[]);
+let planWeeks=Number(localStorage.getItem('planWeeksV3')||'12');
+let fontScale=Math.min(1.5,Math.max(1,Number(localStorage.getItem('fontScale')||'1.08')));
+let current=null,timerInt=null,seconds=60;
+let libraryDayId=null,libraryCategory='Todos',librarySearch='';
+const extraView=$('#extraView');
+const homeView=$('#homeView');
+const navItems=[...document.querySelectorAll('.nav-item')];
+
+document.documentElement.style.setProperty('--font-scale',fontScale);
+function savePrefs(){localStorage.setItem('prefsV4',JSON.stringify(prefs));localStorage.setItem('prefsV3',JSON.stringify(prefs));applyAppearance();const avatar=$('#topAvatar');if(avatar)avatar.innerHTML=homeAvatar();}
+function saveWorkouts(){localStorage.setItem('workoutsV4',JSON.stringify(workouts));}
+function saveChecks(){localStorage.setItem('sets',JSON.stringify(checks));}
+function saveLoads(){localStorage.setItem('exerciseLoadsV4',JSON.stringify(exerciseLoads));}
+function saveBody(){localStorage.setItem('bodyProfileV3',JSON.stringify(bodyProfile));}
+function applyAppearance(){
+ const p=palettes[prefs.accent]||palettes.blue;
+ document.documentElement.dataset.theme=prefs.theme;
+ document.documentElement.style.setProperty('--accent',p.main);
+ document.documentElement.style.setProperty('--accent-soft',p.soft);
+ document.documentElement.style.setProperty('--accent-glow',p.glow);
+ const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=prefs.theme==='light'?'#f3f5f8':p.soft;
+}
+function imagePath(key){return `assets/exercises/${key||'custom'}.${['leg-curl','reverse-curl','overhead-triceps','custom'].includes(key)?'svg':'webp'}`;}
+function videoSearchUrl(name){return 'https://www.youtube.com/results?search_query='+encodeURIComponent(`${name} execução correta exercício academia`);}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function isFixedReps(item){return item.kind==='cardio'||/min|\bs\b|seg/i.test(String(item.reps));}
+function defaultCatalogReps(item){if(isFixedReps(item))return String(item.reps);return `${Number(prefs.reps)||12}${/cada lado/i.test(String(item.reps))?' cada lado':''}`;}
+function effectiveSeries(item){return item.individual?Number(item.series)||3:(item.kind==='cardio'?Number(item.series)||1:Number(prefs.series)||3);}
+function effectiveReps(item){if(item.individual||isFixedReps(item))return String(item.reps);return `${Number(prefs.reps)||12}${/cada lado/i.test(String(item.reps))?' cada lado':''}`;}
+function formatLoad(value){const n=Number(value||0);return n>0?n.toLocaleString('pt-BR',{maximumFractionDigits:2}):'';}
+function parseLoad(raw){const text=String(raw??'').trim().replace(/\s/g,'').replace(',','.');if(text==='')return null;if(!/^\d{1,3}(\.\d{1,2})?$/.test(text))return NaN;const n=Number(text);return Number.isFinite(n)&&n>=0&&n<=999? n:NaN;}
+function restSeconds(rest){const nums=String(rest).match(/\d+/g);if(!nums)return 60;return Math.round((Number(nums[0])+Number(nums[1]||nums[0]))/2);}
+function renderDays(){
+ if($('#doneCount'))$('#doneCount').textContent=completed.filter(id=>workouts.some(w=>w.id===id)).length;
+ if($('#weekBar'))$('#weekBar').style.width=`${workouts.length?completed.filter(id=>workouts.some(w=>w.id===id)).length/workouts.length*100:0}%`;
+ $('#days').innerHTML=workouts.map(w=>`<button class="day ${completed.includes(w.id)?'done':''}" data-id="${w.id}" style="--accent:${w.color||palettes[prefs.accent].main}"><span class="num">DIA ${String(w.id).padStart(2,'0')}</span><h3>${escapeHtml(w.name)}</h3><p>${escapeHtml(w.sub)}</p><span class="count">${w.items.length} exercícios · ${escapeHtml(w.duration||'~ 60 min')}</span></button>`).join('');
+ document.querySelectorAll('.day').forEach(btn=>btn.onclick=()=>openWorkout(Number(btn.dataset.id)));
+}
+function setActiveNav(view){navItems.forEach(btn=>{const active=btn.dataset.view===view;btn.classList.toggle('active',active);btn.setAttribute('aria-current',active?'page':'false');});}
+function showMain(view){
+ if(view!=='biblioteca')current=null;
+ $('#workout').classList.add('hidden');homeView.classList.add('hidden');$('#days').classList.add('hidden');$('#workoutListHead').classList.add('hidden');extraView.classList.add('hidden');
+ if(view==='inicio'){
+  homeView.classList.remove('hidden');setActiveNav('inicio');renderHome();
+ }else if(view==='treinos'){
+  $('#days').classList.remove('hidden');$('#workoutListHead').classList.remove('hidden');setActiveNav('treinos');renderDays();
+ }else if(view==='progresso'||view==='ajustes'||view==='biblioteca'){
+  extraView.classList.remove('hidden');setActiveNav(view==='biblioteca'?'treinos':view);
+  if(view==='progresso')renderProgress();if(view==='ajustes')renderSettings();if(view==='biblioteca')renderLibrary();
+ }
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function homeAvatar(){return prefs.photo?`<img src="${prefs.photo}" alt="Foto do perfil">`:(prefs.gender==='feminino'?'♀':prefs.gender==='masculino'?'♂':'☺');}
+function renderHome(){
+ const done=completed.filter(id=>workouts.some(w=>w.id===id)).length;
+ const next=workouts.find(w=>!completed.includes(w.id))||workouts[0];
+ const percent=workouts.length?Math.round(done/workouts.length*100):0;
+ const totalExercises=workouts.reduce((n,w)=>n+w.items.length,0);
+ const bars=workouts.map((w,i)=>`<div class="home-week-col"><span class="home-week-bar ${completed.includes(w.id)?'is-done':''}" style="height:${completed.includes(w.id)?76:18+i%3*8}%"></span><small>D${i+1}</small></div>`).join('');
+ homeView.innerHTML=`
+  <section class="welcome-row"><div><span class="eyebrow">PAINEL DE TREINAMENTO</span><h1>Vamos treinar<br><em>no seu ritmo.</em></h1><p>Um passo de cada vez. Acompanhe seu plano e sua evolução.</p></div><button class="home-avatar" type="button" data-open-settings aria-label="Abrir perfil">${homeAvatar()}</button></section>
+  <section class="home-feature">
+    <div class="feature-topline"><span class="feature-kicker">${completed.includes(next?.id)?'PRÓXIMO TREINO':'TREINO RECOMENDADO'}</span><span class="feature-index">${next?`DIA ${String(next.id).padStart(2,'0')}`:'PLANO'}</span></div>
+    <div class="feature-copy"><h2>${escapeHtml(next?.name||'Monte seu primeiro treino')}</h2><p>${escapeHtml(next?.sub||'Escolha um objetivo e gere uma programação personalizada.')}</p><div class="feature-meta"><span>▣ ${next?.items.length||0} exercícios</span><span>◷ ${escapeHtml(next?.duration||'Personalizável')}</span></div></div>
+    <button class="feature-cta" type="button" data-home-start>${next?'Iniciar treino':'Gerar treino'} <span>→</span></button>
+    <div class="feature-glow"></div>
+  </section>
+  <section class="home-stats"><div class="home-stat"><span>Treinos concluídos</span><strong>${done}<small>/${workouts.length}</small></strong><div class="mini-track"><i style="width:${percent}%"></i></div></div><div class="home-stat"><span>Exercícios no plano</span><strong>${totalExercises}</strong><small>na programação atual</small></div><div class="home-stat"><span>Séries realizadas</span><strong>${Object.values(checks).reduce((n,a)=>n+(Array.isArray(a)?a.length:0),0)}</strong><small>marcadas como feitas</small></div></section>
+  <section class="home-section"><div class="home-section-head"><div><span class="eyebrow">ACESSO RÁPIDO</span><h2>O que você precisa?</h2></div></div><div class="home-shortcuts">
+    <button type="button" data-shortcut="treinos"><span class="shortcut-icon">🏋</span><strong>Meus treinos</strong><small>Ver programação</small></button>
+    <button type="button" data-shortcut="biblioteca"><span class="shortcut-icon">▤</span><strong>Exercícios</strong><small>Biblioteca completa</small></button>
+    <button type="button" data-shortcut="progresso"><span class="shortcut-icon">▥</span><strong>Progresso</strong><small>Gráficos e medidas</small></button>
+    <button type="button" data-shortcut="ajustes"><span class="shortcut-icon">⚙</span><strong>Ajustes</strong><small>Perfil e personalização</small></button>
+  </div></section>
+  <section class="home-section home-week-card"><div class="home-section-head"><div><span class="eyebrow">CONSISTÊNCIA</span><h2>Sua semana</h2></div><b class="week-percent">${percent}%</b></div><div class="home-week-bars">${bars}</div><div class="home-week-footer"><span>${done} de ${workouts.length} treinos concluídos</span><button type="button" data-shortcut="progresso">Ver evolução →</button></div></section>
+  <section class="home-section"><div class="home-section-head"><div><span class="eyebrow">CONTINUE DE ONDE PAROU</span><h2>Seu plano</h2></div><button type="button" class="text-link" data-shortcut="treinos">Ver todos →</button></div><div class="home-plan-list">${workouts.slice(0,4).map(w=>`<button class="home-plan-item" type="button" data-open-day="${w.id}"><span class="plan-icon" style="--plan-color:${w.color||palettes[prefs.accent].main}">✦</span><span class="plan-info"><strong>${escapeHtml(w.name)}</strong><small>${escapeHtml(w.sub)}</small></span><span class="plan-status ${completed.includes(w.id)?'done':''}">${completed.includes(w.id)?'✓':'›'}</span></button>`).join('')}</div></section>
+  <section class="home-library-banner"><div><span class="eyebrow">EXPLORE E PERSONALIZE</span><h2>${CATALOG.length} exercícios disponíveis</h2><p>Encontre novos movimentos e adicione ao seu plano.</p></div><button type="button" data-shortcut="biblioteca">Explorar exercícios →</button></section>`;
+ document.querySelectorAll('[data-home-start]').forEach(btn=>btn.onclick=()=>next?openWorkout(next.id):showMain('ajustes'));
+ document.querySelectorAll('[data-shortcut]').forEach(btn=>btn.onclick=()=>showMain(btn.dataset.shortcut));
+ document.querySelectorAll('[data-open-day]').forEach(btn=>btn.onclick=()=>openWorkout(Number(btn.dataset.openDay)));
+ document.querySelectorAll('[data-open-settings]').forEach(btn=>btn.onclick=()=>showMain('ajustes'));
+ const avatar=$('#topAvatar');if(avatar)avatar.innerHTML=homeAvatar();
+}
+function getWorkout(id){return workouts.find(w=>w.id===id);}
+function setExerciseSettings(item,seriesValue,repsValue){
+ const sets=Math.max(1,Math.min(10,Math.round(Number(seriesValue)||1)));
+ const reps=String(repsValue??'').trim().slice(0,24);
+ if(!reps){alert('Informe as repetições ou a duração.');return false;}
+ item.series=sets;item.reps=reps;item.individual=true;
+ const done=checks[item.uid]||[];checks[item.uid]=done.filter(n=>n<sets);
+ saveWorkouts();saveChecks();return true;
+}
+function renderWorkout(){
+ if(!current)return;
+ const doneCount=current.items.reduce((n,item)=>n+(checks[item.uid]||[]).length,0);
+ const totalSets=current.items.reduce((n,item)=>n+effectiveSeries(item),0);
+ $('#workoutHead').innerHTML=`<div class="workout-title"><small>DIA ${String(current.id).padStart(2,'0')} · ${(current.duration||'~ 60 min').toUpperCase()}</small><h2>${escapeHtml(current.name)}</h2><p>${escapeHtml(current.sub)}<br><br><b>Foco:</b> ${escapeHtml(current.focus)}</p><div class="workout-progress"><div><span>Progresso desta sessão</span><b>${doneCount}/${totalSets} séries</b></div><div class="mini-track"><i style="width:${totalSets?Math.min(100,doneCount/totalSets*100):0}%"></i></div></div></div>`;
+ $('#exerciseList').innerHTML=current.items.map((item,index)=>{
+  const key=item.uid,count=checks[key]||[],series=effectiveSeries(item),reps=effectiveReps(item),load=formatLoad(exerciseLoads[key]),pic=imagePath(item.image);
+  return `<article class="exercise exercise-v5" data-uid="${key}">
+   <div class="exercise-media-v5"><img src="${pic}" alt="Demonstração ilustrativa: ${escapeHtml(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='assets/exercises/custom.svg'"><span class="exercise-number">${String(index+1).padStart(2,'0')}</span><a class="video-chip" href="${videoSearchUrl(item.name)}" target="_blank" rel="noopener noreferrer">▶ Vídeo demonstrativo</a></div>
+   <div class="exercise-v5-content"><div class="exercise-v5-title"><div><span class="eyebrow">${escapeHtml(item.muscle||'EXERCÍCIO')}</span><h3>${escapeHtml(item.name)}</h3></div><span class="exercise-prescription">${series} × ${escapeHtml(reps)}</span></div>
+   <p class="exercise-tip-v5">${escapeHtml(item.tip||'Execute o movimento com controle e amplitude confortável.')}</p>
+   <div class="exercise-meta-v5"><span>◷ Descanso ${escapeHtml(item.rest||'60–90 s')}</span><button type="button" data-exercise-detail="${key}">Ver detalhes ↗</button></div>
+   <div class="exercise-edit-control"><label>Séries<input type="number" min="1" max="10" step="1" inputmode="numeric" data-edit-field="series" data-uid="${key}" value="${series}"></label><label>Repetições / duração<input type="text" inputmode="text" maxlength="24" data-edit-field="reps" data-uid="${key}" value="${escapeHtml(reps)}"></label><button class="save-exercise-edit" type="button" data-save-exercise="${key}">Salvar ajuste</button></div>
+   <div class="load-control"><span>Carga utilizada (kg)</span><button type="button" data-load-delta="-1" data-key="${key}" aria-label="Diminuir carga">−</button><input class="load-input" id="load-${key}" type="text" inputmode="decimal" autocomplete="off" placeholder="0,0" value="${load}" data-load-input="${key}" aria-label="Carga em quilogramas para ${escapeHtml(item.name)}"><button type="button" data-load-delta="1" data-key="${key}" aria-label="Aumentar carga">＋</button></div>
+   <div class="sets-v5">${Array.from({length:series},(_,n)=>`<button class="set ${count.includes(n)?'checked':''}" data-key="${key}" data-n="${n}">${count.includes(n)?'✓':'○'} Série ${n+1}</button>`).join('')}</div>
+   <div class="exercise-actions"><span class="rest">${count.length===series?'✓ Séries concluídas':`${count.length} de ${series} séries marcadas`}</span><div><button type="button" data-rest="${restSeconds(item.rest)}">Iniciar descanso ↗</button><button type="button" class="remove-exercise" data-remove-exercise="${key}" aria-label="Remover ${escapeHtml(item.name)}">Remover</button></div></div></div>
+  </article>`;
+ }).join('')+`<div class="add-exercise-wrap"><button id="addExerciseBtn" class="primary-btn">＋ Adicionar exercício da biblioteca</button><button id="finishWorkoutInline" class="finish secondary-finish">Concluir treino ✓</button></div>`;
+ document.querySelectorAll('.set').forEach(btn=>btn.onclick=()=>{const k=btn.dataset.key,n=Number(btn.dataset.n);checks[k]??=[];checks[k]=checks[k].includes(n)?checks[k].filter(v=>v!==n):[...checks[k],n];saveChecks();btn.classList.toggle('checked');btn.textContent=checks[k].includes(n)?`✓ Série ${n+1}`:`○ Série ${n+1}`;const card=btn.closest('.exercise');const item=current.items.find(e=>e.uid===k);const amount=(checks[k]||[]).length;card.querySelector('.exercise-actions .rest').textContent=amount===effectiveSeries(item)?'✓ Séries concluídas':`${amount} de ${effectiveSeries(item)} séries marcadas`;updateWorkoutProgress();});
+ document.querySelectorAll('[data-rest]').forEach(btn=>btn.onclick=()=>startTimer(Number(btn.dataset.rest)));
+ document.querySelectorAll('[data-load-delta]').forEach(btn=>btn.onclick=()=>adjustLoad(btn.dataset.key,Number(btn.dataset.loadDelta)));
+ document.querySelectorAll('[data-load-input]').forEach(input=>input.addEventListener('change',()=>saveLoadInput(input)));
+ document.querySelectorAll('[data-save-exercise]').forEach(btn=>btn.onclick=()=>saveIndividualExercise(btn.dataset.saveExercise));
+ document.querySelectorAll('[data-remove-exercise]').forEach(btn=>btn.onclick=()=>removeExercise(btn.dataset.removeExercise));
+ document.querySelectorAll('[data-exercise-detail]').forEach(btn=>btn.onclick=()=>{const item=current.items.find(e=>e.uid===btn.dataset.exerciseDetail);if(item)showExerciseDetail(item);});
+ $('#addExerciseBtn').onclick=()=>{libraryDayId=current.id;showMain('biblioteca');};
+ $('#finishWorkoutInline').onclick=()=>$('#finishBtn').click();
+ window.scrollTo(0,0);
+}
+function updateWorkoutProgress(){
+ if(!current)return;const done=current.items.reduce((n,item)=>n+(checks[item.uid]||[]).length,0),total=current.items.reduce((n,item)=>n+effectiveSeries(item),0);const bar=$('#workoutHead .mini-track i'),label=$('#workoutHead .workout-progress b');if(bar)bar.style.width=`${total?Math.min(100,done/total*100):0}%`;if(label)label.textContent=`${done}/${total} séries`;
+}
+function showExerciseDetail(item){
+ const modal=document.createElement('div');modal.className='app-modal';modal.innerHTML=`<div class="modal-sheet exercise-detail-sheet"><div class="modal-head"><div><small>GUIA DO EXERCÍCIO</small><h2>${escapeHtml(item.name)}</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><img class="detail-image" src="${imagePath(item.image)}" alt="Imagem ilustrativa de ${escapeHtml(item.name)}"><div class="detail-chips"><span>${escapeHtml(item.muscle||'Exercício')}</span><span>${effectiveSeries(item)} séries × ${escapeHtml(effectiveReps(item))}</span><span>Descanso ${escapeHtml(item.rest||'60–90 s')}</span></div><div class="detail-instructions"><h3>Como executar</h3><p>${escapeHtml(item.tip||'Faça o movimento com controle, sem impulso e respeitando sua amplitude confortável.')}</p><p>Use uma carga que permita manter a técnica durante todas as repetições. Interrompa se sentir dor aguda ou desconforto incomum.</p></div><a class="primary-btn video-open-btn" href="${videoSearchUrl(item.name)}" target="_blank" rel="noopener noreferrer">▶ Procurar vídeo demonstrativo</a><p class="note">O vídeo abre uma busca no YouTube para este exercício; o conteúdo e a técnica do vídeo escolhido são de responsabilidade do canal publicado.</p></div>`;
+ document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+}
+function openWorkout(id){current=getWorkout(id);if(!current)return;homeView.classList.add('hidden');$('#days').classList.add('hidden');$('#workoutListHead').classList.add('hidden');extraView.classList.add('hidden');$('#workout').classList.remove('hidden');setActiveNav('treinos');renderWorkout();}
+function saveIndividualExercise(key){
+ const item=current?.items.find(e=>e.uid===key);if(!item)return;
+ const s=$(`[data-edit-field="series"][data-uid="${key}"]`),r=$(`[data-edit-field="reps"][data-uid="${key}"]`);
+ if(!s||!r)return;
+ if(!setExerciseSettings(item,s.value,r.value))return;
+ renderWorkout();
+}
+function saveLoadInput(input){
+ const key=input.dataset.loadInput, value=parseLoad(input.value);
+ if(Number.isNaN(value)){alert('Digite uma carga válida, por exemplo 12,5.');input.focus();return;}
+ if(value===null)delete exerciseLoads[key];else exerciseLoads[key]=value;
+ saveLoads();input.value=value===null?'':formatLoad(value);
+}
+function adjustLoad(key,delta){
+ const value=Number(exerciseLoads[key]||0)+delta;exerciseLoads[key]=Math.max(0,Math.round(value*100)/100);saveLoads();
+ const input=$(`#load-${key}`);if(input)input.value=formatLoad(exerciseLoads[key]);
+}
+function removeExercise(key){
+ const index=current.items.findIndex(e=>e.uid===key);if(index<0)return;
+ const name=current.items[index].name;
+ if(!confirm(`Remover “${name}” deste treino?`))return;
+ current.items.splice(index,1);delete checks[key];delete exerciseLoads[key];saveWorkouts();saveChecks();saveLoads();renderWorkout();
+}
+function showAddExerciseModal(dayId){
+ const modal=document.createElement('div');modal.className='app-modal';modal.id='exerciseModal';
+ modal.innerHTML=`<div class="modal-sheet"><div class="modal-head"><div><small>PERSONALIZAR TREINO</small><h2>Adicionar exercício</h2></div><button type="button" class="modal-close" id="closeExerciseModal">×</button></div>
+  <form id="addExerciseForm"><label>Escolha um exercício<select id="exerciseCatalogSelect">${CATALOG.map(item=>`<option value="${item.id}">${item.name} · ${item.muscle}</option>`).join('')}<option value="custom">Outro exercício (digitar)</option></select></label>
+  <div id="customExerciseFields" class="hidden"><label>Nome do exercício<input id="customExerciseName" maxlength="60" placeholder="Ex.: Abdução no cabo"></label><label>Grupo muscular<input id="customExerciseMuscle" maxlength="40" placeholder="Ex.: Glúteos"></label></div>
+  <div class="form-grid"><label>Séries<input id="newExerciseSeries" type="number" min="1" max="10" value="${prefs.series}" required></label><label>Repetições / duração<input id="newExerciseReps" type="text" value="${prefs.reps}" maxlength="24" required></label></div>
+  <button class="primary-btn" type="submit">Adicionar ao treino</button></form></div>`;
+ document.body.append(modal);
+ $('#closeExerciseModal').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
+ $('#exerciseCatalogSelect').onchange=()=>{$('#customExerciseFields').classList.toggle('hidden',$('#exerciseCatalogSelect').value!=='custom');const item=CATALOG_BY_ID[$('#exerciseCatalogSelect').value];if(item){$('#newExerciseReps').value=item.reps;}};
+ $('#addExerciseForm').onsubmit=(event)=>{
+  event.preventDefault();const choice=$('#exerciseCatalogSelect').value;let data;
+  if(choice==='custom'){
+   const name=$('#customExerciseName').value.trim(),muscle=$('#customExerciseMuscle').value.trim();if(!name||!muscle){alert('Informe o nome do exercício e o grupo muscular.');return;}
+   data={name,muscle,kind:'strength',image:'custom',rest:'60–90 s',tip:'Execute com controle, respeitando sua amplitude confortável.'};
+  }else{const c=CATALOG_BY_ID[choice];data={...c};}
+  const item={uid:uid('custom'),name:data.name,muscle:data.muscle,kind:data.kind,series:Math.max(1,Math.min(10,Number($('#newExerciseSeries').value)||3)),reps:$('#newExerciseReps').value.trim(),rest:data.rest,tip:data.tip,image:data.image,individual:true};
+  if(!item.reps){alert('Informe as repetições ou duração.');return;}
+  const target=getWorkout(dayId);target.items.push(item);checks[item.uid]=[];saveWorkouts();saveChecks();modal.remove();if(current&&current.id===dayId){$('#extraView').classList.add('hidden');$('#workout').classList.remove('hidden');setActiveNav('treinos');renderWorkout();}else{showMain('treinos');}
+ };
+}
+function backToDays(){current=null;homeView.classList.add('hidden');$('#workout').classList.add('hidden');$('#days').classList.remove('hidden');$('#workoutListHead').classList.remove('hidden');extraView.classList.add('hidden');setActiveNav('treinos');renderDays();window.scrollTo(0,0);}
+$('#backBtn').onclick=backToDays;
+$('#finishBtn').onclick=()=>{if(current&&!completed.includes(current.id))completed.push(current.id);localStorage.setItem('doneDays',JSON.stringify(completed));backToDays();};
+function startTimer(s){clearInterval(timerInt);seconds=Math.max(1,s);$('#timer').classList.remove('hidden');updateTimer();timerInt=setInterval(()=>{seconds--;updateTimer();if(seconds<=0){clearInterval(timerInt);$('#timerValue').textContent='00:00';if(navigator.vibrate)navigator.vibrate([180,100,180]);}},1000);}
+function updateTimer(){$('#timerValue').textContent=`${String(Math.floor(seconds/60)).padStart(2,'0')}:${String(seconds%60).padStart(2,'0')}`;}
+$('#timerClose').onclick=()=>{$('#timer').classList.add('hidden');clearInterval(timerInt);};
+navItems.forEach(btn=>btn.addEventListener('click',()=>showMain(btn.dataset.view)));
+$('#libraryTopBtn').onclick=()=>{libraryDayId=current?.id||null;showMain('biblioteca');};
+$('#profileTopBtn').onclick=()=>showMain('ajustes');
+$('#homeLibraryLink').onclick=()=>{libraryDayId=null;showMain('biblioteca');};
+document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>showMain(btn.dataset.go));
+
+function bmiValue(){return bodyProfile.height>0&&bodyProfile.weight>0?bodyProfile.weight/((bodyProfile.height/100)**2):null;}
+function bmiLabel(value){if(value===null)return 'Informe altura e peso';if(value<18.5)return 'Abaixo do peso';if(value<25)return 'Faixa adequada';if(value<30)return 'Sobrepeso';if(value<35)return 'Obesidade grau I';if(value<40)return 'Obesidade grau II';return 'Obesidade grau III';}
+function fmtKg(v){return Number(v).toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+' kg';}
+function parsePtNumber(raw){const value=String(raw??'').trim().replace(/\s/g,'').replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(value))return NaN;return Number(value);}
+function renderProgress(){
+ const validCompleted=completed.filter(id=>workouts.some(w=>w.id===id)).length;
+ const completedSets=Object.values(checks).reduce((sum,a)=>sum+(Array.isArray(a)?a.length:0),0);
+ const totalSets=workouts.reduce((sum,w)=>sum+w.items.reduce((n,item)=>n+effectiveSeries(item),0),0);
+ const bmi=bmiValue(), last=weightLog.length?weightLog[weightLog.length-1].weight:bodyProfile.weight, first=weightLog.length?weightLog[0].weight:bodyProfile.weight;
+ const delta=weightLog.length>1?last-first:0;
+ const points=weightLog.map((item,i)=>({x:item.week||i+1,y:item.weight}));
+ const minW=points.length?Math.min(...points.map(p=>p.y))-1:0,maxW=points.length?Math.max(...points.map(p=>p.y))+1:1;
+ const chart=points.length>1?`<svg class="weight-chart" viewBox="0 0 320 160" role="img" aria-label="Gráfico da evolução do peso"><line x1="22" y1="12" x2="22" y2="135"/><line x1="22" y1="135" x2="306" y2="135"/><polyline points="${points.map((p,i)=>`${22+i*(284/Math.max(1,points.length-1))},${135-(p.y-minW)/(maxW-minW||1)*115}`).join(' ')}"/><g>${points.map((p,i)=>`<circle cx="${22+i*(284/Math.max(1,points.length-1))}" cy="${135-(p.y-minW)/(maxW-minW||1)*115}" r="4"/><text x="${22+i*(284/Math.max(1,points.length-1))}" y="153" text-anchor="middle">S${p.x}</text>`).join('')}</g></svg>`:'<p class="note">Registre pelo menos dois pesos semanais para visualizar o gráfico comparativo.</p>';
+ const nextWeek=weightLog.length?Math.max(...weightLog.map(x=>x.week||0))+1:1;
+ extraView.innerHTML=`<div class="view-heading"><small>SEU DESEMPENHO</small><h2>Progresso</h2><p>Acompanhe seus treinos, medidas e evolução ao longo das semanas.</p></div>
+ <div class="stat-grid"><div class="stat"><strong>${validCompleted}/${workouts.length}</strong><span>Treinos concluídos</span></div><div class="stat"><strong>${completedSets}</strong><span>Séries realizadas</span></div></div>
+ <div class="view-card"><h3>Dados corporais</h3><div class="form-grid"><label>Altura (cm)<input id="heightInput" type="text" inputmode="decimal" value="${bodyProfile.height||''}" placeholder="Ex.: 175"></label><label>Peso atual (kg)<input id="weightInput" type="text" inputmode="decimal" value="${bodyProfile.weight?String(bodyProfile.weight).replace('.',','):''}" placeholder="Ex.: 82,5"></label></div><button class="primary-btn" id="saveProfile">Salvar dados</button><div class="bmi-box"><span>IMC calculado</span><strong>${bmi===null?'—':bmi.toFixed(1).replace('.',',')}</strong><b>${bmiLabel(bmi)}</b></div><p class="note">O IMC é um indicador geral de triagem e não avalia sozinho a composição corporal.</p></div>
+ <div class="view-card"><h3>Acompanhamento</h3><div class="setting-row"><div><strong>Duração do acompanhamento</strong><p>Defina por quantas semanas deseja acompanhar.</p></div><select id="planWeeks">${[4,6,8,10,12,16,20,24,36,52].map(n=>`<option value="${n}" ${planWeeks===n?'selected':''}>${n} semanas</option>`).join('')}</select></div><div class="day-progress-head"><span>Progresso do plano</span><span>${Math.min(weightLog.length,planWeeks)} de ${planWeeks} semanas</span></div><div class="mini-track"><i style="width:${Math.min(100,weightLog.length/planWeeks*100)}%"></i></div></div>
+ <div class="view-card"><h3>Resumo dos treinos</h3>${workouts.map(w=>`<div class="day-progress"><div class="day-progress-head"><span>Dia ${String(w.id).padStart(2,'0')} · ${w.name}</span><span>${completed.includes(w.id)?'Concluído':'Pendente'}</span></div><div class="mini-track"><i style="width:${completed.includes(w.id)?100:0}%"></i></div></div>`).join('')}<p class="note">${completedSets} de ${totalSets} séries marcadas como concluídas.</p></div>
+ <div class="view-card"><h3>Evolução do peso</h3><div class="weight-summary"><div><span>Primeiro registro</span><strong>${first?fmtKg(first):'—'}</strong></div><div><span>Último registro</span><strong>${last?fmtKg(last):'—'}</strong></div><div><span>Variação</span><strong>${weightLog.length>1?(delta>0?'+':'')+delta.toFixed(1).replace('.',',')+' kg':'—'}</strong></div></div>${chart}<div class="weight-history">${weightLog.map((item,i)=>`<div><span>Semana ${item.week||i+1}</span><strong>${fmtKg(item.weight)}</strong></div>`).join('')}</div>${weightLog.length<planWeeks?`<div class="weekly-entry"><h4>Registrar peso da semana ${nextWeek}</h4><p class="note">Ao concluir a semana, informe seu peso para atualizar o gráfico comparativo.</p><label>Peso desta semana (kg)<input id="weeklyWeight" type="text" inputmode="decimal" value="${bodyProfile.weight?String(bodyProfile.weight).replace('.',','):''}" placeholder="Ex.: 81,5"></label><button class="primary-btn" id="saveWeeklyWeight">Salvar peso da semana</button></div>`:'<p class="note">A duração definida foi concluída. Aumente o número de semanas para continuar o acompanhamento.</p>'}</div>`;
+ $('#saveProfile').onclick=()=>{const height=parsePtNumber($('#heightInput').value),weight=parsePtNumber($('#weightInput').value);if(!Number.isFinite(height)||height<80||height>250||!Number.isFinite(weight)||weight<20||weight>350){alert('Informe altura entre 80 e 250 cm e peso entre 20 e 350 kg.');return;}bodyProfile={...bodyProfile,height,weight};saveBody();renderProgress();};
+ $('#planWeeks').onchange=()=>{planWeeks=Number($('#planWeeks').value);localStorage.setItem('planWeeksV3',String(planWeeks));renderProgress();};
+ const saveWeekly=$('#saveWeeklyWeight');if(saveWeekly)saveWeekly.onclick=()=>{const weight=parsePtNumber($('#weeklyWeight').value);if(!Number.isFinite(weight)||weight<20||weight>350){alert('Informe um peso válido entre 20 e 350 kg.');return;}if(weightLog.length>=planWeeks){alert('O acompanhamento já atingiu o número de semanas escolhido.');return;}bodyProfile.weight=weight;saveBody();weightLog.push({week:nextWeek,weight,date:new Date().toISOString()});localStorage.setItem('weightLogV3',JSON.stringify(weightLog));renderProgress();};
+}
+
+function photoMarkup(){return prefs.photo?`<img class="profile-photo" id="profilePhotoPreview" src="${prefs.photo}" alt="Foto do perfil">`:`<div class="profile-placeholder" id="profilePhotoPreview">${prefs.gender==='feminino'?'♀':'♂'}</div>`;}
+function renderSettings(){
+ extraView.innerHTML=`<div class="view-heading"><small>PREFERÊNCIAS</small><h2>Ajustes</h2><p>Personalize seu perfil, a aparência e a programação dos treinos.</p></div>
+ <div class="view-card"><h3>Meu perfil</h3><div class="profile-row"><div class="profile-avatar">${photoMarkup()}</div><div class="profile-photo-actions"><label for="profilePhotoInput" class="setting-btn">Adicionar / trocar foto</label><input id="profilePhotoInput" type="file" accept="image/*" class="visually-hidden">${prefs.photo?'<button id="removePhoto" type="button" class="danger-btn">Remover foto</button>':''}<p class="note">A imagem é reduzida e salva somente neste aparelho.</p></div></div><div class="setting-row"><div><strong>Gênero</strong><p>Usado como informação do perfil.</p></div><div class="segmented"><button data-gender="masculino" class="${prefs.gender==='masculino'?'selected':''}">Masculino</button><button data-gender="feminino" class="${prefs.gender==='feminino'?'selected':''}">Feminino</button></div></div></div>
+ <div class="view-card"><h3>Aparência</h3><div class="setting-row"><div><strong>Tema</strong><p>Escolha entre claro e escuro.</p></div><div class="segmented"><button data-theme-choice="light" class="${prefs.theme==='light'?'selected':''}">☀ Claro</button><button data-theme-choice="dark" class="${prefs.theme==='dark'?'selected':''}">☾ Escuro</button></div></div><div class="setting-row color-row"><div><strong>Cor principal</strong><p>Escolha uma cor para os destaques.</p></div><div class="swatches">${Object.entries({blue:'#55a8ff',green:'#35d49a',purple:'#b18aff',orange:'#ff9c53',red:'#ff4655'}).map(([name,color])=>`<button class="swatch ${prefs.accent===name?'selected':''}" data-accent="${name}" style="--swatch:${color}" aria-label="Cor ${name}" title="${name}"></button>`).join('')}</div></div></div>
+ <div class="view-card"><h3>Configuração padrão do treino</h3><div class="setting-row"><div><strong>Séries</strong><p>Usadas como padrão nos exercícios sem ajuste individual.</p></div><div class="segmented"><button data-series="3" class="${prefs.series===3?'selected':''}">3</button><button data-series="4" class="${prefs.series===4?'selected':''}">4</button></div></div><div class="setting-row"><div><strong>Repetições</strong><p>Exercícios com tempo ou duração mantêm sua meta.</p></div><div class="segmented"><button data-reps="10" class="${prefs.reps===10?'selected':''}">10</button><button data-reps="12" class="${prefs.reps===12?'selected':''}">12</button><button data-reps="15" class="${prefs.reps===15?'selected':''}">15</button></div></div><div class="setting-row"><div><strong>Tamanho dos textos</strong><p>${Math.round(fontScale*100)}% do tamanho padrão.</p></div><div class="setting-actions"><button class="setting-btn" id="fontDown">A−</button><button class="setting-btn" id="fontUp">A＋</button></div></div><input id="fontScaleSlider" class="font-scale-slider" type="range" min="100" max="150" step="5" value="${Math.round(fontScale*100)}" aria-label="Tamanho dos textos"></div>
+ <div class="view-card"><h3>Gerar treino personalizado</h3><p class="note">Escolha seu objetivo, nível e quantos dias pode treinar por semana. Depois de gerar, você poderá adicionar, remover ou ajustar qualquer exercício.</p><div class="generator-grid"><label>Objetivo<select id="goalSelect"><option value="emagrecimento" ${prefs.goal==='emagrecimento'?'selected':''}>Emagrecimento / definição</option><option value="hipertrofia" ${prefs.goal==='hipertrofia'?'selected':''}>Hipertrofia</option><option value="forca" ${prefs.goal==='forca'?'selected':''}>Força</option><option value="condicionamento" ${prefs.goal==='condicionamento'?'selected':''}>Condicionamento</option><option value="saude" ${prefs.goal==='saude'?'selected':''}>Saúde e bem-estar</option></select></label><label>Nível<select id="levelSelect"><option value="iniciante" ${prefs.level==='iniciante'?'selected':''}>Iniciante</option><option value="intermediario" ${prefs.level==='intermediario'?'selected':''}>Intermediário</option><option value="avancado" ${prefs.level==='avancado'?'selected':''}>Avançado</option></select></label><label>Dias por semana<select id="daysSelect">${[3,4,5,6].map(n=>`<option value="${n}" ${prefs.days===n?'selected':''}>${n} dias</option>`).join('')}</select></label><label>Séries padrão<select id="generatedSeries"><option value="3" ${prefs.series===3?'selected':''}>3 séries</option><option value="4" ${prefs.series===4?'selected':''}>4 séries</option></select></label><label>Repetições padrão<select id="generatedReps"><option value="10" ${prefs.reps===10?'selected':''}>10 repetições</option><option value="12" ${prefs.reps===12?'selected':''}>12 repetições</option><option value="15" ${prefs.reps===15?'selected':''}>15 repetições</option></select></label></div><button class="primary-btn" id="generatePlan">✦ Gerar meu treino</button><p class="note">O gênero fica registrado no perfil, mas não determina sozinho exercícios ou capacidade física. A divisão e o volume são definidos principalmente pelo objetivo, nível e disponibilidade.</p></div>
+ <div class="view-card"><h3>Gerenciar dados</h3><div class="setting-row"><div><strong>Redefinir progresso</strong><p>Apaga treinos concluídos, séries marcadas, cargas e registros de peso.</p></div><button class="danger-btn" id="resetProgress">Zerar</button></div></div>`;
+ document.querySelectorAll('[data-gender]').forEach(btn=>btn.onclick=()=>{prefs.gender=btn.dataset.gender;savePrefs();renderSettings();});
+ document.querySelectorAll('[data-theme-choice]').forEach(btn=>btn.onclick=()=>{prefs.theme=btn.dataset.themeChoice;savePrefs();renderSettings();});
+ document.querySelectorAll('[data-accent]').forEach(btn=>btn.onclick=()=>{prefs.accent=btn.dataset.accent;savePrefs();renderSettings();});
+ document.querySelectorAll('[data-series]').forEach(btn=>btn.onclick=()=>{prefs.series=Number(btn.dataset.series);savePrefs();renderSettings();});
+ document.querySelectorAll('[data-reps]').forEach(btn=>btn.onclick=()=>{prefs.reps=Number(btn.dataset.reps);savePrefs();renderSettings();});
+ $('#fontDown').onclick=()=>changeFont(-.05);$('#fontUp').onclick=()=>changeFont(.05);const slider=$('#fontScaleSlider');if(slider)slider.onchange=()=>setFontScale(Number(slider.value)/100);
+ $('#profilePhotoInput').onchange=handleProfilePhoto;
+ const removePhoto=$('#removePhoto');if(removePhoto)removePhoto.onclick=()=>{prefs.photo='';savePrefs();renderSettings();};
+ $('#goalSelect').onchange=()=>{prefs.goal=$('#goalSelect').value;savePrefs();};
+ $('#levelSelect').onchange=()=>{prefs.level=$('#levelSelect').value;savePrefs();};
+ $('#daysSelect').onchange=()=>{prefs.days=Number($('#daysSelect').value);savePrefs();};
+ const gs=$('#generatedSeries'),gr=$('#generatedReps');if(gs)gs.onchange=()=>{prefs.series=Number(gs.value);savePrefs();};if(gr)gr.onchange=()=>{prefs.reps=Number(gr.value);savePrefs();};
+ $('#generatePlan').onclick=generatePersonalizedPlan;
+ $('#resetProgress').onclick=()=>{if(confirm('Deseja apagar o progresso, as cargas e os registros corporais salvos neste aparelho?')){completed=[];checks={};exerciseLoads={};weightLog=[];bodyProfile={height:0,weight:0};localStorage.removeItem('doneDays');localStorage.removeItem('sets');localStorage.removeItem('exerciseLoadsV3');saveChecks();saveLoads();saveBody();localStorage.setItem('weightLogV3','[]');renderSettings();}};
+}
+function setFontScale(value){fontScale=Math.min(1.5,Math.max(1,value));localStorage.setItem('fontScale',String(fontScale));document.documentElement.style.setProperty('--font-scale',fontScale);renderSettings();}
+function changeFont(delta){setFontScale(fontScale+delta);}
+function handleProfilePhoto(event){
+ const file=event.target.files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')){alert('Selecione um arquivo de imagem.');return;}
+ if(file.size>10*1024*1024){alert('Escolha uma imagem de até 10 MB.');return;}
+ const reader=new FileReader();reader.onload=()=>{const img=new Image();img.onload=()=>{const max=420,scale=Math.min(1,max/Math.max(img.width,img.height));const canvas=document.createElement('canvas');canvas.width=Math.round(img.width*scale);canvas.height=Math.round(img.height*scale);const ctx=canvas.getContext('2d');ctx.drawImage(img,0,0,canvas.width,canvas.height);prefs.photo=canvas.toDataURL('image/jpeg',0.78);savePrefs();renderSettings();};img.onerror=()=>alert('Não foi possível abrir a imagem.');img.src=reader.result;};reader.onerror=()=>alert('Não foi possível ler o arquivo.');reader.readAsDataURL(file);
+}
+
+function selectIds(ids){return ids.map(id=>CATALOG_BY_ID[id]).filter(Boolean);}
+function workoutFromCatalog(id,name,sub,focus,catalogIds,goal,level){
+ const configs={
+  hipertrofia:{series:level==='iniciante'?3:4,reps:'8–12',rest:'60–90 s'},
+  emagrecimento:{series:3,reps:'10–15',rest:'60–75 s'},
+  forca:{series:level==='avancado'?5:4,reps:'5–8',rest:'120–180 s'},
+  condicionamento:{series:2,reps:'12–15',rest:'30–60 s'},
+  saude:{series:2,reps:'10–12',rest:'60–90 s'}
+ };
+ const cfg=configs[goal]||configs.saude;
+ const items=selectIds(catalogIds).map((c,i)=>({uid:uid(`g${id}`),name:c.name,series:c.kind==='cardio'?1:Number(prefs.series)||3,reps:defaultCatalogReps(c),muscle:c.muscle,rest:c.kind==='cardio'?'—':cfg.rest,tip:c.tip,image:c.image,kind:c.kind,individual:false}));
+ return day(id,name,sub,focus,items,goal==='emagrecimento'?'#ff9c53':goal==='hipertrofia'?'#55a8ff':goal==='forca'?'#ff4655':goal==='condicionamento'?'#35d49a':'#b18aff');
+}
+function generatePersonalizedPlan(){
+ if(!prefs.gender){alert('Selecione Masculino ou Feminino no seu perfil antes de gerar o treino.');return;}
+ const goal=$('#goalSelect').value,level=$('#levelSelect').value,days=Number($('#daysSelect').value);
+ prefs.goal=goal;prefs.level=level;prefs.days=days;prefs.series=Number($('#generatedSeries')?.value||prefs.series);prefs.reps=Number($('#generatedReps')?.value||prefs.reps);savePrefs();
+ const strengthSplit={
+  3:[['Treino A — Corpo todo','full',['smith-squat','chest-press','lat-pulldown','romanian-deadlift','shoulder-press','plank']],['Treino B — Corpo todo','full',['leg-press','incline-press','seated-row','hip-thrust','lateral-raise','dead-bug']],['Treino C — Corpo todo','full',['goblet-squat','pec-deck','chest-supported-row','hip-abduction','hammer-curl','cable-crunch']]],
+  4:[['Superiores A','upper',['chest-press','lat-pulldown','seated-row','incline-press','lateral-raise','triceps-pushdown','barbell-curl']],['Inferiores A','lower',['smith-squat','leg-press','leg-extension','leg-curl','calf-raise']],['Superiores B','upper',['shoulder-press','chest-supported-row','lat-pulldown','pec-deck','hammer-curl','overhead-triceps']],['Inferiores B','lower',['hip-thrust','romanian-deadlift','goblet-squat','hip-abduction','seated-calf-raise']]],
+  5:[['Superiores A','upper',['chest-press','lat-pulldown','seated-row','lateral-raise','triceps-pushdown','barbell-curl']],['Inferiores A','lower',['smith-squat','leg-press','leg-extension','leg-curl','calf-raise']],['Empurrar','push',['incline-press','shoulder-press','pec-deck','lateral-raise','overhead-triceps']],['Puxar','pull',['lat-pulldown','chest-supported-row','seated-row','hammer-curl','reverse-curl','wrist-curl']],['Inferiores B','lower',['hip-thrust','romanian-deadlift','goblet-squat','hip-abduction','seated-calf-raise']]],
+  6:[['Empurrar A','push',['chest-press','incline-press','shoulder-press','lateral-raise','triceps-pushdown']],['Puxar A','pull',['lat-pulldown','seated-row','chest-supported-row','barbell-curl','wrist-curl']],['Pernas A','legs',['smith-squat','leg-press','leg-extension','leg-curl','calf-raise']],['Empurrar B','push',['pec-deck','incline-press','shoulder-press','overhead-triceps','lateral-raise']],['Puxar B','pull',['lat-pulldown','chest-supported-row','seated-row','hammer-curl','reverse-curl']],['Pernas B','legs',['hip-thrust','romanian-deadlift','goblet-squat','hip-abduction','seated-calf-raise']]]
+ };
+ const cardioSplit={
+  3:[['Corpo todo A','full',['smith-squat','chest-press','lat-pulldown','romanian-deadlift','plank']],['Cardio + core','cardio',['treadmill','stationary-bike','cable-crunch','reverse-crunch','dead-bug']],['Corpo todo B','full',['leg-press','incline-press','seated-row','hip-thrust','shoulder-press','side-plank']]],
+  4:[['Corpo todo A','full',['smith-squat','chest-press','lat-pulldown','hip-thrust','plank']],['Cardio + core A','cardio',['treadmill','stationary-bike','cable-crunch','reverse-crunch']],['Corpo todo B','full',['leg-press','incline-press','seated-row','romanian-deadlift','lateral-raise','dead-bug']],['Cardio + core B','cardio',['treadmill','captains-chair','side-plank','bicycle-crunch']]],
+  5:[['Superiores A','upper',['chest-press','lat-pulldown','seated-row','lateral-raise','triceps-pushdown','barbell-curl']],['Inferiores A','lower',['smith-squat','leg-press','leg-extension','leg-curl','calf-raise']],['Cardio + core','cardio',['treadmill','stationary-bike','cable-crunch','reverse-crunch','plank']],['Superiores B','upper',['incline-press','shoulder-press','chest-supported-row','pec-deck','hammer-curl']],['Inferiores B','lower',['hip-thrust','romanian-deadlift','goblet-squat','hip-abduction','seated-calf-raise']]],
+  6:[['Superiores A','upper',['chest-press','lat-pulldown','seated-row','lateral-raise','triceps-pushdown']],['Inferiores A','lower',['smith-squat','leg-press','leg-extension','leg-curl','calf-raise']],['Cardio + core A','cardio',['treadmill','stationary-bike','cable-crunch','plank']],['Superiores B','upper',['incline-press','shoulder-press','chest-supported-row','pec-deck','hammer-curl']],['Inferiores B','lower',['hip-thrust','romanian-deadlift','goblet-squat','hip-abduction','seated-calf-raise']],['Cardio + core B','cardio',['treadmill','captains-chair','side-plank','dead-bug']]]
+ };
+ let split=(goal==='hipertrofia'||goal==='forca')?strengthSplit[days]:cardioSplit[days];
+ const next=split.map((entry,i)=>{
+  const [name,type,ids]=entry;
+  const title=`Dia ${i+1} — ${name}`;
+  const focus=goal==='hipertrofia'?'Desenvolvimento muscular com progressão gradual.':goal==='forca'?'Desenvolvimento de força com descanso adequado.':goal==='emagrecimento'?'Treinamento de força combinado com condicionamento.':goal==='condicionamento'?'Resistência cardiorrespiratória e muscular.':'Condicionamento geral e saúde.';
+  const sub=type==='cardio'?'Cardio e fortalecimento do core':type==='lower'||type==='legs'?'Ênfase em membros inferiores':type==='push'?'Peito, ombros e tríceps':type==='pull'?'Costas, bíceps e antebraços':type==='upper'?'Peito, costas, ombros e braços':'Treinamento global';
+  let w=workoutFromCatalog(i+1,title,sub,focus,ids,goal,level);w.duration=type==='cardio'?'~ 45–55 min':'~ 50–65 min';return w;
+ });
+ const genderLabel=prefs.gender==='feminino'?'feminino':'masculino';
+ if(!confirm(`Gerar um novo plano para o perfil ${genderLabel}, com ${days} dias por semana e foco em ${goalLabel(goal)}? O plano atual será substituído, mas os dados corporais e registros de peso serão mantidos. Depois você poderá incluir, remover ou ajustar exercícios.`))return;
+ workouts=next;completed=[];checks={};workouts.forEach(w=>w.items.forEach(item=>checks[item.uid]=[]));
+ localStorage.setItem('doneDays','[]');saveChecks();saveWorkouts();
+ showMain('treinos');
+}
+let libraryCurrentItems=[];
+function renderLibrary(){
+ const defaultDay=libraryDayId||current?.id||workouts.find(w=>!completed.includes(w.id))?.id||workouts[0]?.id||1;
+ const categories=['Todos',...new Set(CATALOG.map(item=>item.muscle))];
+ const filtered=CATALOG.filter(item=>(libraryCategory==='Todos'||item.muscle===libraryCategory)&&(!librarySearch||`${item.name} ${item.muscle} ${item.kind}`.toLowerCase().includes(librarySearch.toLowerCase())));
+ libraryCurrentItems=filtered;
+ extraView.innerHTML=`<div class="library-heading"><div><span class="eyebrow">BANCO COMPLETO</span><h2>Biblioteca de exercícios</h2><p>Explore todos os movimentos cadastrados, veja orientações e adicione ao seu plano.</p></div><button class="setting-btn" id="libraryBack">← Voltar</button></div>
+ <div class="library-toolbar"><label class="library-search">⌕ <input id="librarySearch" type="search" placeholder="Buscar exercício ou músculo..." value="${escapeHtml(librarySearch)}"></label><label class="library-target">Adicionar em<select id="libraryTargetDay">${workouts.map(w=>`<option value="${w.id}" ${Number(defaultDay)===w.id?'selected':''}>${escapeHtml(w.name)}</option>`).join('')}</select></label></div>
+ <div class="library-filters">${categories.map(category=>`<button class="filter-chip ${libraryCategory===category?'selected':''}" type="button" data-library-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join('')}</div>
+ <div class="library-count">${filtered.length} de ${CATALOG.length} exercícios</div>
+ <div class="library-grid">${filtered.map(item=>`<article class="library-card"><button class="library-image" type="button" data-catalog-detail="${item.id}"><img src="${imagePath(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='assets/exercises/custom.svg'"><span>Ver detalhes ↗</span></button><div class="library-card-body"><span class="library-muscle">${escapeHtml(item.muscle)}</span><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.kind==='cardio'?'Cardio':item.kind==='core'?'Core e abdômen':'Força e resistência')}</p><div class="library-card-actions"><button type="button" data-catalog-detail="${item.id}">Detalhes</button><button type="button" class="add-catalog-btn" data-add-catalog="${item.id}">＋ Adicionar</button></div></div></article>`).join('')}</div>
+ <button class="primary-btn custom-ex-library" id="createCustomExercise">＋ Criar exercício personalizado</button>`;
+ $('#libraryBack').onclick=()=>{if(current){$('#extraView').classList.add('hidden');$('#workout').classList.remove('hidden');setActiveNav('treinos');renderWorkout();}else showMain('inicio');};
+ $('#librarySearch').oninput=e=>{librarySearch=e.target.value;const cursor=e.target.selectionStart;renderLibrary();const input=$('#librarySearch');input.focus();input.setSelectionRange(cursor,cursor);};
+ $('#libraryTargetDay').onchange=e=>{libraryDayId=Number(e.target.value);};
+ document.querySelectorAll('[data-library-category]').forEach(btn=>btn.onclick=()=>{libraryCategory=btn.dataset.libraryCategory;renderLibrary();});
+ document.querySelectorAll('[data-catalog-detail]').forEach(btn=>btn.onclick=()=>{const item=CATALOG_BY_ID[btn.dataset.catalogDetail];if(item)showExerciseDetail({...item,uid:item.id,series:prefs.series,reps:defaultCatalogReps(item),individual:false});});
+ document.querySelectorAll('[data-add-catalog]').forEach(btn=>btn.onclick=()=>addCatalogExercise(btn.dataset.addCatalog,Number($('#libraryTargetDay').value)));
+ $('#createCustomExercise').onclick=()=>showAddExerciseModal(Number($('#libraryTargetDay').value));
+}
+function addCatalogExercise(id,dayId){
+ const data=CATALOG_BY_ID[id],target=getWorkout(dayId);if(!data||!target)return;
+ const item={uid:uid('lib'),name:data.name,muscle:data.muscle,kind:data.kind,series:data.kind==='cardio'?1:Number(prefs.series)||3,reps:defaultCatalogReps(data),rest:data.rest,tip:data.tip,image:data.image,individual:false};
+ target.items.push(item);checks[item.uid]=[];saveWorkouts();saveChecks();
+ alert(`${item.name} foi adicionado a ${target.name}.`);renderLibrary();
+}
+function goalLabel(goal){return ({emagrecimento:'emagrecimento/definição',hipertrofia:'hipertrofia',forca:'força',condicionamento:'condicionamento',saude:'saúde e bem-estar'})[goal]||goal;}
+
+let deferredPrompt;window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();deferredPrompt=event;$('#installBtn').classList.remove('hidden');});
+$('#installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;$('#installBtn').classList.add('hidden');}};
+applyAppearance();renderDays();showMain('inicio');
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
+
