@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080e19">
+<meta name="description" content="Seu treino personalizado, biblioteca de exercícios e evolução física.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="styles.css?v=12">
+<title>Meu Treino</title>
+</head>
+<body>
+<header class="topbar">
+  <button class="brand" type="button" data-go="inicio" aria-label="Ir para início">
+    <span class="brand-icon" aria-hidden="true"><svg viewBox="0 0 32 32" role="img"><path d="M4 11v10M8 8v16M12 13v6M20 13v6M24 8v16M28 11v10M8 16h16" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span class="brand-copy"><small>SEU TREINO • SUA EVOLUÇÃO</small><strong>MEU <em>TREINO</em></strong></span>
+  </button>
+  <div class="topbar-actions"><button id="installBtn" class="install hidden" type="button">＋ Instalar</button></div>
+</header>
+<main>
+  <section id="homeView" class="home-view"></section>
+  <section class="section-head hidden" id="workoutListHead"><div><small>MINHA PROGRAMAÇÃO</small><h2>Meus treinos</h2></div><button id="openLibraryFromList" class="library-list-shortcut" type="button">▦ Biblioteca de exercícios</button></section>
+  <div id="days" class="days hidden"></div>
+  <section id="workout" class="workout hidden">
+    <button id="backBtn" class="back" type="button">← Meus treinos</button>
+    <div id="workoutHead"></div>
+    <div id="exerciseList"></div>
+    <div class="finish-wrap"><button id="finishBtn" class="finish" type="button">Concluir treino ✓</button></div>
+  </section>
+</main>
+<section id="extraView" class="extra-view hidden" aria-live="polite"></section>
+<nav class="bottom-nav" aria-label="Navegação principal">
+  <button class="nav-item active" type="button" data-view="inicio"><span class="nav-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 14.5 16 4l12 10.5v13H19v-8h-6v8H4z" fill="#55a8ff"/><path d="M2.8 14.4 16 2.8l13.2 11.6" fill="none" stroke="#ffb454" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M13 27.5v-8h6v8" fill="#fff" opacity=".9"/></svg></span><small>Início</small></button>
+  <button class="nav-item" type="button" data-view="treinos"><span class="nav-icon training-icon">🏋</span><small>Treinos</small></button>
+  <button class="nav-item" type="button" data-view="progresso"><span class="nav-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 27V17h6v10z" fill="#35d49a"/><path d="M13 27V9h6v18z" fill="#55a8ff"/><path d="M22 27V4h6v23z" fill="#ff9c53"/><path d="M3 29h27" stroke="#cbd5e1" stroke-width="1.8" stroke-linecap="round"/></svg></span><small>Progresso</small></button>
+  <button class="nav-item" type="button" data-view="ajustes"><span class="nav-icon"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M13 3h6l1 4 3 2 4-1 3 5-3 3v3l3 3-3 5-4-1-3 2-1 4h-6l-1-4-3-2-4 1-3-5 3-3v-3l-3-3 3-5 4 1 3-2z" fill="#a78bfa" transform="translate(0 -1) scale(.94)"/><circle cx="16" cy="16" r="5.3" fill="#fff"/><circle cx="16" cy="16" r="2.6" fill="#ff9c53"/></svg></span><small>Ajustes</small></button>
+</nav>
+<div id="timer" class="timer hidden"><div><small>DESCANSO</small><strong id="timerValue">00:60</strong></div><button id="timerClose" type="button">Fechar</button></div>
+<script src="app.js?v=12"></script>
+</body>
+</html>
