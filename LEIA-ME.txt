@@ -1,3 +1,8 @@
+MANUTENÇÃO CORRETIVA — V22.1
+Corrigido erro de inicialização no catálogo de exercícios (separador ausente entre registros).
+Esta edição mantém a identidade PWA e as chaves de armazenamento local da versão anterior.
+Cache atualizado para forge-treino-v22-fix1.
+
 MEU TREINO — VERSÃO 7.0
 
 Esta versão reúne os ajustes de navegação e visual da versão 6.0 e acrescenta suporte a ícone monocromático para launchers Android que suportem ícones temáticos.
