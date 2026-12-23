@@ -1,0 +1,30 @@
+MEU TREINO — WEB V22.8
+
+Atualização incremental baseada na V22.7.
+
+PRINCIPAIS AJUSTES
+- Foto do perfil e acesso aos Ajustes movidos para o cabeçalho global, ao lado do nome do aplicativo, disponíveis em todas as telas.
+- Novo botão “Gerar treinos” na tela Treinos, abrindo uma janela com séries padrão, repetições, switch de séries personalizadas, objetivo, nível, dias por semana, tempo por sessão, equipamentos e preferência de equipamento.
+- Removidas as perguntas do gerador da tela Ajustes; as preferências de geração agora são preenchidas na janela acessada pela tela Treinos.
+- Formulário de corrida reorganizado: campos Data e KM têm a mesma altura e alinhamento; ícone de calendário substituído por SVG vetorial para evitar falhas de fonte no celular.
+- Quadro de gasto energético da tela inicial padronizado com os demais cards, incluindo fundo, borda, raio, espaçamento e tipografia.
+- Biblioteca, imagens aprovadas, histórico, corridas e demais registros foram preservados.
+
+COMO PUBLICAR
+1. Extraia o arquivo ZIP.
+2. Copie todo o conteúdo da pasta meu-treino-web-v22.8 para a raiz do repositório GitHub Pages.
+3. Substitua os arquivos anteriores e mantenha a pasta assets completa.
+4. Faça commit e push.
+5. Feche e abra novamente o Meu Treino no celular.
+
+IMPORTANTE
+- Mantenha o mesmo domínio/endereço do GitHub Pages.
+- Não limpe os dados do site nem desinstale o PWA.
+- O pacote preserva os identificadores dos exercícios, as chaves de armazenamento local e a identidade do PWA.
+- O cache do Service Worker foi atualizado para V22.8.
+
+VALIDAÇÃO
+JavaScript validado com node --check; os recursos listados pelo Service Worker foram conferidos e não há arquivos ausentes; referências de versão e cache verificadas; pacote ZIP conferido com teste de integridade. O teste de navegação interativo no navegador não pôde ser concluído neste ambiente.
+
+
+V22.8 - Cabeçalho global com acesso ao perfil e ajustes em todas as telas; geração de treinos e padrões de séries/repetições reunidos em uma janela acessível na tela Treinos; formulário de corrida com campos Data e KM alinhados e ícone de calendário vetorial; quadro de gasto energético padronizado com os demais cards da tela inicial.
