@@ -1,0 +1,25 @@
+MEU TREINO — WEB V22.7
+
+Atualização incremental baseada na V22.6.
+
+PRINCIPAIS AJUSTES
+- Atualizadas as fotografias de quatro exercícios que ainda usavam imagens genéricas: Pallof press na polia, lenhador na polia (woodchop), elevação de pernas na barra fixa e swing com kettlebell.
+- As imagens foram recortadas sem legendas ou elementos de montagem e vinculadas aos IDs já existentes no catálogo.
+- A descrição da elevação de pernas foi ajustada para corresponder à execução mostrada, permitindo joelhos estendidos ou levemente flexionados conforme o controle.
+- As demais imagens, exercícios, treinos, corridas, preferências e histórico foram preservados.
+
+COMO PUBLICAR
+1. Extraia o arquivo ZIP.
+2. Copie todo o conteúdo da pasta meu-treino-web-v22.7 para a raiz do repositório GitHub Pages.
+3. Substitua os arquivos anteriores e mantenha a pasta assets completa.
+4. Faça commit e push.
+5. Feche e abra novamente o Meu Treino no celular.
+
+IMPORTANTE
+- Mantenha o mesmo domínio/endereço do GitHub Pages.
+- Não limpe os dados do site nem desinstale o PWA.
+- O pacote preserva os identificadores dos exercícios, as chaves de armazenamento local e a identidade do PWA.
+- O cache do Service Worker foi atualizado para V22.7.
+
+VALIDAÇÃO
+JavaScript validado com node --check; arquivos referenciados pelo Service Worker conferidos; os quatro arquivos WebP atualizados foram abertos e revisados; pacote ZIP conferido com teste de integridade.
