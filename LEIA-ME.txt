@@ -1,0 +1,26 @@
+MEU TREINO — WEB V22.4
+
+Atualização baseada na V22.3.
+
+PRINCIPAIS AJUSTES
+- O acesso a Ajustes fica no botão de controles no topo da tela inicial; o item foi removido do rodapé.
+- As listas suspensas nativas foram substituídas por seletores com o visual do Meu Treino.
+- A tela Ajustes foi reorganizada por categorias: Perfil, Treino, Gerador de treino, Aparência e Dados e backup.
+- Textos, controles, ícones, alturas de linha e alinhamentos dos ajustes foram padronizados.
+- Foram substituídas imagens genéricas de exercícios por fotografias geradas para o projeto e diagramas técnicos específicos do movimento quando não havia foto adequada.
+
+COMO PUBLICAR
+1. Extraia o arquivo ZIP.
+2. Copie todo o conteúdo da pasta meu-treino-web-v22.4 para a raiz do repositório GitHub Pages.
+3. Substitua os arquivos anteriores e mantenha a pasta assets completa.
+4. Faça commit e push.
+5. Feche e abra novamente o Meu Treino no celular.
+
+IMPORTANTE
+- Mantenha o mesmo domínio/endereço do GitHub Pages.
+- Não limpe os dados do site nem desinstale o PWA.
+- O pacote preserva as chaves locais da versão anterior.
+- O cache do Service Worker foi atualizado para V22.4.
+
+VALIDAÇÃO
+JavaScript validado com node --check; arquivos referenciados pelo Service Worker conferidos; pacote ZIP será testado após a compactação.
