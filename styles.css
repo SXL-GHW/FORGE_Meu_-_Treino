@@ -1958,3 +1958,24 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
   .diet-generator-actions{grid-template-columns:1fr}
   .diet-generator-actions .diet-generator-cancel{width:100%}
 }
+
+
+/* 1.2.7 — correções finais de ícones, comparativo energético e perfil. */
+:root{--energy-intake-color:#55a8ff;--energy-expenditure-color:#35d49a}
+.home-energy-legend .energy-legend-consumed{background:var(--energy-intake-color)!important}
+.home-energy-legend .energy-legend-burn{background:var(--energy-expenditure-color)!important}
+.home-energy-chart .energy-consumed-bar{fill:var(--energy-intake-color)!important}
+.home-energy-chart .energy-burn-bar{fill:var(--energy-expenditure-color)!important}
+.progress-energy-comparison-card .home-energy-chart{display:block;width:100%;min-height:126px;margin:7px 0 0}
+.progress-energy-comparison-card .home-energy-week-total{margin-top:4px}
+.profile-body-status-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.profile-saved-status{display:inline-flex;align-items:center;gap:7px;color:var(--green,#35d49a);font-size:calc(12px * var(--font-scale,1));font-weight:850}
+.profile-saved-status svg,.profile-edit-body-btn svg{display:block;width:19px!important;height:19px!important;min-width:19px;max-width:19px;fill:none!important;stroke:currentColor!important;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 19px}
+.profile-edit-body-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 12px}
+.profile-edit-body-btn span{line-height:1.2}
+.activity-record .run-record-icon svg{width:24px;height:24px;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.diet-open-generator{display:flex!important;width:100%!important;min-height:48px!important;border-radius:12px!important;padding:10px 14px!important;font-size:calc(13px * var(--font-scale,1))!important;font-weight:900!important;line-height:1.15!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;border:1px solid var(--accent)!important}
+.diet-open-generator span{font-size:16px!important;line-height:1!important}
+@media(max-width:600px){.diet-open-generator{display:flex!important;width:100%!important;min-height:48px!important;font-size:calc(12px * var(--font-scale,1))!important;padding:9px 10px!important}}
+
+.profile-action-icon{display:inline-block;width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;vertical-align:middle;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}

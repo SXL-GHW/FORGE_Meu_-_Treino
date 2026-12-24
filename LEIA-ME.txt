@@ -1,15 +1,35 @@
-MEU TREINO — ATUALIZAÇÃO 1.2.6
+MEU TREINO — ATUALIZAÇÃO 1.2.7
 
-Melhorias na Dieta:
-- Botão principal de gerar/alterar sugestão alinhado ao padrão visual do botão Gerar treinos.
-- Janela de configuração reorganizada para celular, com título, campos, resumo dos dados e ações em hierarquia mais clara.
-- Acesso ao Perfil virou um link discreto após o texto explicativo e só aparece quando faltam dados corporais.
-- Botões de ação redimensionados para evitar que os textos quebrem ou fiquem espremidos.
+Melhorias incluídas:
+- Correção dos controles do Perfil: eventos vinculados com segurança e ações opcionais protegidas contra elementos ausentes.
+- Correção do dimensionamento dos ícones vetoriais do Perfil para evitar símbolos pretos e desproporcionais.
+- Padronização dos ícones do histórico de atividades com SVGs no estilo visual do aplicativo, inclusive para registros antigos.
+- Comparativo Energético disponível na tela inicial e na tela Progresso.
+- Calorias ingeridas identificadas em azul e gasto energético total em verde.
+- Gasto energético total calculado como metabolismo basal estimado + calorias ativas de treinos, corridas e demais atividades registradas.
+- Comparativo exibido somente quando houver dados para uma comparação válida: ao menos uma refeição marcada como consumida no período e dados corporais suficientes para estimar o metabolismo basal.
+- Dias sem alimentação registrada são omitidos do comparativo; ausência de registro não é tratada como consumo zero.
+- Calendários padronizados para exibir mês por extenso e ano completo, por exemplo: Dezembro 2026.
+- Campos e históricos de data exibidos no padrão compacto dd/mm/aa.
+- Botão da dieta atualizado para “Gerar Sugestão de Dieta”, com o mesmo padrão visual do botão “Gerar Treinos”.
+- Chave de cache do Service Worker atualizada para forçar a publicação dos novos arquivos.
+
+Regras do Comparativo Energético:
+- Metabolismo basal estimado pela equação de Mifflin–St Jeor, usando peso, altura, idade e gênero informados no Perfil.
+- Quando o gênero não estiver informado, é usado o coeficiente intermediário adotado pelo cálculo da dieta.
+- A estimativa basal é aplicada aos dias com alimentação registrada e somada às calorias ativas do mesmo dia.
+- A estimativa basal é exibida para idades de 19 a 78 anos, faixa utilizada pelo cálculo da dieta. Fora dessa faixa ou sem peso/altura válidos, o gráfico não é exibido.
+- O gráfico semanal considera os dias da semana atual. Dias sem refeições marcadas como consumidas não exibem barras nem entram nos totais do comparativo.
+- A ingestão considera somente refeições marcadas como consumidas no módulo Dieta.
+- Os valores são estimativas e não substituem uma medição metabólica.
 
 Instalação:
-1. Faça um backup pelo aplicativo.
+1. Faça um backup pelo aplicativo antes de atualizar.
 2. Extraia o ZIP.
-3. Copie os quatro arquivos desta pasta para a raiz do projeto no GitHub Pages, substituindo os anteriores.
-4. Publique e reabra o aplicativo.
+3. Copie index.html, app.js, styles.css e sw.js desta pasta para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
+4. Não apague a pasta assets nem os dados do navegador/localStorage.
+5. Publique e reabra o aplicativo. A nova chave de cache do Service Worker força a atualização dos arquivos do app.
 
-Não apague os dados do navegador nem substitua a pasta assets.
+Preservação de dados:
+- Esta atualização não exige limpar o cache do navegador nem apagar dados locais.
+- Não remova a pasta assets; o pacote é um patch de atualização dos quatro arquivos principais.
