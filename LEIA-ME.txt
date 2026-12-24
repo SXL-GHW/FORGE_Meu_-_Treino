@@ -1,42 +1,32 @@
-MEU TREINO — ATUALIZAÇÃO 1.1.0
+MEU TREINO — ATUALIZAÇÃO 1.2.0
 
-TIPO DE ATUALIZAÇÃO
-- Melhoria funcional (incremento do número do meio da versão).
-- Este é um pacote incremental: contém somente os arquivos alterados nesta versão.
+NOVIDADES
+- Perfil: edição de altura, peso atual, idade e medidas corporais atuais.
+- Progresso: registros semanais e históricos de peso e medidas, separados dos valores atuais do Perfil.
+- Atividades: registro de corrida, caminhada, bicicleta, natação, elíptico e outras atividades, com ambiente, equipamento, duração, distância, calorias e observações.
+- Treinos: programação de segunda a domingo, com dias de descanso e reorganização dos dias sem alterar a identidade dos treinos.
+- Dieta: seis refeições, três alternativas por refeição, estimativas de calorias e macronutrientes e edição manual dos alimentos e quantidades.
+- Navegação: escolha dos atalhos exibidos no rodapé e menu hambúrguer com acesso a todos os módulos e telas complementares.
 
-NOVA FUNCIONALIDADE — CARDIO AVANÇADO
-- Adicionada a opção “Avançado” em “Cardio no plano”, dentro de Gerar treinos.
-- Datas de registros e históricos agora exibem ano com dois dígitos (ex.: 24/12/26).
-- O ícone Corridas mantém tamanho, espelhamento e inclinação, com deslocamento horizontal reduzido em 5 px (de 37 px para 32 px de movimentação).
-- Para planos de 3 ou 4 dias por semana, o gerador reserva 1 dia exclusivo para cardio.
-- Para planos de 5 ou 6 dias por semana, reserva 2 dias exclusivos para cardio.
-- Os dias exclusivos contêm somente atividades cardiovasculares, sem exercícios de musculação ou core.
-- A divisão dos dias de musculação é recalculada para os dias restantes: 2 dias (superiores/inferiores), 3 dias (corpo todo A/B/C) ou 4 dias (superiores/inferiores A/B).
-- A quantidade e a duração das atividades de cardio são ajustadas ao tempo selecionado por sessão.
-- A seleção de equipamentos é respeitada. Se o usuário escolher apenas peso corporal ou casa sem aparelhos cardiovasculares, o gerador informa que é necessário selecionar equipamentos de cardio.
-- As opções “Não incluir”, “Leve” e “Moderado” permanecem com o comportamento anterior.
+PRESERVAÇÃO DE DADOS
+- As chaves locais antigas de treinos, cargas, séries concluídas, peso, medidas e corridas foram mantidas.
+- Novos dados utilizam chaves independentes: bodyMeasuresV1, freeActivityLogV1, weekScheduleV1, dietPlanV1, dietPlanOriginalV1, dietPreferencesV1 e footerMenusV1.
+- Os registros antigos de corrida permanecem em runLogV1 e continuam aparecendo no histórico de atividades.
+- A exportação de backup inclui automaticamente as novas chaves do armazenamento local.
+- Não limpe os dados do navegador, não desinstale o PWA e não altere o endereço do GitHub Pages durante a atualização.
 
-COMPATIBILIDADE E DADOS
-- Nenhum exercício, imagem ou cadastro da biblioteca foi alterado.
-- Os dados locais, treinos existentes, cargas e histórico permanecem preservados.
-- O plano atual só é substituído após a confirmação do usuário na tela de geração.
+COMO ATUALIZAR
+1. Faça uma cópia de segurança pelo menu Perfil e ajustes > Dados e backup > Exportar backup.
+2. Extraia o ZIP de atualização.
+3. Envie os arquivos contidos nele para a raiz do mesmo repositório/pasta publicado no GitHub Pages, substituindo os arquivos existentes.
+4. Aguarde a publicação e abra o aplicativo usando o mesmo endereço.
+5. Se o aplicativo instalado ainda mostrar a versão anterior, feche-o completamente e abra novamente para permitir a atualização do Service Worker.
 
-ARQUIVOS DESTE PACOTE
-- index.html
-- app.js
-- styles.css
-- sw.js
-- LEIA-ME.txt
+VALIDAÇÃO DESTA ENTREGA
+- Sintaxe JavaScript conferida com node --check.
+- Estrutura HTML conferida com parser HTML.
+- Integração da navegação e persistência local revisadas estaticamente.
+- A validação visual/funcional completa em navegador móvel real ainda deve ser realizada após a publicação.
 
-COMO APLICAR NO GITHUB PAGES
-1. Extraia este ZIP.
-2. Copie os quatro arquivos para a raiz do repositório, substituindo os arquivos de mesmo nome.
-3. Não exclua nem substitua a pasta assets, manifest.webmanifest ou as imagens: eles não foram alterados nesta versão. O arquivo styles.css está incluído porque contém o ajuste de posição do ícone Corridas.
-4. Mantenha o mesmo endereço do GitHub Pages.
-5. Abra o aplicativo conectado à internet para que o Service Worker atualize os arquivos. Os dados locais não devem ser apagados.
-
-PADRÃO DE VERSIONAMENTO
-- 1.0.0: versão inicial.
-- 1.0.x: correções.
-- 1.x.0: melhorias e novas funcionalidades.
-- x.0.0: nova versão principal.
+OBSERVAÇÃO SOBRE A DIETA
+As quantidades, calorias e macronutrientes são estimativas baseadas na seleção de alimentos incluída no aplicativo. O plano é uma ferramenta geral de organização alimentar, não uma prescrição clínica individual.
