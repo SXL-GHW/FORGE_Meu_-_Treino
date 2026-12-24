@@ -1782,3 +1782,15 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .bottom-nav .nav-item[data-view="atividades"] .nav-icon svg{width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;transform:none!important}
 .bottom-nav .nav-item[data-view="dieta"] .nav-icon svg{width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;transform:none!important}
 @media(max-width:390px){.profile-name-entry{grid-template-columns:minmax(0,1fr) auto;gap:7px}.profile-name-entry .primary-btn{padding:0 12px}.profile-body-edit-form .form-grid,.profile-measurement-form{gap:8px}.activity-date-field .app-date-trigger{padding:9px 8px;font-size:calc(12px * var(--font-scale,1))}}
+
+
+/* 1.2.2 — seletor de nascimento no calendário visual do aplicativo */
+.profile-birth-date-field{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--muted);font-size:calc(12px * var(--font-scale,1));font-weight:800}
+.profile-birth-date-field .app-date-trigger{height:45px;min-height:45px;padding:10px;gap:8px;font-size:calc(13px * var(--font-scale,1));box-sizing:border-box}
+.profile-birth-date-field .app-date-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.profile-birth-date-field .app-date-trigger svg{display:block;width:18px;height:18px;flex:0 0 18px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.birth-calendar-month-head{grid-template-columns:34px 34px minmax(0,1fr) 34px 34px;gap:5px}
+.birth-calendar-month-head button{height:38px;font-size:20px}
+.birth-calendar-month-head button:disabled{opacity:.25;cursor:not-allowed}
+.calendar-day:disabled{opacity:.18;cursor:not-allowed;background:var(--panel);}
+@media(max-width:390px){.profile-birth-date-field .app-date-trigger{padding:9px 8px;font-size:calc(12px * var(--font-scale,1))}.birth-calendar-month-head{grid-template-columns:30px 30px minmax(0,1fr) 30px 30px;gap:4px}.birth-calendar-month-head button{height:36px;font-size:18px}}
