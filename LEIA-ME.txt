@@ -65,16 +65,33 @@ CORREÇÃO V23.5 — CARDIO
 - Cache do Service Worker e parâmetros de versão atualizados para V23.5 para forçar a atualização dos arquivos no celular.
 
 
-MEU TREINO — WEB V23.6
+MEU TREINO — WEB V23.7
 
 CORREÇÕES E AJUSTES
 - Acionamento do botão Registrar/Editar detalhes do cardio movido para um listener global em fase de captura, independente dos listeners recriados ao renderizar a tela.
 - Removida a classe compartilhada de série de musculação do botão de cardio, evitando interferência entre os fluxos.
 - Nome do treino no card inicial passa a ocupar toda a largura disponível abaixo da linha do ícone e do dia.
 - Ícone de Corridas no rodapé espelhado horizontalmente, inclinado no sentido oposto e elevado ligeiramente para alinhamento visual.
-- Versão dos arquivos e cache do Service Worker atualizados para V23.6.
+- Versão dos arquivos e cache do Service Worker atualizados para V23.7.
 
 VALIDAÇÃO
 - Conferir sintaxe JavaScript com node --check.
 - Conferir integridade do ZIP após empacotamento.
 - Teste funcional do popup deve ser confirmado no navegador/celular após publicação.
+
+
+V23.7: correção do clique direto no botão de registro de cardio, texto “Registrar detalhes da sessão”, botão em largura total no padrão visual das séries e alinhamento vertical do ícone Corridas na navegação inferior.
+
+
+MEU TREINO — WEB V23.8
+
+AJUSTE VISUAL DA NAVEGAÇÃO
+- Mantida a inclinação de -20 graus e o espelhamento horizontal do ícone de Corridas.
+- Ajustada a posição do SVG com compensação óptica horizontal de -1 px e vertical de -5 px, sem deslocar os demais itens da navegação.
+- Mantidos o tamanho do ícone, o botão e os rótulos dos demais itens.
+- Cache e parâmetros de versão atualizados para V23.8.
+
+VALIDAÇÃO
+- Alteração CSS conferida; sintaxe JavaScript verificada com node --check.
+- Integridade do ZIP verificada após empacotamento.
+- Alinhamento final deve ser confirmado visualmente no aparelho após publicação.

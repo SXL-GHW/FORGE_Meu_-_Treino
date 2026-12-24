@@ -902,17 +902,31 @@ function renderWorkout(){
      <p class="exercise-tip-v5">${escapeHtml(item.tip||'Execute o movimento com controle e amplitude confortável.')}</p>
      ${item.kind==='cardio'?`<div class="exercise-meta-v5 cardio-meta"><span>◷ Registro cardiovascular</span></div>
      <div class="cardio-entry-summary">${cardioSummaryMarkup(setDetails[key]?.[0])}</div>
-     <div class="cardio-entry-actions"><button type="button" class="cardio-register-btn" data-cardio-details="${key}" aria-haspopup="dialog"><span class="set-indicator">${count.includes(0)?'✓':'＋'}</span><span>${count.includes(0)?'Editar detalhes':'Registrar detalhes'}</span></button>${count.includes(0)?'<span class="cardio-complete-label">✓ Registrado</span>':''}</div>`:
+     <div class="cardio-entry-actions"><button type="button" class="cardio-register-btn" data-cardio-details="${key}" aria-haspopup="dialog"><span class="set-indicator">${count.includes(0)?'✓':'＋'}</span><span>${count.includes(0)?'Editar detalhes da sessão':'Registrar detalhes da sessão'}</span></button>${count.includes(0)?'<span class="cardio-complete-label">✓ Registrado</span>':''}</div>`:
      `<div class="exercise-meta-v5"><span>◷ Descanso ${escapeHtml(item.rest||'60–90 s')}</span></div>
      <div class="sets-v5" style="--set-count:${series}" aria-label="${series} séries">${Array.from({length:series},(_,n)=>`<button class="set ${count.includes(n)?'checked':''}" type="button" data-key="${key}" data-n="${n}" aria-label="Abrir registro da série ${n+1}" aria-pressed="${count.includes(n)}" title="Série ${n+1}"><span class="set-indicator">${count.includes(n)?'✓':'○'}</span><span>Série ${n+1}</span></button>`).join('')}</div>
      <div class="exercise-actions"><span class="rest">${count.length===series?'✓ Séries concluídas':`${count.length} de ${series} séries marcadas`}</span><div><button type="button" data-rest="${restSeconds(item.rest)}">Iniciar descanso ↗</button></div></div>`}
     </div></article>`;
   }).join('');
  }
- // Registros de musculação e cardio usam fluxos distintos: não misturar os seletores.
+ // Registros de musculação e cardio usam fluxos distintos.
  document.querySelectorAll('.set[data-key][data-n]').forEach(btn=>btn.onclick=()=>openSetCompletionDialog(btn.dataset.key,Number(btn.dataset.n)));
- // O acionamento do cardio é tratado por um listener global em fase de captura.
- // Assim, não depende de listeners instalados durante cada renderização da tela.
+ // O botão de cardio recebe seu próprio listener a cada renderização do treino.
+ // Isso evita depender de delegação global e garante o vínculo com o exercício atual.
+ document.querySelectorAll('button[data-cardio-details]').forEach(btn=>{
+  btn.onclick=event=>{
+   event.preventDefault();
+   event.stopPropagation();
+   const key=btn.getAttribute('data-cardio-details');
+   const workout=current;
+   if(!key||!workout||!workout.items.some(entry=>entry.uid===key)){
+    showAppToast('Não foi possível identificar esta atividade. Atualize a tela e tente novamente.');
+    return;
+   }
+   try{openCardioDetailsDialog(key);}
+   catch(error){console.error('Falha ao abrir registro de cardio:',error);showAppToast('Não foi possível abrir o registro. Tente novamente.');}
+  };
+ });
  document.querySelectorAll('[data-rest]').forEach(btn=>btn.onclick=()=>startTimer(Number(btn.dataset.rest)));
  document.querySelectorAll('[data-remove-exercise]').forEach(btn=>btn.onclick=()=>removeExercise(btn.dataset.removeExercise));
  document.querySelectorAll('[data-move-exercise]').forEach(btn=>btn.onclick=()=>moveExercise(btn.dataset.key,btn.dataset.moveExercise));
@@ -1068,16 +1082,6 @@ $('#timerAdd').onclick=addTimer15;
 $('#timerSkip').onclick=skipTimer;
 $('#timerClose').onclick=skipTimer;
 navItems.forEach(btn=>btn.addEventListener('click',()=>showMain(btn.dataset.view)));
-if(!window.__cardioDetailsClickHandler){
- window.__cardioDetailsClickHandler=true;
- document.addEventListener('click',event=>{
-  const button=event.target instanceof Element?event.target.closest('[data-cardio-details]'):null;
-  if(!button)return;
-  event.preventDefault();event.stopPropagation();
-  const key=button.getAttribute('data-cardio-details');
-  if(key)openCardioDetailsDialog(key);
- },true);
-}
 document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>showMain(btn.dataset.go));
 
 function bmiValue(){return bodyProfile.height>0&&bodyProfile.weight>0?bodyProfile.weight/((bodyProfile.height/100)**2):null;}

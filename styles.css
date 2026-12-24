@@ -1529,3 +1529,31 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .home-today-name{margin-left:0!important;width:100%;max-width:100%;}
 .bottom-nav .nav-item[data-view="corridas"] .nav-icon svg{transform:translateY(-2px) scaleX(-1) rotate(-20deg) scale(1.08)!important;transform-origin:center;}
 .cardio-entry-actions .cardio-register-btn{cursor:pointer;touch-action:manipulation;position:relative;z-index:1;}
+
+
+/* V23.7 — acionamento direto do registro de cardio e alinhamento dos ícones */
+.cardio-entry-actions{display:block!important;margin-top:13px!important;}
+.cardio-entry-actions .cardio-register-btn{
+ width:100%!important;min-height:50px!important;height:auto!important;padding:12px 15px!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;gap:9px!important;
+ border:1px solid var(--line)!important;border-radius:10px!important;background:var(--panel2)!important;
+ color:var(--txt)!important;font-size:calc(14px * var(--font-scale,1))!important;font-weight:850!important;
+ cursor:pointer!important;touch-action:manipulation!important;pointer-events:auto!important;
+}
+.cardio-entry-actions .cardio-register-btn .set-indicator{font-size:17px!important;color:var(--accent)!important;}
+.bottom-nav .nav-item[data-view="corridas"] .nav-icon{display:grid!important;place-items:center!important;}
+.bottom-nav .nav-item[data-view="corridas"] .nav-icon svg{
+ width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important;
+ transform:translateY(-4px)!important;transform-origin:center!important;
+}
+
+
+/* V23.8 — mantém espelhamento e inclinação do tênis com compensação óptica de posição */
+.bottom-nav .nav-item[data-view="corridas"] .nav-icon{
+  display:grid!important;place-items:center!important;
+}
+.bottom-nav .nav-item[data-view="corridas"] .nav-icon svg{
+  width:28px!important;height:28px!important;max-width:28px!important;max-height:28px!important;
+  transform:translate(-1px,-5px) scaleX(-1) rotate(-20deg) scale(1.08)!important;
+  transform-origin:50% 50%!important;
+}
