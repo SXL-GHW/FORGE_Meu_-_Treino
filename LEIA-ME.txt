@@ -1,32 +1,43 @@
-MEU TREINO — ATUALIZAÇÃO 1.2.0
+MEU TREINO — ATUALIZAÇÃO 1.2.1
+
+Esta é uma atualização incremental para projetos que já estão na versão 1.2.0. O pacote contém somente os arquivos de aplicação alterados; não inclui novamente a biblioteca de exercícios ou as imagens.
 
 NOVIDADES
-- Perfil: edição de altura, peso atual, idade e medidas corporais atuais.
-- Progresso: registros semanais e históricos de peso e medidas, separados dos valores atuais do Perfil.
-- Atividades: registro de corrida, caminhada, bicicleta, natação, elíptico e outras atividades, com ambiente, equipamento, duração, distância, calorias e observações.
-- Treinos: programação de segunda a domingo, com dias de descanso e reorganização dos dias sem alterar a identidade dos treinos.
-- Dieta: seis refeições, três alternativas por refeição, estimativas de calorias e macronutrientes e edição manual dos alimentos e quantidades.
-- Navegação: escolha dos atalhos exibidos no rodapé e menu hambúrguer com acesso a todos os módulos e telas complementares.
+- Perfil: campo “Como gostaria de ser chamado?” e saudação personalizada na tela inicial.
+- Perfil: organização dos campos na ordem nome, foto/gênero e dados corporais.
+- Dados corporais: data de nascimento com idade calculada automaticamente, peso atual, IMC, altura e medidas atuais em formato resumido após salvar.
+- Dados corporais: inclusão de braço direito/esquerdo, coxa direita/esquerda e panturrilha direita/esquerda. Valores antigos de braço e coxa são aproveitados inicialmente nos dois lados, podendo ser corrigidos separadamente.
+- Dados corporais: botão “Corrigir dados” para reabrir a edição depois de salvar.
+- Atalhos rápidos: seleção e reorganização da ordem dos módulos no rodapé. A foto do cabeçalho continua abrindo o Perfil.
+- Menu hambúrguer: Perfil e ajustes primeiro, seguido dos módulos principais; atalhos de resumo semanal/mensal, gasto energético e Biblioteca foram removidos desse menu.
+- Treinos: nomes exibidos sem o prefixo/sufixo “Dia N”; o dia da semana é mostrado no card e atualizado conforme a programação é reorganizada. A seleção de destino na Biblioteca também mostra dia e nome limpo.
+- Atividades: alinhamento do campo de data e correção visual do ícone do calendário.
+- Atividades: velocidade média opcional e cálculo automático da distância quando houver duração e velocidade informadas.
+- Atividades: estimativa de calorias com base no tipo de atividade, duração e peso cadastrado. Quando a velocidade não é informada, a intensidade padrão usada fica identificada. Valores digitados manualmente têm prioridade sobre as estimativas.
+- Ícones: atualização dos símbolos de Atividades e Dieta para representar melhor os módulos.
 
 PRESERVAÇÃO DE DADOS
-- As chaves locais antigas de treinos, cargas, séries concluídas, peso, medidas e corridas foram mantidas.
-- Novos dados utilizam chaves independentes: bodyMeasuresV1, freeActivityLogV1, weekScheduleV1, dietPlanV1, dietPlanOriginalV1, dietPreferencesV1 e footerMenusV1.
-- Os registros antigos de corrida permanecem em runLogV1 e continuam aparecendo no histórico de atividades.
-- A exportação de backup inclui automaticamente as novas chaves do armazenamento local.
-- Não limpe os dados do navegador, não desinstale o PWA e não altere o endereço do GitHub Pages durante a atualização.
+- A atualização mantém as chaves de armazenamento da versão 1.2.0 e não solicita limpeza dos dados do navegador.
+- Os campos antigos de braço e coxa são preservados; na primeira leitura, seus valores são apresentados como ponto de partida para os lados direito e esquerdo.
+- Atalhos rápidos e nome de preferência são guardados em chaves/preferências próprias.
+- Os registros de atividades antigos e recentes continuam armazenados.
+- Recomenda-se exportar um backup antes de atualizar, como em qualquer alteração do aplicativo.
 
 COMO ATUALIZAR
-1. Faça uma cópia de segurança pelo menu Perfil e ajustes > Dados e backup > Exportar backup.
-2. Extraia o ZIP de atualização.
-3. Envie os arquivos contidos nele para a raiz do mesmo repositório/pasta publicado no GitHub Pages, substituindo os arquivos existentes.
-4. Aguarde a publicação e abra o aplicativo usando o mesmo endereço.
-5. Se o aplicativo instalado ainda mostrar a versão anterior, feche-o completamente e abra novamente para permitir a atualização do Service Worker.
+1. Abra Perfil e ajustes > Dados e backup > Exportar backup e guarde o arquivo em local seguro.
+2. Extraia este ZIP.
+3. Dentro da pasta “patch-v1.2.1”, copie app.js, styles.css, index.html e sw.js para a raiz do mesmo projeto publicado no GitHub Pages, substituindo os arquivos existentes.
+4. Publique as alterações mantendo o mesmo endereço do aplicativo.
+5. Feche o aplicativo completamente e abra novamente para carregar a nova versão do Service Worker.
+
+IMPORTANTE
+- Não desinstale o aplicativo, não limpe os dados do navegador e não apague o armazenamento local.
+- Não substitua a biblioteca de exercícios ou a pasta assets por arquivos de outro projeto.
+- Distância e calorias automáticas são estimativas. O resultado pode variar conforme equipamento, intensidade e condições individuais. Valores manuais prevalecem sobre os valores calculados.
 
 VALIDAÇÃO DESTA ENTREGA
-- Sintaxe JavaScript conferida com node --check.
-- Estrutura HTML conferida com parser HTML.
-- Integração da navegação e persistência local revisadas estaticamente.
-- A validação visual/funcional completa em navegador móvel real ainda deve ser realizada após a publicação.
-
-OBSERVAÇÃO SOBRE A DIETA
-As quantidades, calorias e macronutrientes são estimativas baseadas na seleção de alimentos incluída no aplicativo. O plano é uma ferramenta geral de organização alimentar, não uma prescrição clínica individual.
+- Sintaxe JavaScript e Service Worker conferida com Node.js.
+- Estrutura HTML e balanceamento das regras CSS conferidos.
+- Caminhos de todos os 110 itens da lista de pré-cache do Service Worker conferidos contra a distribuição completa do aplicativo.
+- Funções de cálculo, idade, normalização dos nomes dos treinos, calendário semanal e normalização dos atalhos verificadas com testes automatizados isolados.
+- A navegação visual completa no navegador não pôde ser executada neste ambiente; recomenda-se conferir os fluxos no aparelho após instalar a atualização.

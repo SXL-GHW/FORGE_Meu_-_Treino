@@ -1739,3 +1739,46 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .global-menu-footnote{margin:0;padding:12px 2px 0;border-top:1px solid var(--line);color:var(--muted);font-size:11px;line-height:1.45}
 @keyframes globalMenuIn{from{transform:translateX(14px);opacity:.7}to{transform:translateX(0);opacity:1}}
 @media(max-width:360px){.footer-menu-options{grid-template-columns:1fr}.global-menu-panel{width:94vw;padding-left:14px;padding-right:14px}}
+
+
+/* 1.2.1 — refinamentos de Perfil, atalhos, Atividades e ícones */
+.profile-name-field{margin:2px 0 18px;padding:0 0 16px;border-bottom:1px solid var(--line)}
+.profile-name-field>label{display:block;margin:0 0 8px;color:var(--txt);font-size:calc(14px * var(--font-scale,1));font-weight:850}
+.profile-name-entry{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center}
+.profile-name-entry input{width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--txt);font:inherit}
+.profile-name-entry .primary-btn{min-height:46px;padding:0 16px}
+.profile-name-field .note{margin:7px 0 0}
+.profile-body-section{margin-top:20px;padding-top:16px;border-top:1px solid var(--line)}
+.profile-body-section>h3{margin:0 0 12px;font-size:calc(17px * var(--font-scale,1))}
+.profile-body-edit-form .form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.profile-body-edit-form .form-grid label{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--muted);font-size:calc(12px * var(--font-scale,1));font-weight:800}
+.profile-body-edit-form input{width:100%;min-width:0;min-height:45px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font:inherit}
+.profile-body-edit-form input[type=date]{color-scheme:dark}
+:root[data-theme="light"] .profile-body-edit-form input[type=date]{color-scheme:light}
+.profile-body-edit-form>.primary-btn{margin-top:15px}
+.profile-body-summary .stat-grid{margin:8px 0 12px}
+.profile-body-summary h4{margin:16px 0 8px;font-size:calc(14px * var(--font-scale,1))}
+.profile-birth-summary{margin:2px 0 10px}
+.profile-edit-body-btn{margin-top:10px;min-height:42px}
+.profile-current-measures{margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.profile-measurement-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.profile-measurement-form label{display:flex;flex-direction:column;gap:6px;min-width:0;color:var(--muted);font-size:calc(11px * var(--font-scale,1));font-weight:800}
+.profile-measurement-form input{width:100%;min-width:0;min-height:43px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--txt);font:inherit}
+.footer-menu-options{display:grid;grid-template-columns:1fr;gap:8px;margin:12px 0}
+.footer-menu-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}
+.footer-menu-row .footer-menu-option{margin:0;min-width:0}
+.footer-menu-reorder{display:flex;gap:5px}
+.footer-menu-reorder button{width:38px;height:42px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font-size:18px;font-weight:800}
+.footer-menu-reorder button:disabled{opacity:.28;cursor:not-allowed}
+.global-menu-item-icon svg{display:block;width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.activity-form-grid{align-items:stretch}
+.activity-date-field{min-width:0}
+.activity-date-field>span{display:block;min-height:16px}
+.activity-date-field .app-date-trigger{width:100%;min-width:0;min-height:46px;height:46px;max-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 11px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font:inherit;font-weight:600;text-align:left;box-sizing:border-box}
+.activity-date-field .app-date-trigger span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;line-height:1.2}
+.activity-date-field .app-date-trigger svg{display:block;flex:0 0 18px;width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.activity-date-field .app-date-trigger:focus-visible{outline:2px solid color-mix(in srgb,var(--accent) 45%,transparent);outline-offset:2px}
+.activity-estimate-preview{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);line-height:1.45}
+.bottom-nav .nav-item[data-view="atividades"] .nav-icon svg{width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;transform:none!important}
+.bottom-nav .nav-item[data-view="dieta"] .nav-icon svg{width:25px!important;height:25px!important;max-width:25px!important;max-height:25px!important;transform:none!important}
+@media(max-width:390px){.profile-name-entry{grid-template-columns:minmax(0,1fr) auto;gap:7px}.profile-name-entry .primary-btn{padding:0 12px}.profile-body-edit-form .form-grid,.profile-measurement-form{gap:8px}.activity-date-field .app-date-trigger{padding:9px 8px;font-size:calc(12px * var(--font-scale,1))}}
