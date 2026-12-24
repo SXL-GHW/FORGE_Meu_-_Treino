@@ -1,0 +1,15 @@
+MEU TREINO — WEB V24.0
+
+ATUALIZAÇÃO DA TELA PROGRESSO
+
+- Removido o agrupamento visual “Acompanhamento e detalhes”.
+- Gasto energético, Resumo semanal e Progresso mensal agora aparecem como cards completos na própria tela Progresso.
+- Numeração contínua: 1 Período de acompanhamento; 2 Gasto energético; 3 Resumo semanal; 4 Progresso mensal; 5 Peso e dados corporais; 6 Medidas corporais.
+- Os três novos blocos usam o mesmo padrão de card dos itens 1, 5 e 6.
+- Não há navegação para telas dedicadas nem botões de voltar para esses detalhes.
+- Dados e registros existentes permanecem armazenados localmente.
+
+VALIDAÇÃO
+- JavaScript validado com node --check.
+- Service Worker e referências de cache atualizados para V24.0.
+- Recursos e imagens da versão anterior preservados.
