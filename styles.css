@@ -1979,3 +1979,11 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 @media(max-width:600px){.diet-open-generator{display:flex!important;width:100%!important;min-height:48px!important;font-size:calc(12px * var(--font-scale,1))!important;padding:9px 10px!important}}
 
 .profile-action-icon{display:inline-block;width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;vertical-align:middle;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* 1.2.8 — corrige o espaço vertical indevido no seletor de medidas da tela inicial. */
+.home-measure-select-row{height:auto!important;min-height:0!important;align-items:flex-start!important;margin:12px 0!important;padding:0!important;}
+.home-measure-select-row .app-select-field{height:auto!important;min-height:0!important;align-self:flex-start!important;}
+.home-measure-select-row .app-select{position:relative!important;height:auto!important;min-height:0!important;}
+.home-measure-select-row .app-select-menu{position:absolute!important;top:calc(100% + 5px)!important;left:0!important;right:0!important;bottom:auto!important;}
+.home-measure-select-row .app-select-menu[hidden]{display:none!important;}
+#homeMeasureSummary{margin-top:10px!important;}
