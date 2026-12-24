@@ -1980,10 +1980,16 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 
 .profile-action-icon{display:inline-block;width:18px!important;height:18px!important;max-width:18px!important;max-height:18px!important;vertical-align:middle;flex:0 0 18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* 1.2.8 — corrige o espaço vertical indevido no seletor de medidas da tela inicial. */
-.home-measure-select-row{height:auto!important;min-height:0!important;align-items:flex-start!important;margin:12px 0!important;padding:0!important;}
-.home-measure-select-row .app-select-field{height:auto!important;min-height:0!important;align-self:flex-start!important;}
-.home-measure-select-row .app-select{position:relative!important;height:auto!important;min-height:0!important;}
-.home-measure-select-row .app-select-menu{position:absolute!important;top:calc(100% + 5px)!important;left:0!important;right:0!important;bottom:auto!important;}
-.home-measure-select-row .app-select-menu[hidden]{display:none!important;}
-#homeMeasureSummary{margin-top:10px!important;}
+
+
+/* 1.2.9 — seletor de medidas reconstruído em fluxo de coluna para impedir altura fantasma. */
+.home-measure-select-block{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:max-content!important;align-content:start!important;justify-items:start!important;gap:6px!important;width:100%!important;height:max-content!important;min-height:0!important;max-height:none!important;margin:12px 0 10px!important;padding:0!important;overflow:visible!important;line-height:normal!important;}
+.home-measure-select-block .app-select-field{display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-auto-rows:max-content!important;gap:6px!important;width:min(100%,260px)!important;height:max-content!important;min-height:0!important;max-height:none!important;margin:0!important;padding:0!important;align-self:start!important;}
+.home-measure-select-block .app-select{position:relative!important;display:block!important;width:100%!important;height:max-content!important;min-height:0!important;margin:0!important;padding:0!important;}
+.home-measure-select-block .app-select-trigger{display:flex!important;width:100%!important;height:auto!important;min-height:50px!important;margin:0!important;}
+.home-measure-select-block .app-select-menu{position:absolute!important;top:calc(100% + 5px)!important;left:0!important;right:0!important;bottom:auto!important;height:auto!important;max-height:min(260px,45vh)!important;}
+.home-measure-select-block .app-select-menu[hidden]{display:none!important;}
+#homeMeasureSummary{margin:10px 0 2px!important;}
+.home-evolution-card:has(.home-measure-select-block){z-index:2;}
+.app-version-label{display:block;margin-top:6px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.04em;opacity:.72;}
+@media(max-width:600px){.home-measure-select-block .app-select-field{width:100%!important;max-width:260px!important;}}

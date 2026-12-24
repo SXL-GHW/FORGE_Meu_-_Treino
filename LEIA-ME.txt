@@ -1,17 +1,17 @@
-MEU TREINO — ATUALIZAÇÃO 1.2.8
+MEU TREINO — ATUALIZAÇÃO 1.2.9
 
-Correção incluída:
-- Ajustado o seletor “Medida exibida” na seção Evolução das medidas da tela inicial.
-- O menu de opções permanece sobreposto ao conteúdo, sem reservar altura na página quando fechado.
-- Removido o espaço vertical excessivo entre o seletor e os cartões “Último registro” e “Variação total”.
-- Mantidos os dados, funcionalidades e demais melhorias da versão 1.2.7.
-- Chave de cache do Service Worker atualizada para 1.2.8.
+Correções incluídas:
+- Reconstruído o bloco do seletor “Medida exibida” na seção Evolução das medidas da tela inicial, removendo o contêiner flex antigo que continuava reservando espaço vertical indevido.
+- Seletor, resumo e gráfico agora ocupam somente a altura necessária e permanecem em fluxo vertical independente.
+- Incluída identificação discreta “Meu Treino · v1.2.9” no rodapé do menu principal (menu hambúrguer).
+- Atualizados os parâmetros de versão dos arquivos e a chave do cache do Service Worker.
+- Preservadas as funcionalidades e os dados locais existentes.
 
 Instalação:
 1. Faça um backup pelo aplicativo antes de atualizar.
 2. Extraia o ZIP.
-3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.2.8 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
+3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.2.9 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
 4. Não apague a pasta assets nem os dados locais do navegador.
-5. Publique e reabra o aplicativo para carregar a nova versão.
+5. Publique e reabra o aplicativo. Se estiver instalado como PWA, feche-o completamente e abra novamente após a publicação para permitir a atualização do cache.
 
-Esta é uma atualização incremental. Não exige apagar dados locais nem limpar manualmente o armazenamento do navegador.
+Esta é uma atualização incremental e não exige apagar dados locais nem limpar manualmente o armazenamento do navegador.
