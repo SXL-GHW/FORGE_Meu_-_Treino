@@ -1794,3 +1794,36 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .birth-calendar-month-head button:disabled{opacity:.25;cursor:not-allowed}
 .calendar-day:disabled{opacity:.18;cursor:not-allowed;background:var(--panel);}
 @media(max-width:390px){.profile-birth-date-field .app-date-trigger{padding:9px 8px;font-size:calc(12px * var(--font-scale,1))}.birth-calendar-month-head{grid-template-columns:30px 30px minmax(0,1fr) 30px 30px;gap:4px}.birth-calendar-month-head button{height:36px;font-size:18px}}
+
+
+/* 1.2.3 — refinamentos de formulários, resumo alimentar e comparação energética */
+.activity-form-grid{align-items:start}
+.activity-field-wide{grid-column:1/-1}
+.activity-field[hidden]{display:none!important}
+.activity-date-field{display:flex;flex-direction:column;justify-content:flex-start;gap:6px;color:var(--muted);font-size:calc(12px * var(--font-scale,1));font-weight:800}
+.activity-date-field>span{min-height:16px;line-height:1.2}
+.activity-date-field .app-date-trigger{margin:0}
+.activity-field input,.activity-field select{box-sizing:border-box}
+.diet-target-strip{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+.diet-target-strip>div{display:flex;flex-direction:column;justify-content:space-between;min-width:0;min-height:86px;gap:8px}
+.diet-target-strip small{min-height:2.6em;line-height:1.3;overflow-wrap:anywhere}
+.diet-target-strip strong{margin-top:auto;line-height:1.15;overflow-wrap:anywhere}
+.diet-meal-header-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:7px}
+.diet-meal-header-actions .setting-btn{min-height:38px}
+.diet-meal-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.diet-meal-actions .diet-consumed-btn{flex:1 1 150px;min-height:40px}
+.diet-meal-actions .diet-edit-btn{flex:1 1 150px;width:auto}
+.diet-consumed-btn.is-consumed{border-color:var(--accent);color:var(--accent);background:var(--accent-soft)}
+.home-energy-legend{display:flex;flex-wrap:wrap;gap:12px;margin:10px 0 4px;color:var(--muted);font-size:calc(10px * var(--font-scale,1))}
+.home-energy-legend span{display:inline-flex;align-items:center;gap:6px}
+.home-energy-legend i{display:inline-block;width:9px;height:9px;border-radius:3px;background:var(--accent)}
+.home-energy-legend .energy-legend-burn{background:var(--energy-burn,var(--orange,#ff9c53))}
+.home-energy-chart .energy-consumed-bar{fill:var(--accent)}
+.home-energy-chart .energy-burn-bar{fill:var(--energy-burn,var(--orange,#ff9c53))}
+.generator-plan-start{display:flex;flex-direction:column;gap:7px;margin-top:12px;color:var(--muted);font-size:calc(12px * var(--font-scale,1));font-weight:800}
+.generator-plan-start .app-date-trigger{width:100%;min-height:46px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font:inherit;font-weight:600;text-align:left}
+.generator-plan-start .app-date-trigger svg{width:18px;height:18px;fill:none;stroke:var(--accent);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.progress-popup-measurements{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.progress-popup-measurements label{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--muted);font-size:calc(11px * var(--font-scale,1));font-weight:750}
+.progress-popup-measurements input,.progress-record-sheet #progressWeightValue{width:100%;min-width:0;min-height:44px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--txt);font:inherit;box-sizing:border-box}
+@media(max-width:390px){.diet-target-strip>div{min-height:90px;padding:10px}.diet-target-strip strong{font-size:calc(18px * var(--font-scale,1))}.diet-meal-header-actions{justify-content:flex-start}.diet-meals-heading{align-items:flex-start}.progress-popup-measurements{gap:8px}}

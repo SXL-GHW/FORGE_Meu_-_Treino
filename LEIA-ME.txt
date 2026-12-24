@@ -1,17 +1,11 @@
-MEU TREINO — PATCH 1.2.2
+ATUALIZAÇÃO MEU TREINO 1.2.4
 
-Correção pontual sobre a versão 1.2.1.
-
-ALTERAÇÕES
-- Removido o exemplo de nome do campo “Como gostaria de ser chamado?”.
-- Removida a frase de saudação com exemplo de nome; permanece apenas a explicação de uso na tela inicial.
-- Data de nascimento agora abre o calendário visual do próprio aplicativo, com aparência alinhada aos demais seletores de data.
-- Calendário de nascimento permite navegar por mês e por ano, bloqueia datas futuras e permite limpar a data.
+Correção: o cabeçalho do calendário de registro de atividades agora exibe mês e ano completos, por exemplo: Dezembro 2026. O campo de data continua usando o formato curto já existente.
 
 INSTALAÇÃO
-1. Faça um backup em Perfil e ajustes > Dados e backup.
-2. Extraia o ZIP.
-3. Copie os arquivos da pasta patch-v1.2.2 para a raiz do projeto publicado, substituindo os arquivos existentes.
-4. Publique as alterações e reabra o aplicativo.
+1. Faça um backup dos dados no aplicativo.
+2. Extraia este pacote.
+3. Copie os quatro arquivos desta pasta para a raiz do projeto no GitHub Pages, substituindo os anteriores.
+4. Publique e reabra o aplicativo.
 
-O patch é incremental e não altera nem remove dados locais. Não desinstale o aplicativo nem limpe os dados do navegador.
+Não apague os dados do navegador nem substitua a pasta assets.
