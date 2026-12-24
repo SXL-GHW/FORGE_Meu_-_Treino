@@ -1,10 +1,14 @@
-ATUALIZAÇÃO MEU TREINO 1.2.4
+MEU TREINO — ATUALIZAÇÃO 1.2.6
 
-Correção: o cabeçalho do calendário de registro de atividades agora exibe mês e ano completos, por exemplo: Dezembro 2026. O campo de data continua usando o formato curto já existente.
+Melhorias na Dieta:
+- Botão principal de gerar/alterar sugestão alinhado ao padrão visual do botão Gerar treinos.
+- Janela de configuração reorganizada para celular, com título, campos, resumo dos dados e ações em hierarquia mais clara.
+- Acesso ao Perfil virou um link discreto após o texto explicativo e só aparece quando faltam dados corporais.
+- Botões de ação redimensionados para evitar que os textos quebrem ou fiquem espremidos.
 
-INSTALAÇÃO
-1. Faça um backup dos dados no aplicativo.
-2. Extraia este pacote.
+Instalação:
+1. Faça um backup pelo aplicativo.
+2. Extraia o ZIP.
 3. Copie os quatro arquivos desta pasta para a raiz do projeto no GitHub Pages, substituindo os anteriores.
 4. Publique e reabra o aplicativo.
 

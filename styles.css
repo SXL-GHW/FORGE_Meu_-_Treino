@@ -1827,3 +1827,134 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .progress-popup-measurements label{display:flex;flex-direction:column;gap:5px;min-width:0;color:var(--muted);font-size:calc(11px * var(--font-scale,1));font-weight:750}
 .progress-popup-measurements input,.progress-record-sheet #progressWeightValue{width:100%;min-width:0;min-height:44px;padding:9px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--txt);font:inherit;box-sizing:border-box}
 @media(max-width:390px){.diet-target-strip>div{min-height:90px;padding:10px}.diet-target-strip strong{font-size:calc(18px * var(--font-scale,1))}.diet-meal-header-actions{justify-content:flex-start}.diet-meals-heading{align-items:flex-start}.progress-popup-measurements{gap:8px}}
+
+
+/* Fix: keep inline icons inside primary action buttons at a controlled size. */
+.primary-btn svg{
+  display:inline-block;
+  width:20px;
+  height:20px;
+  max-width:20px;
+  max-height:20px;
+  vertical-align:middle;
+  flex:0 0 20px;
+  fill:none;
+  stroke:currentColor;
+  stroke-width:2;
+  stroke-linecap:round;
+  stroke-linejoin:round;
+}
+
+
+/* 1.2.6 — Diet generator modal: hierarchy and mobile layout aligned with workout generator. */
+.diet-open-generator{
+  width:100%;
+  min-height:54px;
+  margin:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
+  padding:14px 18px;
+  border:1px solid var(--accent);
+  border-radius:14px;
+  font-size:clamp(15px,4vw,18px)!important;
+  line-height:1.25;
+  text-align:center;
+}
+.diet-open-generator span{font-size:1em;line-height:1;flex:0 0 auto}
+.diet-generator-sheet{
+  width:min(100%,480px)!important;
+  max-height:min(86dvh,760px)!important;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  padding:clamp(18px,4vw,24px)!important;
+  box-sizing:border-box;
+}
+.diet-generator-sheet .modal-head{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:14px;
+  margin-bottom:12px;
+}
+.diet-generator-sheet .modal-head>div{min-width:0;flex:1}
+.diet-generator-sheet .modal-head h2{
+  margin:5px 0 0;
+  font-size:clamp(22px,6vw,30px)!important;
+  line-height:1.12!important;
+  overflow-wrap:anywhere;
+}
+.diet-generator-sheet .modal-close{
+  flex:0 0 42px;
+  width:42px;
+  height:42px;
+  min-width:42px;
+  margin:0;
+}
+.diet-generator-sheet .app-dialog-message{
+  font-size:clamp(14px,3.8vw,16px)!important;
+  line-height:1.5!important;
+  margin:0 0 12px!important;
+}
+.diet-generator-sheet .diet-generator-fields{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  margin-top:14px;
+}
+.diet-generator-sheet .diet-profile-reference{
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:8px;
+  margin:14px 0;
+}
+.diet-generator-sheet .diet-profile-reference>span{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+  padding:10px;
+  border:1px solid var(--line);
+  border-radius:12px;
+  background:var(--panel2);
+  font-size:14px;
+}
+.diet-generator-sheet .diet-profile-reference>span small{
+  color:var(--muted);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.08em;
+}
+.diet-generator-sheet .diet-profile-reference>span b{
+  font-size:clamp(13px,3.5vw,16px);
+  overflow-wrap:anywhere;
+}
+.diet-generator-sheet .diet-profile-missing{display:block}
+.diet-profile-inline{margin:0 0 10px;font-size:14px}
+.diet-profile-inline a{color:var(--accent);font-weight:800;text-decoration:underline;text-underline-offset:3px}
+.diet-generator-actions{
+  display:grid;
+  grid-template-columns:1fr auto;
+  align-items:center;
+  gap:10px;
+  margin-top:16px;
+}
+.diet-generator-actions .workout-generator-submit{
+  min-height:50px;
+  margin:0!important;
+  padding:12px 16px;
+  font-size:clamp(14px,3.7vw,16px)!important;
+  white-space:normal;
+}
+.diet-generator-actions .diet-generator-cancel{
+  min-height:46px;
+  padding:10px 16px;
+  border-radius:12px;
+  font-size:14px;
+  font-weight:800;
+}
+@media(max-width:390px){
+  .diet-generator-actions{grid-template-columns:1fr}
+  .diet-generator-actions .diet-generator-cancel{width:100%}
+}
