@@ -797,7 +797,7 @@ function cardioSummaryMarkup(data){
  return `<p class="cardio-summary-values">${parts.join(' · ')||'Detalhes registrados'}</p>${data.notes?`<p class="cardio-summary-notes">${escapeHtml(data.notes)}</p>`:''}`;
 }
 function openCardioDetailsDialog(key){
- const item=current?.items.find(entry=>entry.uid===key);if(!item||item.kind!=='cardio')return;
+ const item=current?.items.find(entry=>entry.uid===key);if(!item||item.kind!=='cardio'){showAppToast('Não foi possível identificar esta atividade de cardio.');return;}
  const profile=cardioProfile(item),saved=setDetails[key]?.[0]||{};
  const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay';
  modal.innerHTML=`<section class="modal-sheet app-dialog-sheet cardio-entry-sheet" role="dialog" aria-modal="true" aria-label="Registrar atividade cardiovascular">
@@ -909,8 +909,11 @@ function renderWorkout(){
     </div></article>`;
   }).join('');
  }
- document.querySelectorAll('.set').forEach(btn=>btn.onclick=()=>openSetCompletionDialog(btn.dataset.key,Number(btn.dataset.n)));
- const exerciseList=$('#exerciseList');if(exerciseList)exerciseList.onclick=event=>{const cardioButton=event.target.closest('[data-cardio-details]');if(cardioButton){event.preventDefault();event.stopPropagation();openCardioDetailsDialog(cardioButton.dataset.cardioDetails);}};
+ // Registros de musculação e cardio usam fluxos distintos: não misturar os seletores.
+ document.querySelectorAll('.set[data-key][data-n]').forEach(btn=>btn.onclick=()=>openSetCompletionDialog(btn.dataset.key,Number(btn.dataset.n)));
+ document.querySelectorAll('[data-cardio-details]').forEach(btn=>{
+  btn.onclick=event=>{event.preventDefault();event.stopPropagation();openCardioDetailsDialog(btn.dataset.cardioDetails);};
+ });
  document.querySelectorAll('[data-rest]').forEach(btn=>btn.onclick=()=>startTimer(Number(btn.dataset.rest)));
  document.querySelectorAll('[data-remove-exercise]').forEach(btn=>btn.onclick=()=>removeExercise(btn.dataset.removeExercise));
  document.querySelectorAll('[data-move-exercise]').forEach(btn=>btn.onclick=()=>moveExercise(btn.dataset.key,btn.dataset.moveExercise));
