@@ -1,4 +1,4 @@
-MEU TREINO — WEB V24.0
+MEU TREINO — WEB V24.1
 
 ATUALIZAÇÃO DA TELA PROGRESSO
 
@@ -11,5 +11,15 @@ ATUALIZAÇÃO DA TELA PROGRESSO
 
 VALIDAÇÃO
 - JavaScript validado com node --check.
-- Service Worker e referências de cache atualizados para V24.0.
+- Service Worker e referências de cache atualizados para V24.1.
 - Recursos e imagens da versão anterior preservados.
+
+
+AJUSTES VISUAIS DA NAVEGAÇÃO
+- Ícones da barra inferior aumentados levemente para melhorar a leitura.
+- Ícones de Treinos e Corridas ajustados para 30 px; demais ícones para 26 px.
+- Ícone Corridas mantém espelhamento horizontal e inclinação de -20 graus, com deslocamento horizontal corrigido para a direita (de -4 px para -1 px) e posição vertical preservada.
+
+VALIDAÇÃO
+- JavaScript validado com node --check.
+- Service Worker e referências de cache atualizados para V24.1.

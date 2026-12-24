@@ -1564,3 +1564,17 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .progress-detail-card>.stat-grid{margin:12px 0 16px;}
 .progress-detail-card>.energy-day-item,.progress-detail-card>.monthly-history-item{margin-top:12px;}
 .progress-detail-card .weekly-detail-days{margin-top:14px;}
+
+
+/* V24.1 — melhor visibilidade dos ícones da navegação inferior e ajuste óptico do tênis */
+.bottom-nav .nav-item .nav-icon svg{
+  width:26px!important;height:26px!important;max-width:26px!important;max-height:26px!important;
+}
+.bottom-nav .nav-item[data-view="treinos"] .nav-icon svg,
+.bottom-nav .nav-item[data-view="corridas"] .nav-icon svg{
+  width:30px!important;height:30px!important;max-width:30px!important;max-height:30px!important;
+}
+.bottom-nav .nav-item[data-view="corridas"] .nav-icon svg{
+  transform:translate(-1px,-5px) scaleX(-1) rotate(-20deg) scale(1.08)!important;
+  transform-origin:50% 50%!important;
+}
