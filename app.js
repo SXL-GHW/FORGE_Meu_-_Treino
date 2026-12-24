@@ -214,7 +214,7 @@ let weightLog=safeRead('weightLogV3',[]);
 let measureLog=safeRead('measureLogV1',[]);
 let activityLog=safeRead('activityLogV1',[]);
 let runLog=safeRead('runLogV1',[]);
-let workoutStartedAt=null;
+let workoutStartedAt=null,finishPromptShown=false;
 let selectedMeasure=safeRead('measureMetricSelectedV1','abdomen');
 let planWeeks=Number(localStorage.getItem('planWeeksV3')||'12');
 let fontScale=Math.min(2,Math.max(1,Number(localStorage.getItem('fontScale')||'1.08')));
@@ -487,9 +487,9 @@ function renderMainView(view){
   $('#days').classList.remove('hidden');$('#workoutListHead').classList.remove('hidden');$('#workoutHistory')?.classList.remove('hidden');setActiveNav('treinos');renderDays();
   const libraryShortcut=$('#openLibraryFromList');if(libraryShortcut)libraryShortcut.onclick=()=>showMain('biblioteca');
   const generatorShortcut=$('#openWorkoutGenerator');if(generatorShortcut)generatorShortcut.onclick=openWorkoutGeneratorModal;
- }else if(view==='progresso'||view==='ajustes'||view==='biblioteca'||view==='corridas'||view==='atividades'||view==='mensal'||view==='energia'){
-  extraView.classList.remove('hidden');setActiveNav(view==='biblioteca'?'treinos':(view==='atividades'||view==='mensal'||view==='energia'?'progresso':view));
-  if(view==='progresso')renderProgress();if(view==='ajustes')renderSettings();if(view==='biblioteca')renderLibrary();if(view==='corridas')renderRunTracker();if(view==='atividades')renderActivityHistory();if(view==='mensal')renderMonthlyDetail();if(view==='energia')renderEnergyDetail();
+ }else if(view==='progresso'||view==='ajustes'||view==='biblioteca'||view==='corridas'||view==='atividades'||view==='mensal'||view==='energia'||view==='semanal'){
+  extraView.classList.remove('hidden');setActiveNav(view==='biblioteca'?'treinos':(view==='atividades'||view==='mensal'||view==='energia'||view==='semanal'?'progresso':view));
+  if(view==='progresso')renderProgress();if(view==='ajustes')renderSettings();if(view==='biblioteca')renderLibrary();if(view==='corridas')renderRunTracker();if(view==='atividades')renderActivityHistory();if(view==='mensal')renderMonthlyDetail();if(view==='energia')renderEnergyDetail();if(view==='semanal')renderWeeklyDetail();
  }
  window.scrollTo({top:0,behavior:'smooth'});
 }
@@ -546,6 +546,21 @@ function renderEnergyDetail(){
  const content=days.map(([date,items])=>{const sum=items.reduce((n,row)=>n+(Number(row.caloriesActive)||0),0);return `<article class="energy-day-item"><div class="energy-day-head"><strong>${new Date(`${date}T12:00:00`).toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long'})}</strong><b>${formatKcal(sum)}</b></div>${items.map(row=>`<div class="activity-log-item"><span><b>${escapeHtml(row.name||row.sourceLabel||'Atividade')}</b><small>${row.sourceLabel} · ${row.durationMinutes} min</small></span><strong>${row.caloriesActive==null?'—':formatKcal(row.caloriesActive)}</strong></div>`).join('')}</article>`;}).join('');
  extraView.innerHTML=`<div class="view-heading"><small>CALORIAS ATIVAS ESTIMADAS</small><h2>Gasto energético</h2><p>Consulte o gasto estimado por dia e por atividade registrada.</p></div><div class="view-card energy-detail-summary"><div class="stat-grid"><div class="stat"><strong>${formatKcal(total)}</strong><span>Total acumulado</span></div><div class="stat"><strong>${rows.length}</strong><span>Atividades registradas</span></div></div><p class="note">A estimativa utiliza MET, duração da sessão e peso corporal. Os valores são aproximados.</p></div><div class="view-card energy-detail-list">${content||'<div class="workout-history-empty"><strong>Nenhum gasto registrado</strong><p>Conclua um treino ou registre uma corrida para acompanhar suas calorias estimadas.</p></div>'}</div><button type="button" class="setting-btn history-back-btn" data-energy-back>Voltar ao início</button>`;
  extraView.querySelector('[data-energy-back]').onclick=()=>showMain('inicio');
+}
+function renderWeeklyDetail(){
+ const now=new Date(),monday=new Date(now);monday.setHours(0,0,0,0);monday.setDate(monday.getDate()-((monday.getDay()+6)%7));
+ const sunday=new Date(monday);sunday.setDate(sunday.getDate()+6);const end=new Date(monday);end.setDate(end.getDate()+7);
+ const parseDate=value=>{if(!value)return null;const raw=String(value);const d=/^\d{4}-\d{2}-\d{2}$/.test(raw)?new Date(`${raw}T12:00:00`):new Date(raw);return Number.isNaN(d.getTime())?null:d;};
+ const inWeek=row=>{const d=parseDate(row.date);return !!d&&d>=monday&&d<end;};
+ const workouts=activityLog.filter(inWeek),runs=runLog.filter(inWeek),rows=activityRows().filter(inWeek);
+ const minutes=workouts.reduce((n,r)=>n+(Number(r.durationMinutes)||0),0)+runs.reduce((n,r)=>n+(Number(r.durationSeconds)||0)/60,0);
+ const calories=rows.reduce((n,r)=>n+(Number(r.caloriesActive)||0),0),distance=runs.reduce((n,r)=>n+(Number(r.distanceKm)||0),0);
+ const fmt=new Intl.DateTimeFormat('pt-BR',{day:'2-digit',month:'short'});const range=`${fmt.format(monday).replace('.','')} – ${fmt.format(sunday).replace('.','')}`;
+ const days=['Seg','Ter','Qua','Qui','Sex','Sáb','Dom'];
+ const daily=days.map((label,i)=>{const start=new Date(monday);start.setDate(start.getDate()+i);const stop=new Date(start);stop.setDate(stop.getDate()+1);const items=rows.filter(row=>{const d=parseDate(row.date);return d&&d>=start&&d<stop;});return `<div class="weekly-detail-day"><strong>${label}</strong><span>${items.length} atividade(s)</span><b>${items.reduce((n,r)=>n+(Number(r.caloriesActive)||0),0)?formatKcal(items.reduce((n,r)=>n+(Number(r.caloriesActive)||0),0)):'—'}</b></div>`;}).join('');
+ const list=rows.map(row=>`<div class="activity-log-item"><span><b>${escapeHtml(row.name||row.sourceLabel||'Atividade')}</b><small>${dateLabel(row.date)} · ${row.durationMinutes} min · ${row.sourceLabel}</small></span><strong>${row.caloriesActive==null?'—':formatKcal(row.caloriesActive)}</strong></div>`).join('');
+ extraView.innerHTML=`<div class="view-heading"><small>SEU RITMO, SUA EVOLUÇÃO</small><h2>Resumo semanal</h2><p>${range}</p></div><div class="view-card"><div class="stat-grid"><div class="stat"><strong>${workouts.length}</strong><span>Treinos</span></div><div class="stat"><strong>${runs.length}</strong><span>Corridas</span></div><div class="stat"><strong>${Math.floor(minutes/60)}h ${Math.round(minutes%60)}min</strong><span>Tempo ativo</span></div><div class="stat"><strong>${distance.toLocaleString('pt-BR',{maximumFractionDigits:1})} km</strong><span>Distância</span></div><div class="stat"><strong>${calories?formatKcal(calories):'—'}</strong><span>Calorias ativas est.</span></div></div></div><div class="view-card weekly-detail-days"><h3>Atividades por dia</h3>${daily}</div><div class="view-card activity-history-card"><h3>Atividades da semana</h3>${list||'<div class="workout-history-empty"><strong>Nenhuma atividade nesta semana</strong><p>Seus treinos e corridas registrados aparecerão aqui.</p></div>'}</div><button type="button" class="setting-btn history-back-btn" data-week-back>Voltar ao progresso</button>`;
+ extraView.querySelector('[data-week-back]').onclick=()=>showMain('progresso');
 }
 function renderActivityHistory(){
  const rows=activityRows();
@@ -621,13 +636,13 @@ function renderHome(){
  homeView.innerHTML=`
   <section class="home-greeting-row"><div class="home-greeting-copy"><h1>${greeting}! <em>Vamos treinar?</em></h1><p>Um passo de cada vez. Acompanhe seu treino e sua evolução.</p></div></section>
   <section class="home-today-card">
-   <div class="home-today-head"><span class="home-today-icon">${tileIcon.treino}</span><span><small>${completed.includes(next?.id)?'PRÓXIMO TREINO':'TREINO DE HOJE'}</small><strong>${escapeHtml(next?.name||'Monte seu primeiro treino')}</strong></span><span class="home-today-day">${next?`DIA ${String(next.id).padStart(2,'0')}`:'PLANO'}</span></div>
+   <div class="home-today-head"><span class="home-today-icon">${tileIcon.treino}</span><small>${completed.includes(next?.id)?'PRÓXIMO TREINO':'TREINO DE HOJE'}</small><span class="home-today-day">${next?`DIA ${String(next.id).padStart(2,'0')}`:'PLANO'}</span></div><h2 class="home-today-name">${escapeHtml(next?.name||'Monte seu primeiro treino')}</h2>
    <div class="home-today-meta"><span><b>${next?.items.length||0}</b> exercícios</span><span><b>◷</b> ${escapeHtml(next?.duration||'Tempo flexível')}</span></div>
    <button class="home-today-cta" type="button" data-home-start>${next?'Iniciar treino':'Gerar treino'} <span>›</span></button>
   </section>
   <section class="home-section home-energy-card"><div class="home-section-head"><div><span class="eyebrow">SEGUNDA A DOMINGO</span><h2>Gasto energético diário</h2></div></div>${energyBarChart(energyDays)}<div class="home-energy-week-total"><span>Total da semana</span><strong>${weekCalories?Math.round(weekCalories).toLocaleString('pt-BR')+' kcal':'—'}</strong></div><div class="home-card-footer home-card-footer-single"><button type="button" data-home-route="energia">Ver detalhes →</button></div></section>
   <section class="home-section home-week-summary">
-   <div class="home-section-head"><div><span class="eyebrow">SEU RITMO, SUA EVOLUÇÃO</span><h2>Resumo semanal</h2></div><span class="home-date-range">${weekRange}</span></div>
+   <div class="home-section-head"><div><span class="eyebrow">SEU RITMO, SUA EVOLUÇÃO</span><h2>Resumo semanal</h2><span class="home-date-range">${weekRange}</span></div></div>
    <div class="home-week-metrics">
     <div class="home-week-metric"><span class="home-metric-icon">${tileIcon.treino}</span><strong>${weekWorkouts.length}</strong><small>Treinos</small></div>
     <div class="home-week-metric"><span class="home-metric-icon home-metric-calories">✦</span><strong>${weekCalories?Math.round(weekCalories).toLocaleString('pt-BR'):'—'}</strong><small>kcal ativas est.</small></div>
@@ -732,6 +747,15 @@ function updateSetCompletionUI(key,n){
  }
  updateWorkoutProgress();
 }
+function workoutIsFullyComplete(){
+ if(!current||!current.items.length)return false;
+ return current.items.every(item=>(checks[item.uid]||[]).length>=effectiveSeries(item));
+}
+function promptFinishWhenComplete(){
+ if(!workoutIsFullyComplete()||finishPromptShown||workoutEditMode)return;
+ finishPromptShown=true;
+ setTimeout(()=>{if(current&&workoutIsFullyComplete())openWorkoutFinishDialog();else finishPromptShown=false;},180);
+}
 function commitSetRecord(key,n,repsValue,loadValue,{startRest=true}={}){
  const item=current?.items.find(entry=>entry.uid===key);
  if(!item||n<0||n>=effectiveSeries(item))return false;
@@ -747,8 +771,9 @@ function commitSetRecord(key,n,repsValue,loadValue,{startRest=true}={}){
  if(parsedLoad!==null)exerciseLoads[key]=parsedLoad;
  saveSetDetails();saveChecks();saveLoads();
  updateSetCompletionUI(key,n);
- if(startRest&&!wasDone)startTimer(restSeconds(item.rest));
+ if(startRest&&!wasDone&&!workoutIsFullyComplete())startTimer(restSeconds(item.rest));
  else syncWorkoutStateToWatch();
+ if(!wasDone)promptFinishWhenComplete();
  return true;
 }
 function cardioProfile(item){
@@ -791,7 +816,7 @@ function openCardioDetailsDialog(key){
   profile.fields.forEach(([id])=>{const value=modal.querySelector(`#cardio-${id}`).value.trim();if(value)data[id]=value;});
   if(!data.durationMinutes||Number(data.durationMinutes)<=0){showAppToast('Informe a duração da atividade.');modal.querySelector('#cardio-durationMinutes').focus();return;}
   for(const id of ['distanceKm','speedKmh','incline','floors'])if(data[id]!==undefined&&(!Number.isFinite(Number(data[id]))||Number(data[id])<0)){showAppToast('Confira os valores informados.');return;}
-  setDetails[key]??={};setDetails[key][0]=data;checks[key]=[0];saveSetDetails();saveChecks();renderWorkout();syncWorkoutStateToWatch();close();showAppToast('Detalhes do cardio registrados.','success');
+  setDetails[key]??={};setDetails[key][0]=data;checks[key]=[0];saveSetDetails();saveChecks();renderWorkout();syncWorkoutStateToWatch();close();showAppToast('Detalhes do cardio registrados.','success');promptFinishWhenComplete();
  };
  const unmark=modal.querySelector('.set-entry-unmark');if(unmark)unmark.onclick=()=>{checks[key]=(checks[key]||[]).filter(value=>value!==0);saveChecks();renderWorkout();close();showAppToast('Registro desmarcado.');};
 }
@@ -877,7 +902,7 @@ function renderWorkout(){
      <p class="exercise-tip-v5">${escapeHtml(item.tip||'Execute o movimento com controle e amplitude confortável.')}</p>
      ${item.kind==='cardio'?`<div class="exercise-meta-v5 cardio-meta"><span>◷ Registro cardiovascular</span></div>
      <div class="cardio-entry-summary">${cardioSummaryMarkup(setDetails[key]?.[0])}</div>
-     <div class="cardio-entry-actions"><button type="button" class="cardio-register-btn" data-cardio-details="${key}">${count.includes(0)?'✎ Editar detalhes':'＋ Registrar detalhes'}</button>${count.includes(0)?'<span class="cardio-complete-label">✓ Registrado</span>':''}</div>`:
+     <div class="cardio-entry-actions"><button type="button" class="set cardio-register-btn" data-cardio-details="${key}"><span class="set-indicator">${count.includes(0)?'✓':'＋'}</span><span>${count.includes(0)?'Editar detalhes':'Registrar detalhes'}</span></button>${count.includes(0)?'<span class="cardio-complete-label">✓ Registrado</span>':''}</div>`:
      `<div class="exercise-meta-v5"><span>◷ Descanso ${escapeHtml(item.rest||'60–90 s')}</span></div>
      <div class="sets-v5" style="--set-count:${series}" aria-label="${series} séries">${Array.from({length:series},(_,n)=>`<button class="set ${count.includes(n)?'checked':''}" type="button" data-key="${key}" data-n="${n}" aria-label="Abrir registro da série ${n+1}" aria-pressed="${count.includes(n)}" title="Série ${n+1}"><span class="set-indicator">${count.includes(n)?'✓':'○'}</span><span>Série ${n+1}</span></button>`).join('')}</div>
      <div class="exercise-actions"><span class="rest">${count.length===series?'✓ Séries concluídas':`${count.length} de ${series} séries marcadas`}</span><div><button type="button" data-rest="${restSeconds(item.rest)}">Iniciar descanso ↗</button></div></div>`}
@@ -885,7 +910,7 @@ function renderWorkout(){
   }).join('');
  }
  document.querySelectorAll('.set').forEach(btn=>btn.onclick=()=>openSetCompletionDialog(btn.dataset.key,Number(btn.dataset.n)));
- document.querySelectorAll('[data-cardio-details]').forEach(btn=>btn.onclick=()=>openCardioDetailsDialog(btn.dataset.cardioDetails));
+ const exerciseList=$('#exerciseList');if(exerciseList)exerciseList.onclick=event=>{const cardioButton=event.target.closest('[data-cardio-details]');if(cardioButton){event.preventDefault();event.stopPropagation();openCardioDetailsDialog(cardioButton.dataset.cardioDetails);}};
  document.querySelectorAll('[data-rest]').forEach(btn=>btn.onclick=()=>startTimer(Number(btn.dataset.rest)));
  document.querySelectorAll('[data-remove-exercise]').forEach(btn=>btn.onclick=()=>removeExercise(btn.dataset.removeExercise));
  document.querySelectorAll('[data-move-exercise]').forEach(btn=>btn.onclick=()=>moveExercise(btn.dataset.key,btn.dataset.moveExercise));
@@ -908,7 +933,7 @@ function showExerciseDetail(item){
  const modal=document.createElement('div');modal.className='app-modal';modal.innerHTML=`<div class="modal-sheet exercise-detail-sheet"><div class="modal-head"><div><small>GUIA DO EXERCÍCIO</small><h2>${escapeHtml(detail.name)}</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><img class="detail-image" src="${imagePath(detail.image)}" alt="Imagem ilustrativa de ${escapeHtml(detail.name)}"><div class="detail-chips"><span>${escapeHtml(detail.muscle||'Exercício')}</span><span>${escapeHtml(detail.equipmentGroup||detail.equipment||'Equipamento a definir')}</span><span>${escapeHtml(detail.difficulty||'Intermediário')}</span><span>${effectiveSeries(detail)} séries</span><span>Descanso ${escapeHtml(detail.rest||'60–90 s')}</span></div>${visualNote}<div class="detail-muscle-panel"><div><small>MÚSCULO PRINCIPAL</small><strong>${escapeHtml(detail.muscle||'Não informado')}</strong></div><div><small>MÚSCULOS SECUNDÁRIOS</small><strong>${escapeHtml(detail.secondary||'Estabilizadores')}</strong></div><div><small>EQUIPAMENTO</small><strong>${escapeHtml(detail.equipment||'A definir')}</strong></div><div><small>NÍVEL SUGERIDO</small><strong>${escapeHtml(detail.difficulty||'Intermediário')}</strong></div></div><div class="detail-instructions"><h3>Como executar</h3><p>${escapeHtml(detail.tip||'Faça o movimento com controle, sem impulso e respeitando sua amplitude confortável.')}</p><p>Use uma carga que permita manter a técnica durante todas as repetições. Interrompa se sentir dor aguda ou desconforto incomum.</p></div>${alternatives.length?`<div class="detail-alternatives"><h3>Exercícios equivalentes</h3><div>${alternatives.map(a=>`<span>${escapeHtml(a.name)}</span>`).join('')}</div></div>`:''}<a class="primary-btn video-open-btn" href="${videoSearchUrl(detail.name)}" target="_self" rel="noopener noreferrer">▶ Pesquisar vídeo</a><p class="note">A pesquisa abre vídeos publicados por terceiros. Confira a técnica e adapte o exercício à sua condição e orientação profissional.</p></div>`;
  document.body.append(modal);modal.querySelector('.modal-close').onclick=()=>modal.remove();modal.addEventListener('click',e=>{if(e.target===modal)modal.remove();});
 }
-function openWorkout(id){current=getWorkout(id);if(!current)return;workoutStartedAt=Date.now();workoutEditMode=false;watchExerciseIndex=0;pushAppRoute({view:'workout',id});homeView.classList.add('hidden');$('#days').classList.add('hidden');$('#workoutListHead').classList.add('hidden');$('#workoutHistory')?.classList.add('hidden');extraView.classList.add('hidden');$('#workout').classList.remove('hidden');setActiveNav('treinos');renderWorkout();}
+function openWorkout(id){current=getWorkout(id);if(!current)return;workoutStartedAt=Date.now();finishPromptShown=false;workoutEditMode=false;watchExerciseIndex=0;pushAppRoute({view:'workout',id});homeView.classList.add('hidden');$('#days').classList.add('hidden');$('#workoutListHead').classList.add('hidden');$('#workoutHistory')?.classList.add('hidden');extraView.classList.add('hidden');$('#workout').classList.remove('hidden');setActiveNav('treinos');renderWorkout();}
 function saveIndividualExercise(key){
  const item=current?.items.find(e=>e.uid===key);if(!item)return;
  const s=$(`[data-edit-field="series"][data-uid="${key}"]`),r=$(`[data-edit-field="reps"][data-uid="${key}"]`);
@@ -959,17 +984,18 @@ function backToDays(){current=null;homeView.classList.add('hidden');$('#workout'
 $('#backBtn').onclick=goBackInApp;
 function openWorkoutFinishDialog(){
  if(!current)return;
+ finishPromptShown=true;
  const elapsed=workoutStartedAt?Math.max(1,Math.round((Date.now()-workoutStartedAt)/60000)):Number(prefs.sessionMinutes)||60;
  const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay';
  modal.innerHTML=`<section class="modal-sheet app-dialog-sheet workout-finish-sheet" role="dialog" aria-modal="true" aria-label="Concluir treino">
   <div class="modal-head"><div><small>SESSÃO CONCLUÍDA</small><h2>Registrar resultado</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div>
-  <p class="app-dialog-message">Informe a duração real e a intensidade aproximada para estimarmos o gasto energético. O cálculo usa o peso corporal salvo no perfil e valores MET de referência.</p>
+  <p class="app-dialog-message">Você concluiu as atividades do treino. Deseja finalizar a sessão? A duração já foi calculada desde o início do treino; ajuste apenas se necessário. Informe também a intensidade aproximada para estimarmos o gasto energético. O cálculo usa o peso corporal salvo no perfil e valores MET de referência.</p>
   <div class="finish-fields">
    <label>Duração (min)<input id="finishDuration" type="number" min="1" max="600" step="1" value="${Math.min(600,elapsed)}"></label>
    <label>Tipo / intensidade<select id="finishMet"><option value="3.5">Musculação geral (MET 3,5)</option><option value="6">Musculação vigorosa (MET 6,0)</option><option value="5.8">Circuito / superséries (MET 5,8)</option><option value="7.3">Aeróbico geral (MET 7,3)</option><option value="3">Peso corporal (MET 3,0)</option></select></label>
   </div>
   <p class="note">${bodyProfile.weight>0?`Peso usado no cálculo: ${fmtKg(bodyProfile.weight)}.`:'Para calcular calorias, cadastre seu peso em Progresso. A sessão será salva mesmo sem esse dado.'} O resultado é uma estimativa, não uma medição direta.</p>
-  <div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Continuar no treino</button><button type="button" class="primary-btn app-dialog-confirm">Salvar e concluir</button></div>
+  <div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Continuar no treino</button><button type="button" class="primary-btn app-dialog-confirm">Sim, concluir treino</button></div>
  </section>`;
  document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
  const close=()=>closeAppDialog(modal);modal.querySelector('.modal-close').onclick=close;modal.querySelector('.app-dialog-cancel').onclick=close;
@@ -986,7 +1012,7 @@ function openWorkoutFinishDialog(){
   showMain('treinos');showAppToast(message,'success');
  };
 }
-$('#finishBtn').onclick=openWorkoutFinishDialog;
+$('#finishBtn').onclick=()=>{if(!workoutEditMode)openWorkoutFinishDialog();};
 function startTimer(s){
  clearInterval(timerInt);
  seconds=Math.max(1,Math.round(Number(s)||1));
@@ -1077,8 +1103,11 @@ function renderProgress(){
  const measureFields=metrics.map(([key,label])=>`<label>${label} (cm)<input type="text" inputmode="decimal" data-measure-input="${key}" placeholder="Ex.: 88,5"></label>`).join('');
  extraView.innerHTML=`<div class="view-heading"><small>REGISTRO DE DADOS</small><h2>Progresso</h2><p>Acompanhe o período, os dados corporais e a evolução das medidas.</p></div>
  <div class="view-card tracking-entry-card tracking-period-card"><h3>1. Período de acompanhamento</h3><div class="week-picker-inline"><button type="button" id="planWeeksTrigger" class="week-picker-trigger"><span><strong>${planWeeks} semanas</strong><small>Toque para alterar a duração</small></span><b>⌄</b></button></div><p class="note">Os registros corporais serão organizados dentro deste período.</p></div>
- <div class="view-card tracking-entry-card tracking-body-card" id="progress-body-card"><h3>2. Dados corporais</h3><div class="form-grid"><label>Altura (cm)<input id="heightInput" type="text" inputmode="decimal" value="${bodyProfile.height||''}" placeholder="Ex.: 175"></label><label>Peso atual (kg)<input id="weightInput" type="text" inputmode="decimal" value="${bodyProfile.weight?String(bodyProfile.weight).replace('.',','):''}" placeholder="Ex.: 82,5"></label></div><button class="primary-btn" id="saveProfile">Salvar dados corporais</button><div class="bmi-box"><span>IMC calculado</span><strong>${bmi===null?'—':bmi.toFixed(1).replace('.',',')}</strong><b>${bmiLabel(bmi)}</b></div><div class="weekly-weight-group"><div class="weekly-weight-heading"><strong>Registrar peso semanal</strong><small>Próximo registro: semana ${nextWeight} de ${planWeeks}.</small></div>${nextWeight<=planWeeks?`<div class="weekly-entry"><label>Peso desta semana (kg)<input id="weeklyWeight" type="text" inputmode="decimal" value="${bodyProfile.weight?String(bodyProfile.weight).replace('.',','):''}" placeholder="Ex.: 81,5"></label><button class="primary-btn" id="saveWeeklyWeight">Salvar peso da semana ${nextWeight}</button></div>`:'<p class="note">O período selecionado foi concluído. Aumente a duração para continuar registrando.</p>'}</div><p class="note">O IMC é um indicador geral de triagem e não avalia sozinho a composição corporal.</p></div>
- <div class="view-card tracking-entry-card" id="progress-measure-card"><h3>3. Registrar medidas corporais</h3><p class="note">Semana ${nextMeasure} de ${planWeeks}. Preencha as medidas que deseja acompanhar; informe pelo menos uma.</p><div class="measurement-form">${measureFields}</div>${nextMeasure<=planWeeks?'<button class="primary-btn" id="saveMeasurements">Salvar medidas da semana</button>':'<p class="note">O período selecionado foi concluído. Aumente a duração para continuar registrando.</p>'}</div>`;
+ <div class="view-card progress-shortcuts-card"><h3>Acompanhamento e detalhes</h3><button type="button" class="progress-shortcut" data-progress-route="energia"><span class="progress-shortcut-number">2</span><span><strong>Gasto energético</strong><small>Detalhes das calorias ativas estimadas</small></span><b>›</b></button><button type="button" class="progress-shortcut" data-progress-route="semanal"><span class="progress-shortcut-number">3</span><span><strong>Resumo semanal</strong><small>Treinos, corridas, duração e distância</small></span><b>›</b></button><button type="button" class="progress-shortcut" data-progress-route="mensal"><span class="progress-shortcut-number">4</span><span><strong>Progresso mensal</strong><small>Visão consolidada das atividades por mês</small></span><b>›</b></button><button type="button" class="progress-shortcut" data-progress-scroll="progress-body-card"><span class="progress-shortcut-number">5</span><span><strong>Peso</strong><small>Dados corporais e registros semanais</small></span><b>›</b></button><button type="button" class="progress-shortcut" data-progress-scroll="progress-measure-card"><span class="progress-shortcut-number">6</span><span><strong>Medidas</strong><small>Registro e evolução das medidas corporais</small></span><b>›</b></button></div>
+ <div class="view-card tracking-entry-card tracking-body-card" id="progress-body-card"><h3>5. Peso e dados corporais</h3><div class="form-grid"><label>Altura (cm)<input id="heightInput" type="text" inputmode="decimal" value="${bodyProfile.height||''}" placeholder="Ex.: 175"></label><label>Peso atual (kg)<input id="weightInput" type="text" inputmode="decimal" value="${bodyProfile.weight?String(bodyProfile.weight).replace('.',','):''}" placeholder="Ex.: 82,5"></label></div><button class="primary-btn" id="saveProfile">Salvar dados corporais</button><div class="bmi-box"><span>IMC calculado</span><strong>${bmi===null?'—':bmi.toFixed(1).replace('.',',')}</strong><b>${bmiLabel(bmi)}</b></div><div class="weekly-weight-group"><div class="weekly-weight-heading"><strong>Registrar peso semanal</strong><small>Próximo registro: semana ${nextWeight} de ${planWeeks}.</small></div>${nextWeight<=planWeeks?`<div class="weekly-entry"><label>Peso desta semana (kg)<input id="weeklyWeight" type="text" inputmode="decimal" value="${bodyProfile.weight?String(bodyProfile.weight).replace('.',','):''}" placeholder="Ex.: 81,5"></label><button class="primary-btn" id="saveWeeklyWeight">Salvar peso da semana ${nextWeight}</button></div>`:'<p class="note">O período selecionado foi concluído. Aumente a duração para continuar registrando.</p>'}</div><p class="note">O IMC é um indicador geral de triagem e não avalia sozinho a composição corporal.</p></div>
+ <div class="view-card tracking-entry-card" id="progress-measure-card"><h3>6. Medidas corporais</h3><p class="note">Semana ${nextMeasure} de ${planWeeks}. Preencha as medidas que deseja acompanhar; informe pelo menos uma.</p><div class="measurement-form">${measureFields}</div>${nextMeasure<=planWeeks?'<button class="primary-btn" id="saveMeasurements">Salvar medidas da semana</button>':'<p class="note">O período selecionado foi concluído. Aumente a duração para continuar registrando.</p>'}</div>`;
+ extraView.querySelectorAll('[data-progress-route]').forEach(btn=>btn.onclick=()=>showMain(btn.dataset.progressRoute));
+ extraView.querySelectorAll('[data-progress-scroll]').forEach(btn=>btn.onclick=()=>{const target=document.getElementById(btn.dataset.progressScroll);if(target){const offset=(document.querySelector('.topbar')?.getBoundingClientRect().height||0)+14;window.scrollTo({top:window.scrollY+target.getBoundingClientRect().top-offset,behavior:'smooth'});}});
  $('#saveProfile').onclick=()=>{const height=parsePtNumber($('#heightInput').value),weight=parsePtNumber($('#weightInput').value);if(!Number.isFinite(height)||height<80||height>250||!Number.isFinite(weight)||weight<20||weight>350){showAppToast('Informe altura entre 80 e 250 cm e peso entre 20 e 350 kg.');return;}bodyProfile={...bodyProfile,height,weight};saveBody();renderProgress();};
  $('#planWeeksTrigger').onclick=showWeeksPicker;
  const saveWeekly=$('#saveWeeklyWeight');

@@ -1,6 +1,6 @@
-MEU TREINO — WEB V23.3
+MEU TREINO — WEB V23.4
 
-Atualização incremental baseada na V22.9.
+Atualização incremental baseada na V23.3.
 
 PRINCIPAIS AJUSTES
 - Foto do perfil e acesso aos Ajustes movidos para o cabeçalho global, ao lado do nome do aplicativo, disponíveis em todas as telas.
@@ -17,7 +17,7 @@ PRINCIPAIS AJUSTES
 
 COMO PUBLICAR
 1. Extraia o arquivo ZIP.
-2. Copie todo o conteúdo da pasta meu-treino-web-v23.3 para a raiz do repositório GitHub Pages.
+2. Copie todo o conteúdo da pasta meu-treino-web-v23.4 para a raiz do repositório GitHub Pages.
 3. Substitua os arquivos anteriores e mantenha a pasta assets completa.
 4. Faça commit e push.
 5. Feche e abra novamente o Meu Treino no celular.
@@ -26,18 +26,34 @@ IMPORTANTE
 - Mantenha o mesmo domínio/endereço do GitHub Pages.
 - Não limpe os dados do site nem desinstale o PWA.
 - O pacote preserva os identificadores dos exercícios, as chaves de armazenamento local e a identidade do PWA.
-- O cache do Service Worker foi atualizado para V23.3.
+- O cache do Service Worker foi atualizado para V23.4.
 
 VALIDAÇÃO
 JavaScript validado com node --check; os recursos listados pelo Service Worker foram conferidos e não há arquivos ausentes; referências de versão e cache verificadas; pacote ZIP conferido com teste de integridade. O teste de navegação interativo no navegador não pôde ser concluído neste ambiente.
 
 
 
-V23.3: gráfico de gasto energético diário (segunda a domingo), total semanal no rodapé, reorganização dos cards na tela inicial, atalhos próprios para histórico de atividades e detalhamento mensal, seletor de medidas estabilizado sem reconstruir a tela, cabeçalho ampliado.
+V23.4: gráfico de gasto energético diário (segunda a domingo), total semanal no rodapé, reorganização dos cards na tela inicial, atalhos próprios para histórico de atividades e detalhamento mensal, seletor de medidas estabilizado sem reconstruir a tela, cabeçalho ampliado.
 
-V23.3: cabeçalho ampliado, destaque do card Treino de Hoje, ícone de tênis no menu de Corridas, atalhos inferiores padronizados, telas de gasto energético por dia/atividade, atalhos Registrar direcionados aos itens 2 e 3 de Progresso, seletor de medidas com título único e menu ancorado abaixo do campo.
+V23.4: cabeçalho ampliado, destaque do card Treino de Hoje, ícone de tênis no menu de Corridas, atalhos inferiores padronizados, telas de gasto energético por dia/atividade, atalhos Registrar direcionados aos itens 2 e 3 de Progresso, seletor de medidas com título único e menu ancorado abaixo do campo.
 
 
-V23.3 — Ajustes solicitados na tela inicial: destaque ampliado no card Treino de Hoje; total semanal do gasto energético maior e texto explicativo mantido apenas na tela de detalhes; atalhos dos cards alinhados à esquerda no rodapé; removido texto auxiliar “Atividades e resultados do mês”; cards de peso e medidas exibem somente Registrar; corrigido direcionamento dos atalhos Registrar com rolagem após renderização e compensação do cabeçalho. Seletor de medidas no celular abre em camada fixa no viewport, com posicionamento calculado para cima/baixo e sem ficar preso aos limites do card ou da navegação inferior.
+V23.4 — Ajustes solicitados na tela inicial: destaque ampliado no card Treino de Hoje; total semanal do gasto energético maior e texto explicativo mantido apenas na tela de detalhes; atalhos dos cards alinhados à esquerda no rodapé; removido texto auxiliar “Atividades e resultados do mês”; cards de peso e medidas exibem somente Registrar; corrigido direcionamento dos atalhos Registrar com rolagem após renderização e compensação do cabeçalho. Seletor de medidas no celular abre em camada fixa no viewport, com posicionamento calculado para cima/baixo e sem ficar preso aos limites do card ou da navegação inferior.
 
-V23.3: ajuste de tamanho dos ícones Treinos e Corridas no rodapé, ampliação do ícone do cabeçalho, botão Gerar treinos padronizado com Biblioteca, campos de musculação compactados e abreviados, registro cardiovascular específico por modalidade (duração, distância, velocidade, inclinação, resistência, andares/nível quando aplicável).
+V23.4: ajuste de tamanho dos ícones Treinos e Corridas no rodapé, ampliação do ícone do cabeçalho, botão Gerar treinos padronizado com Biblioteca, campos de musculação compactados e abreviados, registro cardiovascular específico por modalidade (duração, distância, velocidade, inclinação, resistência, andares/nível quando aplicável).
+
+
+V23.4 — Pacote de refinamentos de interface e fluxo de treino:
+- Card “Treino de hoje”: ícone, rótulo e número do dia alinhados na mesma linha; nome do treino em linha própria.
+- Ícone de Corridas no rodapé ampliado e inclinado em 20 graus.
+- Data do resumo semanal movida para baixo do título.
+- Botões Gerar treinos e Biblioteca com dimensões iguais.
+- Registro de cardio com acionamento por delegação de eventos e botão padronizado com o estilo das séries.
+- Botão Editar treino com altura padronizada ao controle de edição do título.
+- Tela Progresso com atalhos numerados: 1 Período; 2 Gasto energético; 3 Resumo semanal; 4 Progresso mensal; 5 Peso; 6 Medidas.
+- Botão Concluir treino oculto durante a edição. Ao concluir a última série/atividade, o app pergunta se deseja finalizar e apresenta a duração calculada desde o início da sessão.
+
+VALIDAÇÃO V23.4
+- JavaScript validado com node --check.
+- Cache do Service Worker e parâmetros de versão atualizados para V23.4.
+- Recursos e imagens existentes preservados.

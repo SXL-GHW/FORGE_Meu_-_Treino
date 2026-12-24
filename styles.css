@@ -1490,3 +1490,36 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .cardio-entry-fields input,.cardio-notes-label textarea{width:100%;min-width:0;min-height:45px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font:inherit;font-size:calc(15px * var(--font-scale,1));}
 .cardio-notes-label textarea{resize:vertical;}
 @media(max-width:390px){.cardio-entry-fields{gap:8px}.cardio-entry-fields input{padding:8px;font-size:14px}.set-entry-fields{gap:8px}}
+
+/* V23.4 — refinamentos solicitados */
+.home-today-head{grid-template-columns:44px minmax(0,1fr) auto!important;align-items:center!important;}
+.home-today-head>small{display:block!important;min-width:0;color:var(--accent)!important;font-size:calc(10px * var(--font-scale,1))!important;font-weight:950!important;letter-spacing:1.2px!important;}
+.home-today-head>span:nth-child(2){display:block!important;}
+.home-today-name{margin:9px 0 0 55px!important;font-size:calc(25px * var(--font-scale,1))!important;line-height:1.2!important;letter-spacing:-.5px!important;}
+.home-today-day{justify-self:end;}
+.home-week-summary .home-section-head{align-items:flex-start!important;}
+.home-week-summary .home-section-head>div{display:flex;flex-direction:column;align-items:flex-start;gap:3px;}
+.home-week-summary .home-date-range{display:block;margin-top:2px;font-size:calc(11px * var(--font-scale,1));}
+#workoutListHead .workout-list-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%;}
+#workoutListHead .workout-list-actions>button{width:100%!important;min-width:0!important;min-height:54px!important;height:54px!important;display:flex;align-items:center;justify-content:center;text-align:center;white-space:normal!important;line-height:1.15!important;}
+.bottom-nav .nav-item[data-view="corridas"] .nav-icon svg{width:32px!important;height:32px!important;transform:rotate(20deg) scale(1.08);transform-origin:center;}
+.workout-name-actions{align-items:stretch!important;}
+.edit-title-btn{width:76px!important;height:76px!important;min-width:76px!important;min-height:76px!important;display:grid;place-items:center;padding:0!important;}
+.workout-mode-toggle{width:76px!important;min-width:76px!important;max-width:76px!important;min-height:76px!important;height:76px!important;padding:8px!important;display:flex;align-items:center;justify-content:center;white-space:normal!important;text-align:center;line-height:1.1;}
+.workout.is-editing-workout .finish-wrap{display:none!important;}
+.cardio-entry-actions .cardio-register-btn{width:auto;min-width:0;min-height:43px!important;height:43px;padding:9px 14px!important;display:inline-flex;align-items:center;justify-content:center;gap:7px;border:1px solid var(--line)!important;border-radius:10px!important;background:var(--panel2)!important;color:var(--txt)!important;font-size:calc(11px * var(--font-scale,1))!important;font-weight:850!important;}
+.cardio-entry-actions .cardio-register-btn .set-indicator{font-size:14px;color:var(--accent);}
+.progress-shortcuts-card{padding:14px!important;}
+.progress-shortcuts-card h3{margin:0 0 9px;font-size:calc(15px * var(--font-scale,1));}
+.progress-shortcut{width:100%;display:flex;align-items:center;gap:12px;padding:12px 3px;border:0;border-top:1px solid var(--line);background:transparent;color:var(--txt);text-align:left;cursor:pointer;}
+.progress-shortcut-number{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;background:var(--accent-soft);color:var(--accent);font-weight:950;}
+.progress-shortcut>span:nth-child(2){display:flex;flex-direction:column;gap:3px;min-width:0;flex:1;}
+.progress-shortcut strong{font-size:calc(13px * var(--font-scale,1));}
+.progress-shortcut small{color:var(--muted);font-size:calc(10px * var(--font-scale,1));}
+.progress-shortcut>b{color:var(--accent);font-size:24px;line-height:1;}
+.weekly-detail-day{display:grid;grid-template-columns:45px 1fr auto;align-items:center;gap:8px;padding:10px 0;border-top:1px solid var(--line);font-size:calc(12px * var(--font-scale,1));}
+.weekly-detail-day span{color:var(--muted);}
+.weekly-detail-day b{color:var(--accent);}
+.weekly-detail-days h3{margin:0 0 7px;font-size:calc(15px * var(--font-scale,1));}
+#progress-body-card,#progress-measure-card{scroll-margin-top:calc(90px + env(safe-area-inset-top));}
+@media(max-width:600px){.home-today-name{font-size:calc(23px * var(--font-scale,1))!important;margin-left:52px!important;}.edit-title-btn,.workout-mode-toggle{height:64px!important;min-height:64px!important;}.edit-title-btn{width:64px!important;min-width:64px!important;}.workout-mode-toggle{width:64px!important;min-width:64px!important;max-width:64px!important;padding:6px!important;font-size:calc(10px * var(--font-scale,1))!important;}}
