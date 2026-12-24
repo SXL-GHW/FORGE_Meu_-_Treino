@@ -1,28 +1,42 @@
-MEU TREINO — WEB V24.3
+MEU TREINO — ATUALIZAÇÃO 1.1.0
 
-REVISÃO DA BIBLIOTECA
-- Biblioteca com 100 exercícios e 100 identificadores únicos.
-- Cada exercício possui uma imagem própria: 100 referências distintas, sem imagens reutilizadas no catálogo.
-- As 25 novas imagens seguem o padrão fotográfico da biblioteca existente, substituindo as ilustrações vetoriais dos novos exercícios cardiovasculares.
-- Corrigido o cadastro repetido de agachamento livre com barra, substituído por agachamento livre com pausa.
+TIPO DE ATUALIZAÇÃO
+- Melhoria funcional (incremento do número do meio da versão).
+- Este é um pacote incremental: contém somente os arquivos alterados nesta versão.
 
-GERADOR DE TREINOS
-- Distribuição semanal por grupos musculares: corpo todo (3 dias), superiores/inferiores (4 dias), combinação de superiores/inferiores/corpo todo (5 dias) e empurrar/puxar/pernas (6 dias).
-- Seleção de exercícios equilibrada por grupo muscular, com menor repetição de movimentos na mesma semana.
-- Preferência por máquinas/polias ou pesos livres aplicada na classificação dos candidatos.
-- Equipamentos disponíveis aplicados como filtro real.
-- Nível do usuário considerado para evitar exercícios avançados em planos iniciantes.
-- Objetivo influencia faixa de repetições e intervalos de descanso.
-- Tempo de sessão considerado no dimensionamento do volume.
-- Nova preferência de cardio: não incluir, leve ou moderado, com distribuição ao longo da semana quando houver equipamento compatível.
-- Séries/repetições padrão continuam respeitando as escolhas do usuário.
+NOVA FUNCIONALIDADE — CARDIO AVANÇADO
+- Adicionada a opção “Avançado” em “Cardio no plano”, dentro de Gerar treinos.
+- Datas de registros e históricos agora exibem ano com dois dígitos (ex.: 24/12/26).
+- O ícone Corridas mantém tamanho, espelhamento e inclinação, com deslocamento horizontal reduzido em 5 px (de 37 px para 32 px de movimentação).
+- Para planos de 3 ou 4 dias por semana, o gerador reserva 1 dia exclusivo para cardio.
+- Para planos de 5 ou 6 dias por semana, reserva 2 dias exclusivos para cardio.
+- Os dias exclusivos contêm somente atividades cardiovasculares, sem exercícios de musculação ou core.
+- A divisão dos dias de musculação é recalculada para os dias restantes: 2 dias (superiores/inferiores), 3 dias (corpo todo A/B/C) ou 4 dias (superiores/inferiores A/B).
+- A quantidade e a duração das atividades de cardio são ajustadas ao tempo selecionado por sessão.
+- A seleção de equipamentos é respeitada. Se o usuário escolher apenas peso corporal ou casa sem aparelhos cardiovasculares, o gerador informa que é necessário selecionar equipamentos de cardio.
+- As opções “Não incluir”, “Leve” e “Moderado” permanecem com o comportamento anterior.
 
-VALIDAÇÃO
-- 100 itens de catálogo; 100 IDs; 100 referências de imagem distintas; nenhum arquivo de imagem ausente.
-- JavaScript validado com node --check.
-- Cache do Service Worker atualizado para V24.3 e inclui os novos arquivos de imagem.
-- Dados locais, treinos existentes, cargas e histórico são preservados na atualização; o plano só é substituído quando o usuário confirma a geração de um novo.
+COMPATIBILIDADE E DADOS
+- Nenhum exercício, imagem ou cadastro da biblioteca foi alterado.
+- Os dados locais, treinos existentes, cargas e histórico permanecem preservados.
+- O plano atual só é substituído após a confirmação do usuário na tela de geração.
 
-INSTALAÇÃO
-- Publique o conteúdo desta pasta na raiz do mesmo GitHub Pages, substituindo os arquivos da versão anterior.
-- Mantenha o mesmo endereço do aplicativo e não limpe os dados do navegador nem desinstale o PWA.
+ARQUIVOS DESTE PACOTE
+- index.html
+- app.js
+- styles.css
+- sw.js
+- LEIA-ME.txt
+
+COMO APLICAR NO GITHUB PAGES
+1. Extraia este ZIP.
+2. Copie os quatro arquivos para a raiz do repositório, substituindo os arquivos de mesmo nome.
+3. Não exclua nem substitua a pasta assets, manifest.webmanifest ou as imagens: eles não foram alterados nesta versão. O arquivo styles.css está incluído porque contém o ajuste de posição do ícone Corridas.
+4. Mantenha o mesmo endereço do GitHub Pages.
+5. Abra o aplicativo conectado à internet para que o Service Worker atualize os arquivos. Os dados locais não devem ser apagados.
+
+PADRÃO DE VERSIONAMENTO
+- 1.0.0: versão inicial.
+- 1.0.x: correções.
+- 1.x.0: melhorias e novas funcionalidades.
+- x.0.0: nova versão principal.

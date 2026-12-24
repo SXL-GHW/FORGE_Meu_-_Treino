@@ -379,7 +379,7 @@ function runMETFromSpeed(speedKmh){
 function dateLabel(dateValue){
  if(!dateValue)return 'Data não informada';
  const parsed=/^\d{4}-\d{2}-\d{2}$/.test(String(dateValue))?new Date(`${dateValue}T12:00:00`):new Date(dateValue);
- return Number.isNaN(parsed.getTime())?'Data inválida':parsed.toLocaleDateString('pt-BR');
+ return Number.isNaN(parsed.getTime())?'Data inválida':parsed.toLocaleDateString('pt-BR',{day:'2-digit',month:'2-digit',year:'2-digit'});
 }
 function runDurationLabel(secondsValue){
  const total=Math.max(0,Math.round(Number(secondsValue)||0));
@@ -463,7 +463,7 @@ function openWorkoutGeneratorModal(){
    <div class="workout-preference-row"><div><strong>Séries personalizadas</strong><small>Permitir repetições e cargas por série</small></div><label class="app-switch"><input id="modalCustomSeriesSwitch" type="checkbox" role="switch" aria-label="Ativar séries personalizadas" ${prefs.customSeries!==false?'checked':''}><span class="app-switch-track"><i></i></span></label></div>
   </section>
   <section class="generator-modal-group generator-modal-fields"><div class="generator-modal-heading"><span class="workout-preferences-icon">${settingsSectionIcon('generator')}</span><div><strong>Preferências do plano</strong><small>O gerador usa estas respostas para montar a divisão semanal</small></div></div>
-   <div class="generator-grid">${appSelectMarkup('goalSelect','Objetivo',prefs.goal,[{value:'emagrecimento',label:'Emagrecimento / definição'},{value:'hipertrofia',label:'Hipertrofia'},{value:'forca',label:'Força'},{value:'condicionamento',label:'Condicionamento'},{value:'saude',label:'Saúde e bem-estar'}])}${appSelectMarkup('levelSelect','Nível',prefs.level,[{value:'iniciante',label:'Iniciante'},{value:'intermediario',label:'Intermediário'},{value:'avancado',label:'Avançado'}])}${appSelectMarkup('daysSelect','Dias por semana',prefs.days,[3,4,5,6].map(n=>({value:n,label:`${n} dias por semana`}))) }${appSelectMarkup('sessionMinutesSelect','Tempo disponível por treino',prefs.sessionMinutes,[30,45,60,75,90].map(n=>({value:n,label:`${n} minutos`})))}${appSelectMarkup('equipmentAccessSelect','Equipamentos disponíveis',prefs.equipmentAccess,[{value:'complete',label:'Academia completa'},{value:'basic',label:'Academia básica'},{value:'home-dumbbells',label:'Casa: halteres e peso corporal'},{value:'bodyweight',label:'Somente peso corporal'}])}${appSelectMarkup('trainingStyleSelect','Preferência de equipamento',prefs.trainingStyle,[{value:'mixed',label:'Misto (máquinas e pesos livres)'},{value:'machines',label:'Prefiro máquinas e polias'},{value:'free',label:'Prefiro pesos livres'}])}${appSelectMarkup('cardioPreferenceSelect','Cardio no plano',prefs.cardioPreference||'moderado',[{value:'none',label:'Não incluir cardio'},{value:'leve',label:'Leve • 10 min em 2 dias'},{value:'moderado',label:'Moderado • 15 min em até 3 dias'}])}</div>
+   <div class="generator-grid">${appSelectMarkup('goalSelect','Objetivo',prefs.goal,[{value:'emagrecimento',label:'Emagrecimento / definição'},{value:'hipertrofia',label:'Hipertrofia'},{value:'forca',label:'Força'},{value:'condicionamento',label:'Condicionamento'},{value:'saude',label:'Saúde e bem-estar'}])}${appSelectMarkup('levelSelect','Nível',prefs.level,[{value:'iniciante',label:'Iniciante'},{value:'intermediario',label:'Intermediário'},{value:'avancado',label:'Avançado'}])}${appSelectMarkup('daysSelect','Dias por semana',prefs.days,[3,4,5,6].map(n=>({value:n,label:`${n} dias por semana`}))) }${appSelectMarkup('sessionMinutesSelect','Tempo disponível por treino',prefs.sessionMinutes,[30,45,60,75,90].map(n=>({value:n,label:`${n} minutos`})))}${appSelectMarkup('equipmentAccessSelect','Equipamentos disponíveis',prefs.equipmentAccess,[{value:'complete',label:'Academia completa'},{value:'basic',label:'Academia básica'},{value:'home-dumbbells',label:'Casa: halteres e peso corporal'},{value:'bodyweight',label:'Somente peso corporal'}])}${appSelectMarkup('trainingStyleSelect','Preferência de equipamento',prefs.trainingStyle,[{value:'mixed',label:'Misto (máquinas e pesos livres)'},{value:'machines',label:'Prefiro máquinas e polias'},{value:'free',label:'Prefiro pesos livres'}])}${appSelectMarkup('cardioPreferenceSelect','Cardio no plano',prefs.cardioPreference||'moderado',[{value:'none',label:'Não incluir cardio'},{value:'leve',label:'Leve • 10 min em 2 dias'},{value:'moderado',label:'Moderado • 15 min em até 3 dias'},{value:'avancado',label:'Avançado • 1 dia exclusivo (3–4 dias) / 2 dias (5–6 dias)'}])}</div>
    <p class="note">A duração é estimada considerando séries, pausas e transições entre exercícios. O gênero permanece apenas como informação do perfil.</p>
   </section>
   <button type="button" class="primary-btn workout-generator-submit" id="generatePlan">✦ Gerar meu treino</button>
@@ -1201,7 +1201,7 @@ function showRunDatePicker(){
  const close=()=>closeAppDialog(modal);modal.querySelector('.modal-close').onclick=close;modal.querySelector('.app-dialog-cancel').onclick=close;modal.addEventListener('click',event=>{if(event.target===modal)close();});
  const render=()=>{
   const year=shownMonth.getFullYear(),month=shownMonth.getMonth();
-  modal.querySelector('#calendarMonthLabel').textContent=shownMonth.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});
+  modal.querySelector('#calendarMonthLabel').textContent=shownMonth.toLocaleDateString('pt-BR',{month:'long',year:'2-digit'});
   const first=new Date(year,month,1),offset=(first.getDay()+6)%7,daysInMonth=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate();
   const cells=[];for(let i=0;i<42;i++){
    let date,other=false;
@@ -1559,6 +1559,7 @@ function generatorExtraTargets(type,timeLimit){
 }
 function generatorSplit(days){
  const splits={
+  2:[['Superiores','upper'],['Inferiores','lower']],
   3:[['Corpo todo A','full'],['Corpo todo B','full'],['Corpo todo C','full']],
   4:[['Superiores A','upper'],['Inferiores A','lower'],['Superiores B','upper'],['Inferiores B','lower']],
   5:[['Superiores A','upper'],['Inferiores A','lower'],['Corpo todo','full'],['Superiores B','upper'],['Inferiores B','lower']],
@@ -1582,10 +1583,45 @@ function goalRestTarget(goal,level){
  return '60–90 s';
 }
 function cardioDayIndexes(days,preference){
- if(preference==='none')return [];
+ if(preference==='none'||preference==='avancado')return [];
  const patterns={3:[0,2],4:[1,3],5:[0,2,4],6:[1,3,5]};
  return patterns[days]||[1,3];
 }
+function advancedCardioDayCount(days){
+ return days<=4?1:2;
+}
+function buildAdvancedCardioDay(dayNumber,cardioAvailable,weeklyUse,goal,level,timeLimit){
+ const title=`Dia ${dayNumber} — Cardio`;
+ const sub='Condicionamento cardiovascular';
+ const focus='Sessão dedicada ao condicionamento cardiorrespiratório, com intensidade progressiva e ritmo sustentável.';
+ const targetCount=timeLimit>=60?2:1;
+ const ranked=cardioAvailable.map((item,index)=>({item,score:rankGeneratorCatalog(item,'mixed',level,weeklyUse,dayNumber-1,index)})).sort((a,b)=>a.score-b.score);
+ const chosen=[];
+ for(const row of ranked){
+  if(chosen.length>=targetCount)break;
+  if(!chosen.some(item=>item.id===row.item.id))chosen.push(row.item);
+ }
+ if(!chosen.length)return day(dayNumber,title,sub,focus,[],'#35d49a');
+ const totalMinutes=timeLimit>=75?40:timeLimit>=60?30:25;
+ const perExercise=Math.floor(totalMinutes/chosen.length);
+ const items=chosen.map((catalogItem,index)=>{
+  const item=workoutFromCatalog(dayNumber,title,sub,focus,[catalogItem.id],goal,level).items[0];
+  item.series=1;item.reps=`${perExercise+(index===0?totalMinutes%chosen.length:0)} min`;item.rest='—';
+  weeklyUse.add(catalogItem.id);return item;
+ });
+ const workout=day(dayNumber,title,sub,focus,items,'#35d49a');
+ workout.duration=`~ ${totalMinutes} min`;workout.plannedMinutes=totalMinutes;return workout;
+}
+function advancedWeeklySchedule(strengthSplits,days,cardioDays){
+ const cardioPositions=new Set(Array.from({length:cardioDays},(_,i)=>Math.floor((i+1)*days/(cardioDays+1))));
+ const schedule=[];let strengthIndex=0;
+ for(let i=0;i<days;i++){
+  if(cardioPositions.has(i))schedule.push({cardioOnly:true});
+  else schedule.push({cardioOnly:false,split:strengthSplits[strengthIndex++]});
+ }
+ return schedule;
+}
+
 function generatePersonalizedPlan(config={}){
  const goal=config.goal||prefs.goal||'saude';
  const level=config.level||prefs.level||'iniciante';
@@ -1598,14 +1634,25 @@ function generatePersonalizedPlan(config={}){
  prefs.series=Math.max(1,Math.min(10,Number(config.series??prefs.series)||3));
  prefs.reps=Math.max(1,Math.min(99,Number(config.reps??prefs.reps)||12));
  prefs.customSeries=config.customSeries===undefined?prefs.customSeries!==false:!!config.customSeries;savePrefs();
- const splits=generatorSplit(days),weeklyUse=new Set(),cardioIndexes=new Set(cardioDayIndexes(days,cardioPreference));
+ const advancedCardioDays=cardioPreference==='avancado'?advancedCardioDayCount(days):0;
+ const strengthSplits=generatorSplit(days-advancedCardioDays);
+ const schedule=cardioPreference==='avancado'?advancedWeeklySchedule(strengthSplits,days,advancedCardioDays):strengthSplits.map(split=>({cardioOnly:false,split}));
+ const weeklyUse=new Set(),cardioIndexes=new Set(cardioDayIndexes(days,cardioPreference));
  const seriesDefault=Math.max(1,Math.min(10,Number(prefs.series)||3));
  const repTarget=goalRepTarget(goal,prefs.reps),restTarget=goalRestTarget(goal,level);
  const focus=goal==='hipertrofia'?'Desenvolvimento muscular com volume equilibrado e progressão gradual.':goal==='forca'?'Desenvolvimento de força com exercícios compostos e pausas adequadas.':goal==='emagrecimento'?'Treinamento de força combinado com condicionamento cardiorrespiratório.':goal==='condicionamento'?'Resistência cardiorrespiratória e muscular distribuída ao longo da semana.':'Condicionamento geral, mobilidade e saúde.';
  const available=CATALOG.filter(item=>equipmentAllowedForPlan(item,access));
  const cardioAvailable=available.filter(item=>item.kind==='cardio');
  let cardioUnavailable=false;
- const next=splits.map(([name,type],dayIndex)=>{
+ if(cardioPreference==='avancado'&&!cardioAvailable.length){
+  showAppDialog({title:'Equipamento de cardio necessário',message:'Para criar dias exclusivos de cardio, selecione uma opção de equipamentos que inclua aparelhos cardiovasculares, como academia completa ou academia básica.',confirmLabel:'Entendi'});return;
+ }
+ const next=schedule.map((entry,dayIndex)=>{
+  if(entry.cardioOnly){
+   if(!cardioAvailable.length){cardioUnavailable=true;return day(dayIndex+1,`Dia ${dayIndex+1} — Cardio`,'Condicionamento cardiovascular','Sessão dedicada ao condicionamento cardiorrespiratório.',[],'#35d49a');}
+   return buildAdvancedCardioDay(dayIndex+1,cardioAvailable,weeklyUse,goal,level,timeLimit);
+  }
+  const [name,type]=entry.split;
   const title=`Dia ${dayIndex+1} — ${name}`;
   const sub=type==='cardio'?'Cardio e fortalecimento do core':type==='lower'||type==='legs'?'Ênfase em membros inferiores':type==='push'?'Peito, ombros e tríceps':type==='pull'?'Costas, bíceps e antebraços':type==='upper'?'Peito, costas, ombros e braços':'Treinamento global';
   const targets=[...generatorTargets(type),...generatorExtraTargets(type,timeLimit)],selected=[],selectedIds=new Set();
@@ -1652,12 +1699,12 @@ function generatePersonalizedPlan(config={}){
  });
  const emptyDay=next.find(w=>!w.items.length);
  if(emptyDay){showAppDialog({title:'Ajuste os equipamentos',message:`Não encontrei exercícios suficientes para “${emptyDay.name}” com os equipamentos selecionados. Amplie os equipamentos disponíveis e tente novamente.`});return;}
- const cardioSummary=cardioPreference==='none'?'sem cardio':cardioPreference==='leve'?'cardio leve em até 2 dias':'cardio moderado em até 3 dias';
+ const cardioSummary=cardioPreference==='none'?'sem cardio':cardioPreference==='leve'?'cardio leve em até 2 dias':cardioPreference==='avancado'?`${advancedCardioDays} dia(s) exclusivo(s) para cardio, sem musculação nesses dias`:'cardio moderado em até 3 dias';
  const timeWarning=next.some(w=>w.plannedMinutes>timeLimit)?' Alguns dias podem ultrapassar o tempo selecionado por causa do número de séries escolhido.':'';
  const cardioWarning=cardioUnavailable?' O cardio não foi incluído porque os equipamentos selecionados não oferecem aparelhos cardiovasculares.':'';
  showAppDialog({
   title:'Gerar novo treino?',
-  message:`Plano de ${days} dias • ${timeLimit} min por sessão • ${goalLabel(goal)} • nível ${level} • ${cardioSummary}. A divisão alterna grupos musculares, distribui os principais movimentos ao longo da semana e evita repetir o mesmo exercício antes de esgotar as opções compatíveis. Equipamentos: ${{complete:'academia completa',basic:'academia básica', 'home-dumbbells':'halteres e peso corporal',bodyweight:'somente peso corporal'}[access]||'equipamentos selecionados'}. Séries padrão: ${seriesDefault}; repetições-alvo: ${repTarget}.${cardioWarning}${timeWarning} O treino atual será substituído, mas seus registros corporais, cargas e histórico serão preservados.`,
+  message:`Plano de ${days} dias • ${timeLimit} min por sessão • ${goalLabel(goal)} • nível ${level} • ${cardioSummary}. ${cardioPreference==='avancado'?'Os dias exclusivos de cardio ficam separados dos dias de musculação, mantendo a divisão de força equilibrada. ':'A divisão alterna grupos musculares e distribui os principais movimentos ao longo da semana. '}O gerador evita repetir o mesmo exercício antes de esgotar as opções compatíveis. Equipamentos: ${{complete:'academia completa',basic:'academia básica', 'home-dumbbells':'halteres e peso corporal',bodyweight:'somente peso corporal'}[access]||'equipamentos selecionados'}. Séries padrão: ${seriesDefault}; repetições-alvo: ${repTarget}.${cardioWarning}${timeWarning} O treino atual será substituído, mas seus registros corporais, cargas e histórico serão preservados.`,
   confirmLabel:'Gerar meu treino',cancelLabel:'Revisar depois',
   onConfirm:()=>{workouts=next;completed=[];checks={};setDetails={};workouts.forEach(w=>w.items.forEach(item=>checks[item.uid]=[]));saveSetDetails();localStorage.setItem('doneDays','[]');saveChecks();saveWorkouts();showMain('treinos');}
  });
@@ -1671,7 +1718,7 @@ function renderLibrary(){
  const normalize=value=>String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const filtered=CATALOG.filter(item=>(libraryCategory==='Todos'||item.muscle===libraryCategory)&&(libraryEquipment==='Todos'||item.equipmentGroup===libraryEquipment)&&(libraryDifficulty==='Todos'||item.difficulty===libraryDifficulty)&&(!librarySearch||normalize(`${item.name} ${item.muscle} ${item.kind} ${item.equipment} ${item.secondary} ${item.difficulty}`).includes(normalize(librarySearch))));
  libraryCurrentItems=filtered;
- extraView.innerHTML=`<div class="library-heading"><div><span class="eyebrow">BANCO COMPLETO • V24.3</span><h2>Biblioteca de exercícios</h2><p>${CATALOG.length} exercícios cadastrados, com mais variações de academia, informações musculares e filtros por equipamento e nível.</p></div><button class="setting-btn" id="libraryBack">← Voltar</button></div>
+ extraView.innerHTML=`<div class="library-heading"><div><span class="eyebrow">BANCO COMPLETO • V1.1.0</span><h2>Biblioteca de exercícios</h2><p>${CATALOG.length} exercícios cadastrados, com mais variações de academia, informações musculares e filtros por equipamento e nível.</p></div><button class="setting-btn" id="libraryBack">← Voltar</button></div>
  <div class="library-toolbar"><label class="library-search">⌕ <input id="librarySearch" type="search" placeholder="Buscar exercício, músculo ou equipamento..." value="${escapeHtml(librarySearch)}"></label><label class="library-target">Adicionar em<select id="libraryTargetDay">${workouts.map(w=>`<option value="${w.id}" ${Number(defaultDay)===w.id?'selected':''}>${escapeHtml(w.name)}</option>`).join('')}</select></label></div>
  <div class="library-filter-block"><small>GRUPO MUSCULAR</small><div class="library-filters">${categories.map(category=>`<button class="filter-chip ${libraryCategory===category?'selected':''}" type="button" data-library-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join('')}</div></div>
  <div class="library-filter-block"><small>EQUIPAMENTO</small><div class="library-filters">${equipmentOptions.map(category=>`<button class="filter-chip ${libraryEquipment===category?'selected':''}" type="button" data-library-equipment="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join('')}</div></div>
