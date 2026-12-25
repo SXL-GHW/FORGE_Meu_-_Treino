@@ -1,29 +1,34 @@
-MEU TREINO — ATUALIZAÇÃO v1.4.31
+MEU TREINO — ATUALIZAÇÃO v1.4.32
 
-Esta atualização aplica o cabeçalho aprovado e ajusta a escala global dos textos.
+Esta atualização refina o cabeçalho, ajusta a escala dos cartões de dados corporais e preserva os ajustes aprovados nas versões anteriores.
 
 Cabeçalho:
-- Ícone combinado à esquerda com fundo na cor principal do tema e símbolo branco.
-- Desenho SVG refinado: placas simétricas, ECG central e extremidades discretamente prolongadas.
-- Slogan mais próximo do nome, centralizado sobre “MEU TREINO” e agrupado visualmente em relação ao ícone.
-- Slogan e nome ampliados; nome preserva “MEU” na cor do texto e “TREINO” na cor de destaque.
-- Símbolo plano, sem brilho ou efeito metálico no cabeçalho.
-- Menu, botão Instalar e perfil permanecem acessíveis; o botão Instalar só é ocultado em telas extremamente estreitas.
-- Regras responsivas consolidadas para evitar que marca e ações comprimam ou sobreponham o cabeçalho.
+- Ícone combinado à esquerda, com fundo na cor principal do tema e símbolo branco, sem efeitos.
+- Anilhas deslocadas mais para as extremidades, mantendo simetria e ampliando o espaço para o ECG central.
+- A linha de atividade ultrapassa discretamente as anilhas; permanece apenas uma ponta horizontal curta (cerca de 7 unidades do desenho) em cada lado, sem alcançar a borda do quadrado.
+- Bloco de textos à direita do ícone, alinhado à esquerda.
+- Slogan mais próximo do nome; o conjunto slogan + “MEU TREINO” fica centralizado verticalmente em relação ao ícone.
+- Nome “MEU TREINO” maior, mantendo “MEU” na cor do texto e “TREINO” na cor de destaque.
+- Cabeçalho responsivo: marca e ações não devem se sobrepor ou comprimir o texto em telas estreitas.
 
-Escala global dos textos:
-- O controle continua exibindo 100% a 150%, em passos de 5%.
-- O tamanho efetivo agora vai de 125% a 175% do tamanho base: 100% selecionado = 125% efetivo; 150% selecionado = 175% efetivo.
-- A escolha e o valor salvo do usuário são preservados; não é necessário redefinir preferências.
-- Ícones de interface mantêm dimensões próprias.
+Dados corporais:
+- Redução do tamanho-base dos valores de Peso, IMC, Altura, Idade e Medidas nos cartões do perfil.
+- Valores preservam uma única linha quando couberem, evitando que unidades e idade quebrem desnecessariamente.
+- Rótulos e descrições mantêm hierarquia visual proporcional.
+
+Escala global:
+- O controle permanece de 100% a 150%, em incrementos de 5%.
+- A escala efetiva permanece deslocada: 100% selecionado = 125% efetivo; 150% selecionado = 175% efetivo.
+- Preferência do usuário é preservada.
 
 Preservação:
-- Rolagem vertical nativa mantida; esta atualização não altera as regras de rolagem restauradas anteriormente.
-- Ícone monocromático do aplicativo instalado preservado, sem substituição.
+- Rolagem vertical nativa mantida; esta atualização não altera as regras de rolagem.
+- Ícone monocromático do aplicativo instalado preservado.
 - Ícone original de treino preservado nos demais locais do aplicativo.
-- “LEIA-ME.txt” mantém o nome fixo, sem sufixo de versão.
+- O SVG combinado é usado somente no cabeçalho.
+- O arquivo de instruções permanece com o nome fixo “LEIA-ME.txt”, sem sufixo de versão.
 
 Instalação:
 1. Extraia o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes.
-2. Preserve a pasta assets/exercises já existente no repositório; ela não faz parte deste patch.
-3. Depois da publicação, feche e reabra o PWA para carregar o novo cache.
+2. Preserve a pasta assets/exercises que já existe no repositório; ela não faz parte deste patch.
+3. Após publicar, feche e reabra o PWA para carregar o novo cache.
