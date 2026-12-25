@@ -1,24 +1,23 @@
-MEU TREINO — PATCH DE ATUALIZAÇÃO 1.4.20
+MEU TREINO — VERSÃO 1.4.21
 
-Este patch atualiza o ícone instalado do Meu Treino para a nova identidade prata e preta.
-Ele mantém as funcionalidades e dados da versão 1.4.19; não é necessário reinstalar o aplicativo nem apagar os dados do site.
+PACOTE COMPLETO
+- Projeto web/PWA completo, com biblioteca de exercícios e arquivos necessários.
+- Inclui as melhorias consolidadas anteriormente para comparativo energético, resumo semanal/mensal e perfil.
+- Corrige a abertura do seletor personalizado de data em Atividades Livres.
+- Ícone atualizado para MT com arcos em prata fosca sobre fundo preto, simplificado para melhor leitura em tamanho pequeno.
 
-O QUE ESTE PATCH ATUALIZA
-- Ícones PWA padrão de 192x192 e 512x512.
-- Variante maskable para adaptação ao formato do ícone do Android.
-- Variante monocromática para sistemas que suportam ícones temáticos.
-- Favicon, ícone Apple touch, manifesto e cache do Service Worker.
-- Arquivo mestre `icone-meu-treino-prata-preto.png` incluído em assets.
+ATUALIZAÇÃO INCREMENTAL (PATCH)
+1. Extraia o conteúdo da pasta patch-v1.4.21 diretamente sobre a raiz do repositório do GitHub Pages.
+2. Permita substituir app.js, styles.css, index.html, manifest.webmanifest e sw.js.
+3. Copie a pasta assets com os novos ícones, sem apagar assets/exercises.
+4. Faça commit e aguarde a publicação do GitHub Pages.
 
-COMO APLICAR
-1. Extraia este ZIP.
-2. Abra a pasta `patch-v1.4.20`.
-3. Copie o conteúdo dessa pasta para a raiz do mesmo repositório GitHub Pages, permitindo substituir os arquivos existentes e mesclar a pasta `assets`.
-4. Publique as alterações e aguarde o GitHub Pages atualizar.
-5. Feche completamente o PWA e abra novamente para carregar o novo Service Worker.
+IMPORTANTE
+- Este patch inclui app.js e styles.css; ele contém as melhorias de interface das versões anteriores, e não apenas os arquivos de ícone.
+- Não apague os dados locais do aplicativo. Faça backup antes de atualizar.
+- Após publicar, feche e abra o app. Se o Android mantiver o ícone antigo, remova somente o atalho instalado e instale novamente pelo navegador; não limpe os dados do site.
 
-OBSERVAÇÃO SOBRE O ÍCONE DO ANDROID
-O Android pode manter o ícone anterior no cache do launcher. Se ele não mudar após a atualização e a reabertura do PWA, remova somente o atalho/PWA da tela inicial e instale novamente pelo navegador. Isso não exige apagar os dados do site.
-
-RECOMENDAÇÃO
-Antes de atualizar, exporte um backup em Perfil e ajustes > Dados e backup.
+VALIDAÇÃO
+- JavaScript validado com node --check.
+- Conferidos os arquivos do manifesto, cache PWA, ícones 180/192/512, maskable e monochrome.
+- A validação visual final ainda deve ser feita no dispositivo após a publicação.
