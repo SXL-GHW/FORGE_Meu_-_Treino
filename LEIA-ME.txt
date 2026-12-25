@@ -1,31 +1,28 @@
-MEU TREINO — ATUALIZAÇÃO v1.4.29
+MEU TREINO — ATUALIZAÇÃO v1.4.30
 
-Esta atualização corrige os problemas de cabeçalho e rolagem identificados na v1.4.28.
+Esta atualização corrige o cabeçalho e torna a escala tipográfica mais consistente em todas as telas.
 
 Cabeçalho:
-- Refeito com layout flexível, sem sobrepor a área da marca e os botões de acesso.
-- Ícone combinado à esquerda, com seis pesos simétricos e uma única linha ECG central.
-- As extremidades da linha ultrapassam discretamente os pesos sem cruzar ou encavalar as placas.
-- Slogan “SEU TREINO • SUA EVOLUÇÃO” no topo do conjunto; “MEU TREINO” alinhado à base do ícone e com maior destaque.
-- Fundo do ícone acompanha a cor do tema; desenho branco, plano e sem efeitos.
-- Menu e perfil permanecem visíveis e acessíveis em telas estreitas; o botão Instalar se adapta à largura disponível.
+- Estrutura reconstruída em duas colunas: ícone à esquerda e textos à direita.
+- Slogan alinhado ao topo do ícone e “MEU TREINO” alinhado à base.
+- Nome ampliado no celular, com tamanho ajustado conforme a largura disponível.
+- Símbolo branco do halter/ECG redesenhado em SVG, com placas simétricas e traço ECG separado para evitar sobreposição.
+- Fundo do ícone segue a cor principal do tema, sem brilho ou gradiente no símbolo.
+- Menu, botão Instalar e perfil preservados; o botão Instalar se oculta apenas em telas muito estreitas.
 
-Rolagem e responsividade:
-- Restaurada a rolagem vertical nativa da página em Android e iOS.
-- Removida a regra de overflow horizontal que podia transformar o documento em uma área de rolagem secundária.
-- O cabeçalho não recorta a área de conteúdo nem cobre os controles.
-- Mantida a prevenção de rolagem horizontal indesejada.
-
-Aparência:
-- Tamanho dos textos entre 100% e 150%, em incrementos de 5%.
-- O antigo padrão técnico de 108% é normalizado para 100%; valores definidos pelo usuário são preservados, limitados a 150%.
+Tamanho dos textos:
+- Controle global de 100% a 150%, em passos de 5%.
+- Tamanhos fixos que não acompanhavam o controle agora também usam a escala global.
+- Títulos de módulos e textos de cartões foram moderados para evitar excesso em 150%.
+- A tipografia da saudação inicial permanece no tamanho aprovado.
 
 Preservação:
-- Ícone monocromático instalado preservado.
-- Ícone original de treino preservado nos demais locais do aplicativo.
-- Arquivo de instruções mantido com nome fixo LEIA-ME.txt.
+- Rolagem vertical nativa preservada.
+- Ícone monocromático do app instalado não foi alterado.
+- Ícone original de treino mantido nos outros locais do aplicativo.
+- LEIA-ME permanece com nome fixo.
 
 Instalação:
 1. Extraia o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes.
-2. Mantenha a pasta assets/exercises existente no repositório; ela não faz parte deste patch.
+2. Preserve a pasta assets/exercises existente no repositório; ela não faz parte deste patch.
 3. Depois da publicação, feche e reabra o PWA para carregar o novo cache.

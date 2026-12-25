@@ -308,7 +308,7 @@ let dietEditMode=false;
 let dietConsumptionLog=safeRead('dietConsumptionLogV1',{});
 const savedFontScale=Number(localStorage.getItem('fontScale')||'1');
 const normalizedSavedFontScale=(Number.isFinite(savedFontScale)&&Math.abs(savedFontScale-1.08)<0.001)?1:savedFontScale;
-let fontScale=Math.min(1.5,Math.max(1,Number.isFinite(normalizedSavedFontScale)?normalizedSavedFontScale:1));
+let fontScale=Math.round(Math.min(1.5,Math.max(1,Number.isFinite(normalizedSavedFontScale)?normalizedSavedFontScale:1))*20)/20;
 localStorage.setItem('fontScale',String(fontScale));
 localStorage.setItem('fontScale',String(fontScale));
 let current=null,timerInt=null,seconds=60,timerPaused=false,workoutEditMode=false;
@@ -2297,7 +2297,7 @@ function renderSettings(){
  enhanceNativeSelects(extraView);
 }
 
-function setFontScale(value){fontScale=Math.min(1.5,Math.max(1,value));localStorage.setItem('fontScale',String(fontScale));document.documentElement.style.setProperty('--font-scale',fontScale);renderSettings();}
+function setFontScale(value){fontScale=Math.round(Math.min(1.5,Math.max(1,Number(value)||1))*20)/20;localStorage.setItem('fontScale',String(fontScale));document.documentElement.style.setProperty('--font-scale',String(fontScale));renderSettings();}
 function changeFont(delta){setFontScale(fontScale+delta);}
 function changePhotoZoom(delta){prefs.photoZoom=Math.min(2,Math.max(1,Math.round(((Number(prefs.photoZoom)||1.12)+delta)*100)/100));savePrefs();renderSettings();}
 function handleProfilePhoto(event){
