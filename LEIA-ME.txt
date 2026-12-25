@@ -1,23 +1,24 @@
-MEU TREINO — VERSÃO 1.4.21
+MEU TREINO — VERSÃO 1.4.22
 
 PACOTE COMPLETO
-- Projeto web/PWA completo, com biblioteca de exercícios e arquivos necessários.
-- Inclui as melhorias consolidadas anteriormente para comparativo energético, resumo semanal/mensal e perfil.
-- Corrige a abertura do seletor personalizado de data em Atividades Livres.
-- Ícone atualizado para MT com arcos em prata fosca sobre fundo preto, simplificado para melhor leitura em tamanho pequeno.
+- Base preservada integralmente da versão 1.4.21, incluindo correções e melhorias anteriores.
+- Novo ícone instalado monocromático em preto/grafite com degradê discreto e símbolo branco de halteres com batimento cardíaco.
+- Ícone do cabeçalho mantém fundo e identidade visual atuais; o novo desenho interno acompanha a cor selecionada no tema.
+- Ícones dos indicadores do Progresso do mês acompanham a cor selecionada no tema.
+- Cache PWA e referências de versão atualizados para 1.4.22.
 
 ATUALIZAÇÃO INCREMENTAL (PATCH)
-1. Extraia o conteúdo da pasta patch-v1.4.21 diretamente sobre a raiz do repositório do GitHub Pages.
+1. Extraia o conteúdo da pasta patch-v1.4.22 diretamente sobre a raiz do repositório do GitHub Pages.
 2. Permita substituir app.js, styles.css, index.html, manifest.webmanifest e sw.js.
 3. Copie a pasta assets com os novos ícones, sem apagar assets/exercises.
 4. Faça commit e aguarde a publicação do GitHub Pages.
 
 IMPORTANTE
-- Este patch inclui app.js e styles.css; ele contém as melhorias de interface das versões anteriores, e não apenas os arquivos de ícone.
+- O patch inclui app.js e styles.css e preserva as melhorias consolidadas da versão 1.4.21.
 - Não apague os dados locais do aplicativo. Faça backup antes de atualizar.
 - Após publicar, feche e abra o app. Se o Android mantiver o ícone antigo, remova somente o atalho instalado e instale novamente pelo navegador; não limpe os dados do site.
 
 VALIDAÇÃO
-- JavaScript validado com node --check.
-- Conferidos os arquivos do manifesto, cache PWA, ícones 180/192/512, maskable e monochrome.
-- A validação visual final ainda deve ser feita no dispositivo após a publicação.
+- Validar JavaScript com node --check app.js.
+- Conferir manifesto, cache PWA e ícones 180/192/512, maskable e monochrome.
+- Fazer validação visual final no Android após publicação.

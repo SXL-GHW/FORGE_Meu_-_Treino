@@ -2554,3 +2554,7 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
  .home-month-stats .home-month-stat>strong{font-size:calc(11px * var(--font-scale,1))}
  .home-month-stats .home-month-stat-label{font-size:calc(9px * var(--font-scale,1))}
 }
+
+/* v1.4.22: progress icons follow the selected theme color */
+.home-month-stat-icon{background:var(--accent-soft)!important;color:var(--accent)!important}
+.home-month-stat-icon svg{stroke:currentColor!important;fill:none!important}
