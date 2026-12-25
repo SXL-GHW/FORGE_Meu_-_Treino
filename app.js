@@ -343,14 +343,18 @@ function renderGlobalMenu(){
   progresso:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V12h4v8M10 20V7h4v13M16 20V3h4v17M3 21h18"/></svg>',
   dieta:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 13a8 8 0 0 0 16 0H4Z"/><path d="M7 10c.5-3 3-5 6-5-1 2-2 4-1 6M14 11c.5-2 2-3.5 4-4"/><path d="M3 17h18"/></svg>'
  };
- const items=[
-  {view:'ajustes',label:'Perfil e ajustes',desc:'Dados pessoais e preferências'},
+ const moduleCatalog=[
   {view:'inicio',label:'Início',desc:'Painel principal'},
   {view:'treinos',label:'Treinos',desc:'Programação semanal'},
   {view:'atividades',label:'Atividades Livres',desc:'Corrida, caminhada, bicicleta, patins e outros exercícios'},
   {view:'progresso',label:'Progresso',desc:'Peso, medidas e evolução'},
   {view:'dieta',label:'Dieta',desc:'Refeições, calorias e macronutrientes'}
- ].map(item=>({...item,icon:icons[item.view]}));
+ ];
+ const orderedViews=[...footerMenus,...FOOTER_MODULES.map(item=>item.view).filter(view=>!footerMenus.includes(view))];
+ const items=[
+  {view:'ajustes',label:'Perfil e ajustes',desc:'Dados pessoais e preferências',icon:icons.ajustes},
+  ...orderedViews.map(view=>moduleCatalog.find(item=>item.view===view)).filter(Boolean).map(item=>({...item,icon:icons[item.view]}))
+ ];
  root.innerHTML=items.map(item=>`<button type="button" class="global-menu-item" data-menu-route="${item.view}"><span class="global-menu-item-icon" aria-hidden="true">${item.icon}</span><span><strong>${item.label}</strong><small>${item.desc}</small></span><span class="global-menu-chevron" aria-hidden="true">›</span></button>`).join('');
 }
 function openGlobalMenu(){
@@ -466,6 +470,15 @@ function applyAppearance(){
  document.documentElement.style.setProperty('--accent-glow',p.glow);
  document.documentElement.style.setProperty('--accent-ink',light?p.ink:p.main);
  document.documentElement.style.setProperty('--accent-button-text','#101927');
+ const energyTones={
+  blue:{intake:'#8bcaff',expenditure:'#2c6fb3'},
+  green:{intake:'#78e6b8',expenditure:'#16845d'},
+  purple:{intake:'#d0b8ff',expenditure:'#7955be'},
+  orange:{intake:'#ffc18f',expenditure:'#bd642a'},
+  red:{intake:'#ff9da7',expenditure:'#c13040'}
+ }[prefs.accent]||{intake:'#8bcaff',expenditure:'#2c6fb3'};
+ document.documentElement.style.setProperty('--energy-intake-color',energyTones.intake);
+ document.documentElement.style.setProperty('--energy-expenditure-color',energyTones.expenditure);
  document.documentElement.style.setProperty('--photo-zoom',String(Math.min(2,Math.max(1,Number(prefs.photoZoom)||1.12))));
  document.documentElement.style.setProperty('--blue',p.main);
  document.documentElement.style.setProperty('--green',p.main);
@@ -519,16 +532,23 @@ function updateActivityEstimatePreview(){
  const hours=Number($('#activityHours')?.value)||0,minutes=Number($('#activityMinutes')?.value)||0,total=hours*60+minutes;
  const speedRaw=$('#activitySpeed')?.value?.trim()||'',speed=speedRaw?parsePtNumber(speedRaw):null;
  const distanceRaw=$('#activityDistance')?.value?.trim()||'',distance=distanceRaw?parsePtNumber(distanceRaw):null;
- const caloriesRaw=$('#activityCalories')?.value?.trim()||'',manualCalories=caloriesRaw?Number(caloriesRaw):null;
- if(total<=0){preview.textContent='Informe a duração para calcular distância, velocidade e calorias.';return;}
+ const caloriesInput=$('#activityCalories');
  const estimate=estimateFreeActivity(type,total,speed);
+ const userEdited=caloriesInput?.dataset.userEdited==='true';
+ if(caloriesInput&&!userEdited){
+  caloriesInput.value=estimate.caloriesActive!=null?String(estimate.caloriesActive):'';
+  caloriesInput.dataset.autoEstimate='true';
+ }
+ const caloriesRaw=caloriesInput?.value?.trim()||'';
+ const manualCalories=userEdited&&caloriesRaw!==''?Number(caloriesRaw):null;
+ if(total<=0){preview.textContent='Informe a duração para calcular distância, velocidade e calorias.';return;}
  const parts=[];
  if(Number.isFinite(distance)&&distance>0)parts.push(`Distância: ${distance.toLocaleString('pt-BR',{maximumFractionDigits:2})} km`);
  if(Number.isFinite(speed)&&speed>0)parts.push(`Velocidade média: ${speed.toLocaleString('pt-BR',{maximumFractionDigits:2})} km/h`);
  if(manualCalories!=null&&Number.isFinite(manualCalories))parts.push(`Calorias ajustadas: ${Math.round(manualCalories)} kcal`);
  else if(estimate.caloriesActive!=null)parts.push(`Gasto ativo estimado: ${estimate.caloriesActive} kcal${estimate.assumption?` (${estimate.assumption})`:''}`);
  else parts.push('Informe o peso no Perfil ou ajuste as calorias manualmente.');
- preview.textContent=`${parts.join(' · ')}. A distância e a velocidade são calculadas automaticamente uma a partir da outra; as calorias são estimadas e podem ser editadas.`;
+ preview.textContent=`${parts.join(' · ')}. A distância e a velocidade são calculadas automaticamente; a estimativa de calorias aparece antes de salvar e pode ser ajustada.`;
 }
 function formatKcal(value){return Number.isFinite(Number(value))?`${Math.round(Number(value)).toLocaleString('pt-BR')} kcal`:'—';}
 function totalActiveCalories(){return activityLog.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0)+runLog.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0)+freeActivityLog.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0);}
@@ -1074,8 +1094,24 @@ function cardioProfile(item){
  if(name.includes('esteira')||name.includes('treadmill'))return {title:'Esteira',fields:[['durationMinutes','Duração (min)','number','0.1'],['distanceKm','Distância (km)','number','0.01'],['speedKmh','Velocidade (km/h)','number','0.1'],['incline','Inclinação (%)','number','0.5']]};
  if(name.includes('bicicleta')||name.includes('bike'))return {title:'Bicicleta',fields:[['durationMinutes','Duração (min)','number','0.1'],['distanceKm','Distância (km)','number','0.01'],['speedKmh','Velocidade (km/h)','number','0.1'],['resistance','Resistência / nível','text',null]]};
  if(name.includes('escada')||name.includes('stair'))return {title:'Escada',fields:[['durationMinutes','Duração (min)','number','0.1'],['floors','Andares','number','1'],['level','Nível','text',null]]};
- if(name.includes('elíptico')||name.includes('eliptico')||name.includes('elliptical'))return {title:'Elíptico',fields:[['durationMinutes','Duração (min)','number','0.1'],['distanceKm','Distância (km)','number','0.01'],['resistance','Resistência / nível','text',null]]};
+ if(name.includes('elíptico')||name.includes('eliptico')||name.includes('elliptical'))return {title:'Elíptico',fields:[['durationMinutes','Duração (min)','number','0.1'],['distanceKm','Distância (km)','number','0.01'],['speedKmh','Velocidade (km/h)','number','0.1'],['resistance','Resistência / nível','text',null]]};
+ if(name.includes('remo')||name.includes('rowing'))return {title:'Remo ergométrico',fields:[['durationMinutes','Duração (min)','number','0.1'],['distanceKm','Distância (km)','number','0.01'],['speedKmh','Velocidade média (km/h)','number','0.1'],['resistance','Resistência / nível','text',null]]};
  return {title:'Cardio',fields:[['durationMinutes','Duração (min)','number','0.1'],['distanceKm','Distância (km)','number','0.01'],['speedKmh','Velocidade (km/h)','number','0.1'],['resistance','Intensidade / nível','text',null]]};
+}
+function cardioActivityType(item){
+ const name=String(`${item?.name||''} ${item?.equipment||''}`).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ if(name.includes('bicicleta')||name.includes('bike'))return 'bicicleta';
+ if(name.includes('eliptico')||name.includes('elliptical'))return 'eliptico';
+ if(name.includes('esteira')||name.includes('treadmill'))return /corrida|tiro|intervalado|trote/.test(name)?'corrida':'caminhada';
+ return 'outra';
+}
+function estimateCardioSession(item,durationMinutes,speedKmh){
+ const type=cardioActivityType(item);
+ if(type!=='outra')return estimateFreeActivity(type,durationMinutes,speedKmh);
+ const name=String(item?.name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ const met=name.includes('escada')||name.includes('stair')?8.8:name.includes('remo')||name.includes('rowing')?7:5.5;
+ const weight=Number(bodyProfile.weight)||0,calories=weight>0?calculateMETCalories(met,weight,durationMinutes):null;
+ return {distanceKm:null,caloriesActive:calories?.active??null,met,weightKg:weight||null,caloriesEstimateBasis:'moderate-default',assumption:name.includes('escada')?'intensidade moderada no simulador de escada':name.includes('remo')?'intensidade moderada no remo':'intensidade moderada de cardio'};
 }
 function cardioSummaryMarkup(data){
  if(!data)return '<p class="cardio-summary-empty">Registre duração e os dados da atividade.</p>';
@@ -1087,6 +1123,7 @@ function cardioSummaryMarkup(data){
  if(data.resistance)parts.push(`Resistência ${escapeHtml(data.resistance)}`);
  if(data.floors)parts.push(`${escapeHtml(data.floors)} andares`);
  if(data.level)parts.push(`Nível ${escapeHtml(data.level)}`);
+ if(data.caloriesActive!==undefined&&data.caloriesActive!==null)parts.push(`${formatKcal(data.caloriesActive)} ${data.caloriesEstimated?'estimadas':'registradas'}`);
  return `<p class="cardio-summary-values">${parts.join(' · ')||'Detalhes registrados'}</p>${data.notes?`<p class="cardio-summary-notes">${escapeHtml(data.notes)}</p>`:''}`;
 }
 function openCardioDetailsDialog(key){
@@ -1097,6 +1134,8 @@ function openCardioDetailsDialog(key){
   <div class="modal-head"><div><small>REGISTRO CARDIOVASCULAR</small><h2>${escapeHtml(item.name)}</h2><span class="set-entry-badge">${profile.title}</span></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div>
   <p class="app-dialog-message">Registre os dados realizados nesta atividade. Os campos variam conforme o equipamento.</p>
   <div class="cardio-entry-fields">${profile.fields.map(([id,label,type,step])=>`<label>${label}<input id="cardio-${id}" type="${type}" ${step?`step="${step}"`:''} min="0" value="${escapeHtml(saved[id]??'')}" placeholder="${type==='number'?'0':'Opcional'}"></label>`).join('')}</div>
+  <label class="cardio-calorie-field">Calorias gastas (estimativa ajustável)<input id="cardio-calories" type="number" inputmode="numeric" min="0" max="10000" value="${escapeHtml(saved.caloriesActive??'')}" placeholder="Calculadas automaticamente"></label>
+  <p id="cardio-estimate-preview" class="note cardio-estimate-preview">Informe a duração para visualizar a estimativa antes de concluir.</p>
   <label class="cardio-notes-label">Observações (opcional)<textarea id="cardio-notes" rows="2" placeholder="Como foi a atividade?">${escapeHtml(saved.notes||'')}</textarea></label>
   <div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="primary-btn app-dialog-confirm">${(checks[key]||[]).includes(0)?'Salvar alterações':'Concluir atividade ✓'}</button></div>
   ${(checks[key]||[]).includes(0)?'<button type="button" class="set-entry-unmark">Desmarcar atividade</button>':''}
@@ -1104,11 +1143,55 @@ function openCardioDetailsDialog(key){
  document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
  const close=()=>closeAppDialog(modal);modal.querySelector('.modal-close').onclick=close;modal.querySelector('.app-dialog-cancel').onclick=close;
  modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ const cardioField=id=>modal.querySelector(`#cardio-${id}`);
+ const caloriesInput=modal.querySelector('#cardio-calories');
+ if(saved.caloriesManual===true||(saved.caloriesActive!=null&&saved.caloriesEstimated!==true&&saved.caloriesManual!==false)){caloriesInput.dataset.userEdited='true';}
+ let cardioCalcMode=saved.calculationMode||(saved.speedKmh?'speed':saved.distanceKm?'distance':'');
+ const cardioDuration=()=>parsePtNumber(cardioField('durationMinutes')?.value||'0')||0;
+ const updateCardioMetrics=(changed='')=>{
+  const speedInput=cardioField('speedKmh'),distanceInput=cardioField('distanceKm'),duration=cardioDuration();
+  if(changed==='speed')cardioCalcMode='speed';
+  if(changed==='distance')cardioCalcMode='distance';
+  if(changed==='speed'&&!speedInput?.value.trim()){if(distanceInput)distanceInput.value='';cardioCalcMode='';}
+  if(changed==='distance'&&!distanceInput?.value.trim()){if(speedInput)speedInput.value='';cardioCalcMode='';}
+  if(duration>0&&cardioCalcMode==='speed'&&speedInput?.value.trim()&&distanceInput){const speed=parsePtNumber(speedInput.value);if(Number.isFinite(speed)&&speed>0)distanceInput.value=String(Math.round(speed*duration/60*100)/100);}
+  else if(duration>0&&cardioCalcMode==='distance'&&distanceInput?.value.trim()&&speedInput){const distance=parsePtNumber(distanceInput.value);if(Number.isFinite(distance)&&distance>0)speedInput.value=String(Math.round(distance/(duration/60)*100)/100);}
+  updateCardioEstimatePreview();
+ };
+ const updateCardioEstimatePreview=()=>{
+  const duration=cardioDuration(),speedValue=cardioField('speedKmh')?.value.trim()||'',speed=speedValue?parsePtNumber(speedValue):null;
+  const estimate=estimateCardioSession(item,duration,speed);
+  if(caloriesInput.dataset.userEdited!=='true')caloriesInput.value=estimate.caloriesActive!=null?String(estimate.caloriesActive):'';
+  const distance=cardioField('distanceKm')?.value.trim()||'';
+  const parts=[];if(distance)parts.push(`Distância: ${distance} km`);if(speedValue)parts.push(`Velocidade: ${speedValue} km/h`);
+  if(caloriesInput.dataset.userEdited==='true'&&caloriesInput.value.trim()!=='')parts.push(`Calorias ajustadas: ${Math.round(Number(caloriesInput.value))} kcal`);
+  else if(estimate.caloriesActive!=null)parts.push(`Gasto ativo estimado: ${estimate.caloriesActive} kcal${estimate.assumption?` (${estimate.assumption})`:''}`);
+  else parts.push('Informe o peso no Perfil ou ajuste as calorias manualmente.');
+  const preview=modal.querySelector('#cardio-estimate-preview');preview.textContent=duration>0?`${parts.join(' · ')}. A distância e a velocidade são calculadas automaticamente uma a partir da outra; as calorias aparecem antes de concluir e podem ser ajustadas.`:'Informe a duração para visualizar a estimativa antes de concluir.';
+ };
+ ['durationMinutes','speedKmh','distanceKm'].forEach(id=>{const field=cardioField(id);if(field)field.addEventListener('input',()=>updateCardioMetrics(id==='speedKmh'?'speed':id==='distanceKm'?'distance':'duration'));});
+ caloriesInput.addEventListener('input',()=>{caloriesInput.dataset.userEdited='true';updateCardioEstimatePreview();});
+ updateCardioMetrics();
  modal.querySelector('.app-dialog-confirm').onclick=()=>{
-  const data={type:'cardio',notes:modal.querySelector('#cardio-notes').value.trim().slice(0,240)};
-  profile.fields.forEach(([id])=>{const value=modal.querySelector(`#cardio-${id}`).value.trim();if(value)data[id]=value;});
-  if(!data.durationMinutes||Number(data.durationMinutes)<=0){showAppToast('Informe a duração da atividade.');modal.querySelector('#cardio-durationMinutes').focus();return;}
-  for(const id of ['distanceKm','speedKmh','incline','floors'])if(data[id]!==undefined&&(!Number.isFinite(Number(data[id]))||Number(data[id])<0)){showAppToast('Confira os valores informados.');return;}
+  const data={type:'cardio',notes:modal.querySelector('#cardio-notes').value.trim().slice(0,240),calculationMode:cardioCalcMode||''};
+  profile.fields.forEach(([id])=>{const value=cardioField(id)?.value.trim();if(value)data[id]=value;});
+  const duration=parsePtNumber(data.durationMinutes||'0');
+  if(!Number.isFinite(duration)||duration<=0){showAppToast('Informe a duração da atividade.');cardioField('durationMinutes')?.focus();return;}
+  for(const id of ['distanceKm','speedKmh','incline','floors'])if(data[id]!==undefined&&(!Number.isFinite(parsePtNumber(data[id]))||parsePtNumber(data[id])<0)){showAppToast('Confira os valores informados.');return;}
+  const speed=data.speedKmh!==undefined?parsePtNumber(data.speedKmh):null;
+  const distance=data.distanceKm!==undefined?parsePtNumber(data.distanceKm):null;
+  if(data.speedKmh!==undefined&&(speed<=0||speed>100)){showAppToast('Informe uma velocidade entre 0 e 100 km/h.');cardioField('speedKmh')?.focus();return;}
+  if(data.distanceKm!==undefined&&(distance<=0||distance>500)){showAppToast('Informe uma distância maior que zero e menor ou igual a 500 km.');cardioField('distanceKm')?.focus();return;}
+  const estimate=estimateCardioSession(item,duration,speed);
+  const calorieRaw=caloriesInput.value.trim(),calorieManual=caloriesInput.dataset.userEdited==='true'&&calorieRaw!==''?Number(calorieRaw):null;
+  if(calorieManual!==null&&(!Number.isFinite(calorieManual)||calorieManual<0||calorieManual>10000)){showAppToast('Informe calorias entre 0 e 10.000.');caloriesInput.focus();return;}
+  if(distance===null&&estimate.distanceKm!==null)data.distanceKm=String(estimate.distanceKm);
+  data.caloriesActive=calorieManual??estimate.caloriesActive;
+  data.caloriesEstimated=calorieManual===null&&estimate.caloriesActive!==null;
+  data.caloriesManual=calorieManual!==null;
+  data.caloriesMet=estimate.met||null;
+  data.caloriesEstimateBasis=calorieManual===null?estimate.caloriesEstimateBasis:'user-entered';
+  data.weightAtEstimate=estimate.weightKg||null;
   setDetails[key]??={};setDetails[key][0]=data;checks[key]=[0];saveSetDetails();saveChecks();renderWorkout();syncWorkoutStateToWatch();close();showAppToast('Detalhes do cardio registrados.','success');promptFinishWhenComplete();
  };
  const unmark=modal.querySelector('.set-entry-unmark');if(unmark)unmark.onclick=()=>{checks[key]=(checks[key]||[]).filter(value=>value!==0);saveChecks();renderWorkout();close();showAppToast('Registro desmarcado.');};
@@ -1544,7 +1627,7 @@ function renderDiet(){
  }).join('');
  const assumptionNotes=estimate?`${estimate.genderAssumed?' Gênero não informado; foi usado um coeficiente intermediário para uma estimativa inicial.':''}`:'';
  const summary=estimate?`<div class="diet-target-strip"><div><small>Meta calórica estimada</small><strong>${dietRound(estimate.target)} kcal</strong></div><div><small>Plano selecionado</small><strong>${dietPlan?`${dietRound(daily.kcal)} kcal`:'Aguardando geração'}</strong></div></div><div class="diet-macro-goals"><div><span>Carboidratos</span><b>${dietRound(dietPlan?daily.c:estimate.macros.c)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div><div><span>Proteínas</span><b>${dietRound(dietPlan?daily.p:estimate.macros.p)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div><div><span>Gorduras</span><b>${dietRound(dietPlan?daily.f:estimate.macros.f)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div></div>`:'';
- extraView.innerHTML=`<div class="view-heading diet-view-heading"><small>ALIMENTAÇÃO</small><h2>Minha dieta</h2><p>Gere uma sugestão a partir dos seus dados e registre as refeições consumidas ao longo do dia.</p></div><section class="view-card diet-generate-card"><button type="button" class="workout-generator-shortcut diet-open-generator" id="dietOpenGenerator">Gerar Sugestão de Dieta <span aria-hidden="true">✦</span></button><p class="note">A sugestão pode ser atualizada sem apagar o histórico de refeições que você marcou como consumidas.</p></section>${estimate?`<section class="view-card diet-daily-summary"><div class="diet-daily-head"><div><small>RESUMO DO DIA</small><h3>Calorias e macronutrientes</h3></div><span>Estimativa</span></div>${summary}<p class="note">${escapeHtml(assumptionNotes)} A meta usa a equação de Mifflin–St Jeor e um fator de atividade selecionável. Os macros são parâmetros iniciais, não uma prescrição nutricional.</p></section>`:`<section class="view-card diet-incomplete"><strong>Complete seu Perfil para calcular a sugestão.</strong><p>Informe peso, altura e data de nascimento no Perfil. A estimativa automática é limitada à faixa etária estudada para a equação utilizada.</p><button type="button" class="primary-btn" id="dietGoProfile">Abrir Perfil</button></section>`}${dietPlan?`<div class="diet-meals-heading"><div><small>SUGESTÃO DE REFEIÇÕES DIÁRIAS</small><h3>Escolha uma alternativa em cada refeição</h3></div><div class="diet-meal-header-actions"><button type="button" class="setting-btn" id="dietEditToggle">${dietEditMode?'Concluir alterações':'Alterar sugestão'}</button><button type="button" class="setting-btn" id="dietRestore">Restaurar original</button></div></div>${mealMarkup}<p class="note diet-source-note">Composição por 100 g de parte comestível baseada na Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp, 2011 (<a href="https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf" target="_blank" rel="noopener">consultar a tabela oficial</a>). Valores aproximados para os alimentos e preparações indicados; marcas, receitas e métodos de preparo podem alterar os números.</p>`:''}`;
+ extraView.innerHTML=`<div class="view-heading diet-view-heading"><small>ALIMENTAÇÃO</small><h2>Minha dieta</h2><p>Gere uma sugestão a partir dos seus dados e registre as refeições consumidas ao longo do dia.</p></div><button type="button" class="workout-generator-shortcut diet-open-generator" id="dietOpenGenerator">Gerar Sugestão de Dieta <span aria-hidden="true">✦</span></button><section class="view-card diet-generate-card"><p class="note">A sugestão pode ser atualizada sem apagar o histórico de refeições que você marcou como consumidas.</p></section>${estimate?`<section class="view-card diet-daily-summary"><div class="diet-daily-head"><div><small>RESUMO DO DIA</small><h3>Calorias e macronutrientes</h3></div><span>Estimativa</span></div>${summary}<p class="note">${escapeHtml(assumptionNotes)} A meta usa a equação de Mifflin–St Jeor e um fator de atividade selecionável. Os macros são parâmetros iniciais, não uma prescrição nutricional.</p></section>`:`<section class="view-card diet-incomplete"><strong>Complete seu Perfil para calcular a sugestão.</strong><p>Informe peso, altura e data de nascimento no Perfil. A estimativa automática é limitada à faixa etária estudada para a equação utilizada.</p><button type="button" class="primary-btn" id="dietGoProfile">Abrir Perfil</button></section>`}${dietPlan?`<div class="diet-meals-heading"><div><small>SUGESTÃO DE REFEIÇÕES DIÁRIAS</small><h3>Escolha uma alternativa em cada refeição</h3></div><div class="diet-meal-header-actions"><button type="button" class="setting-btn" id="dietEditToggle">${dietEditMode?'Concluir alterações':'Alterar sugestão'}</button><button type="button" class="setting-btn" id="dietRestore">Restaurar original</button></div></div>${mealMarkup}<p class="note diet-source-note">Composição por 100 g de parte comestível baseada na Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp, 2011 (<a href="https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf" target="_blank" rel="noopener">consultar a tabela oficial</a>). Valores aproximados para os alimentos e preparações indicados; marcas, receitas e métodos de preparo podem alterar os números.</p>`:''}`;
  const openGenerator=$('#dietOpenGenerator');if(openGenerator)openGenerator.onclick=openDietGeneratorModal;
  const profileBtn=$('#dietGoProfile');if(profileBtn)profileBtn.onclick=()=>showMain('ajustes');
  const editToggle=$('#dietEditToggle');if(editToggle)editToggle.onclick=()=>{dietEditMode=!dietEditMode;renderDiet();};
@@ -1765,10 +1848,10 @@ function renderActivities(){
   <form id="activityForm" novalidate>
    <div class="activity-form-grid">
     <label class="activity-field"><span>Atividade</span><select id="activityType" required>${activityOptions.map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label>
-    <label class="activity-field"><span>Ambiente (opcional)</span><select id="activityEnvironment"><option value="">Não informado</option><option value="outdoor">Ao ar livre</option><option value="equipment">Equipamento</option></select></label>
+    <div class="activity-field activity-date-field"><span>Data</span><input id="activityDate" type="hidden" value="${localDateValue()}"><button type="button" id="activityDateTrigger" class="app-date-trigger"><span>${dateLabel(localDateValue())}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2"/></svg></button></div>
+    <label class="activity-field activity-field-wide activity-environment-field"><span>Ambiente (opcional)</span><select id="activityEnvironment"><option value="">Não informado</option><option value="outdoor">Ao ar livre</option><option value="equipment">Equipamento</option></select></label>
     <label class="activity-field activity-field-wide" id="activityOtherWrap" hidden><span>Nome da atividade</span><input id="activityOther" type="text" maxlength="50" placeholder="Informe o nome da atividade" disabled></label>
     <label class="activity-field activity-field-wide" id="activityEquipmentWrap" hidden><span>Equipamento utilizado (opcional)</span><input id="activityEquipment" type="text" maxlength="60" placeholder="Ex.: esteira, bicicleta ergométrica, piscina"></label>
-    <div class="activity-field activity-date-field"><span>Data</span><input id="activityDate" type="hidden" value="${localDateValue()}"><button type="button" id="activityDateTrigger" class="app-date-trigger"><span>${dateLabel(localDateValue())}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2"/></svg></button></div>
     <div class="activity-field activity-field-wide"><span>Duração</span><div class="activity-duration-grid"><label>Horas<input id="activityHours" type="number" min="0" max="24" value="0"></label><label>Minutos<input id="activityMinutes" type="number" min="0" max="59" value="30"></label></div></div>
     <label class="activity-field"><span>Velocidade média (km/h)</span><input id="activitySpeed" type="text" inputmode="decimal" placeholder="Ex.: 8,0"></label>
     <label class="activity-field"><span>Distância total (km)</span><input id="activityDistance" type="text" inputmode="decimal" placeholder="Ex.: 5,2"></label>
@@ -1804,7 +1887,7 @@ function renderActivities(){
  $('#activitySpeed').addEventListener('input',()=>syncActivityMetrics('speed'));
  $('#activityDistance').addEventListener('input',()=>syncActivityMetrics('distance'));
  ['activityHours','activityMinutes'].forEach(id=>$('#'+id).addEventListener('input',()=>syncActivityMetrics('duration')));
- $('#activityCalories').addEventListener('input',updateActivityEstimatePreview);
+ $('#activityCalories').addEventListener('input',()=>{const field=$('#activityCalories');field.dataset.userEdited='true';field.dataset.autoEstimate='false';updateActivityEstimatePreview();});
  $('#activityDateTrigger').onclick=showActivityDatePicker;
  $('#activityForm').addEventListener('submit',event=>{
   event.preventDefault();
@@ -1812,7 +1895,7 @@ function renderActivities(){
   const hours=Number($('#activityHours').value)||0,minutes=Number($('#activityMinutes').value)||0,durationMinutes=hours*60+minutes;
   const rawDistance=$('#activityDistance').value.trim(),manualDistance=rawDistance?parsePtNumber(rawDistance):null;
   const rawSpeed=$('#activitySpeed').value.trim(),speed=rawSpeed?parsePtNumber(rawSpeed):null;
-  const rawCalories=$('#activityCalories').value.trim(),manualCalories=rawCalories?Number(rawCalories):null;
+  const rawCalories=$('#activityCalories').value.trim(),manualCalories=$('#activityCalories').dataset.userEdited==='true'&&rawCalories!==''?Number(rawCalories):null;
   if(!date){showAppToast('Informe a data da atividade.','error');return;}
   if(activityType==='outra'&&!other.value.trim()){showAppToast('Informe o nome da outra atividade.','error');other.focus();return;}
   if(hours<0||hours>24||minutes<0||minutes>59||durationMinutes<1||durationMinutes>1440){showAppToast('Informe uma duração entre 1 minuto e 24 horas.','error');return;}
@@ -1926,7 +2009,7 @@ function renderSettings(){
  const age=profileAge();
  const profileMeasureFields=PROFILE_MEASURE_KEYS.map(([key,label])=>`<label>${label} (cm)<input type="text" inputmode="decimal" data-profile-measure="${key}" value="${Number(bodyMeasures[key])>0?String(Number(bodyMeasures[key])).replace('.',','):''}" placeholder="Ex.: 35,5"></label>`).join('');
  const profileMeasureSummary=PROFILE_MEASURE_KEYS.filter(([key])=>Number(bodyMeasures[key])>0).map(([key,label])=>`<div class="stat"><strong>${Number(bodyMeasures[key]).toLocaleString('pt-BR',{maximumFractionDigits:1})} cm</strong><span>${label}</span></div>`).join('');
- const bodySummary=`<div class="profile-body-summary"><div class="stat-grid"><div class="stat"><strong>${Number(bodyProfile.weight)>0?fmtKg(bodyProfile.weight):'—'}</strong><span>Peso inicial</span></div><div class="stat"><strong>${bmi===null?'—':bmi.toFixed(1).replace('.',',')}</strong><span>IMC · ${bmiLabel(bmi)}</span></div><div class="stat"><strong>${Number(bodyProfile.height)>0?`${Number(bodyProfile.height).toLocaleString('pt-BR')} cm`:'—'}</strong><span>Altura</span></div><div class="stat"><strong>${age!=null?`${age} anos`:'—'}</strong><span>Idade</span></div></div>${birthDate?`<p class="note profile-birth-summary">Nascimento: ${dateLabel(birthDate)}</p>`:''}${profileMeasureSummary?`<h4>Medidas iniciais</h4><div class="stat-grid">${profileMeasureSummary}</div>`:'<p class="note">Nenhuma medida corporal inicial foi informada.</p>'}<p class="note">Estes dados formam sua referência inicial (semana 1). Os próximos registros devem ser feitos pelos cards da tela inicial.</p><div class="profile-body-status-actions"><span class="profile-saved-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Dados iniciais salvos</span><button class="setting-btn profile-edit-body-btn" id="editBodyProfile" type="button" aria-label="Corrigir dados iniciais" title="Corrigir dados iniciais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20Z"/></svg><span>Corrigir dados iniciais</span></button></div></div>`;
+ const bodySummary=`<div class="profile-body-summary"><div class="stat-grid"><div class="stat"><strong>${Number(bodyProfile.weight)>0?fmtKg(bodyProfile.weight):'—'}</strong><span>Peso inicial</span></div><div class="stat"><strong>${bmi===null?'—':bmi.toFixed(1).replace('.',',')}</strong><span>IMC · ${bmiLabel(bmi)}</span></div><div class="stat"><strong>${Number(bodyProfile.height)>0?`${Number(bodyProfile.height).toLocaleString('pt-BR')} cm`:'—'}</strong><span>Altura</span></div><div class="stat"><strong>${age!=null?`${age} anos`:'—'}</strong><span>Idade</span></div></div>${birthDate?`<p class="note profile-birth-summary">Nascimento: ${dateLabel(birthDate)}</p>`:''}${profileMeasureSummary?`<h4>Medidas iniciais</h4><div class="stat-grid">${profileMeasureSummary}</div>`:'<p class="note">Nenhuma medida corporal inicial foi informada.</p>'}<p class="note">Estes dados formam sua referência inicial (semana 1). Os próximos registros devem ser feitos pelos cards da tela inicial.</p><div class="profile-body-status-actions"><span class="profile-saved-status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg>Dados iniciais salvos</span><button class="primary-btn profile-edit-body-btn" id="editBodyProfile" type="button" aria-label="Corrigir dados iniciais" title="Corrigir dados iniciais"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20Z"/></svg><span>Corrigir dados iniciais</span></button></div></div>`;
  const birthDateLabel=birthDate?dateLabel(birthDate):'Selecionar data de nascimento';
  const bodyEditForm=`<div class="profile-body-edit-form"><div class="form-grid"><div class="profile-birth-date-field"><span>Data de nascimento</span><input id="birthDateInput" type="hidden" value="${escapeHtml(birthDate)}"><button type="button" id="birthDateTrigger" class="app-date-trigger"><span>${birthDateLabel}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2"/></svg></button></div><label>Altura (cm)<input id="heightInput" type="text" inputmode="decimal" value="${bodyProfile.height||''}" placeholder="Ex.: 175"></label><label>Peso atual (kg)<input id="weightInput" type="text" inputmode="decimal" value="${bodyProfile.weight?String(bodyProfile.weight).replace('.',','):''}" placeholder="Ex.: 82,5"></label></div><div class="profile-current-measures"><div><strong>Medidas atuais</strong><p class="note">Preencha as medidas que deseja acompanhar. Os campos em branco não alteram valores já salvos.</p></div><div class="measurement-form profile-measurement-form">${profileMeasureFields}</div></div><button class="primary-btn" id="saveBodyProfile" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Salvar dados iniciais</button><p class="note">A idade será calculada automaticamente pela data de nascimento. O IMC é um indicador geral e não avalia sozinho a composição corporal.</p></div>`;
  const displayNameContent=`<div class="profile-name-field"><label for="displayNameInput">Como gostaria de ser chamado?</label><div class="profile-name-entry"><input id="displayNameInput" type="text" maxlength="32" autocomplete="given-name" value="${escapeHtml(prefs.displayName||'')}"><button class="primary-btn" id="saveDisplayName" type="button">Salvar</button></div><p class="note">Esse nome será usado na saudação da tela inicial.</p></div>`;
@@ -1934,7 +2017,7 @@ function renderSettings(){
  const appearanceContent=`<div class="setting-row"><div><strong>Tema do aplicativo</strong><p>Escolha entre claro e escuro.</p></div><div class="segmented"><button data-theme-choice="light" class="${prefs.theme==='light'?'selected':''}">Claro</button><button data-theme-choice="dark" class="${prefs.theme==='dark'?'selected':''}">Escuro</button></div></div><div class="setting-row color-row"><div><strong>Cor principal</strong><p>Cor dos destaques e botões.</p></div><div class="swatches">${Object.entries({blue:'#55a8ff',green:'#35d49a',purple:'#b18aff',orange:'#ff9c53',red:'#ff4655'}).map(([name,color])=>`<button class="swatch ${prefs.accent===name?'selected':''}" data-accent="${name}" style="--swatch:${color}" aria-label="Cor ${name}" title="${name}"></button>`).join('')}</div></div><div class="setting-row"><div><strong>Tamanho dos textos</strong><p>Ajuste em incrementos de 5%.</p></div><div class="setting-actions"><button class="setting-btn" id="fontDown" type="button" aria-label="Diminuir tamanho do texto">A−</button><strong id="fontScaleValue">${Math.round(fontScale*100)}%</strong><button class="setting-btn" id="fontUp" type="button" aria-label="Aumentar tamanho do texto">A＋</button></div></div>`;
  const dataContent=`<div class="setting-row"><div><strong>Redefinir progresso</strong><p>Apaga treinos concluídos, séries, cargas, peso, medidas e histórico de atividades.</p></div><button class="danger-btn" id="resetProgress">Zerar</button></div><div class="backup-actions"><button class="setting-btn" type="button" id="exportLocalBackup">Exportar backup</button><button class="setting-btn" type="button" id="importLocalBackup">Importar backup</button></div><input id="localBackupFile" type="file" accept=".json,application/json" class="visually-hidden"><p class="note">O backup inclui treinos, cargas, preferências, foto e histórico.</p>`;
  const footerOrder=[...footerMenus,...FOOTER_MODULES.map(item=>item.view).filter(view=>!footerMenus.includes(view))];
- const footerNavigationContent=`<p class="note">Escolha quais módulos aparecem nos atalhos rápidos. Use as setas para definir a ordem de exibição. Os demais continuam disponíveis no menu hambúrguer.</p><div class="footer-menu-options">${footerOrder.map(view=>{const item=FOOTER_MODULES.find(entry=>entry.view===view);const selectedIndex=footerMenus.indexOf(view);return `<div class="footer-menu-row"><label class="footer-menu-option"><input type="checkbox" data-footer-view="${item.view}" ${selectedIndex>=0?'checked':''}><span>${item.label}</span></label><div class="footer-menu-reorder"><button type="button" data-footer-move="${item.view}" data-delta="-1" ${selectedIndex<=0?'disabled':''} aria-label="Mover ${item.label} para cima" title="Mover para cima">↑</button><button type="button" data-footer-move="${item.view}" data-delta="1" ${selectedIndex<0||selectedIndex===footerMenus.length-1?'disabled':''} aria-label="Mover ${item.label} para baixo" title="Mover para baixo">↓</button></div></div>`;}).join('')}</div><p class="note">A foto do cabeçalho permanece como acesso direto ao Perfil.</p>`;
+ const footerNavigationContent=`<p class="note">Escolha quais módulos aparecem nos atalhos rápidos. Use as setas para definir a ordem de exibição. Os demais continuam disponíveis no Menu Principal.</p><div class="footer-menu-options">${footerOrder.map(view=>{const item=FOOTER_MODULES.find(entry=>entry.view===view);const selectedIndex=footerMenus.indexOf(view);return `<div class="footer-menu-row"><label class="footer-menu-option"><input type="checkbox" data-footer-view="${item.view}" ${selectedIndex>=0?'checked':''}><span>${item.label}</span></label><div class="footer-menu-reorder"><button type="button" data-footer-move="${item.view}" data-delta="-1" ${selectedIndex<=0?'disabled':''} aria-label="Mover ${item.label} para cima" title="Mover para cima">↑</button><button type="button" data-footer-move="${item.view}" data-delta="1" ${selectedIndex<0||selectedIndex===footerMenus.length-1?'disabled':''} aria-label="Mover ${item.label} para baixo" title="Mover para baixo">↓</button></div></div>`;}).join('')}</div><p class="note">A foto do cabeçalho permanece como acesso direto ao Perfil.</p>`;
  extraView.innerHTML=`<div class="view-heading"><small>PREFERÊNCIAS</small><h2>Perfil e ajustes</h2><p>Seus dados, preferências e atalhos rápidos.</p></div>${settingsPanel('profile','Perfil',displayNameContent+profileIdentityContent+'<div class="profile-body-section"><h3>Dados corporais</h3>'+ (bodyProfileEditing?bodyEditForm:bodySummary) + '</div>')}${settingsPanel('navigation','Atalhos rápidos',footerNavigationContent)}${settingsPanel('appearance','Aparência',appearanceContent)}${settingsPanel('data','Dados e backup',dataContent)}`;
  bindAppSelects();
  document.querySelectorAll('[data-footer-view]').forEach(input=>input.addEventListener('change',()=>{

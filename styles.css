@@ -1961,7 +1961,7 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 
 
 /* 1.2.7 — correções finais de ícones, comparativo energético e perfil. */
-:root{--energy-intake-color:#55a8ff;--energy-expenditure-color:#35d49a}
+:root{--energy-intake-color:#8bcaff;--energy-expenditure-color:#2c6fb3}
 .home-energy-legend .energy-legend-consumed{background:var(--energy-intake-color)!important}
 .home-energy-legend .energy-legend-burn{background:var(--energy-expenditure-color)!important}
 .home-energy-chart .energy-consumed-bar{fill:var(--energy-intake-color)!important}
@@ -1993,3 +1993,64 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .home-evolution-card:has(.home-measure-select-block){z-index:2;}
 .app-version-label{display:block;margin-top:6px;color:var(--muted);font-size:10px;font-weight:700;letter-spacing:.04em;opacity:.72;}
 @media(max-width:600px){.home-measure-select-block .app-select-field{width:100%!important;max-width:260px!important;}}
+
+
+/* V1.4.0 — pacote integrado de navegação, registros e refinamento visual. */
+/* Cabeçalho permanece acessível durante a navegação e reforça o ícone do app. */
+.topbar{position:sticky!important;top:0!important;z-index:30!important;min-height:74px!important;}
+.topbar .brand-icon{width:52px!important;height:52px!important;flex:0 0 52px!important;border-radius:16px!important;}
+.topbar .brand-icon svg{width:34px!important;height:34px!important;}
+@media(max-width:600px){
+ .topbar{min-height:76px!important;height:76px!important;padding-left:12px!important;padding-right:12px!important;}
+ .topbar .brand-icon{width:48px!important;height:48px!important;flex-basis:48px!important;}
+ .topbar .brand-icon svg{width:32px!important;height:32px!important;}
+}
+
+/* Formulário de Atividades Livres: atividade + data; ambiente em largura total. */
+.activity-form-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;}
+.activity-form-grid .activity-environment-field{grid-column:1/-1!important;}
+.activity-form-grid .activity-date-field{grid-column:2!important;}
+.activity-form-grid .activity-field-wide{grid-column:1/-1!important;}
+.activity-field>span{min-height:1.35em;}
+.activity-estimate-preview{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin:8px 0 13px!important;}
+@media(max-width:390px){.activity-form-grid{gap:10px 8px!important;}}
+
+/* Registro de cardio: prévia de calorias e ajuste manual antes de concluir. */
+.cardio-calorie-field{display:flex;flex-direction:column;gap:6px;margin:10px 0;color:var(--muted);font-size:calc(12px * var(--font-scale,1));font-weight:800;}
+.cardio-calorie-field input{width:100%;min-height:45px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--txt);font:inherit;font-size:calc(15px * var(--font-scale,1));}
+.cardio-estimate-preview{padding:10px 12px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);margin:7px 0 12px!important;}
+
+/* Cards corporais e painéis de gráficos mais compactos em telas pequenas. */
+.profile-body-summary .stat-grid{gap:8px!important;margin:8px 0 10px!important;}
+.profile-body-summary .stat{padding:11px 10px!important;border-radius:12px!important;min-width:0;}
+.profile-body-summary .stat strong{font-size:clamp(23px,5.5vw,34px)!important;line-height:1.12!important;overflow-wrap:anywhere;}
+.profile-body-summary .stat span{font-size:calc(11px * var(--font-scale,1))!important;line-height:1.25!important;}
+.profile-body-summary .note{margin-top:8px!important;margin-bottom:8px!important;}
+.profile-body-summary h4{margin:12px 0 7px!important;}
+.progress-detail-card{padding:13px!important;}
+.progress-detail-card .stat-grid{gap:8px!important;margin:9px 0 12px!important;}
+.progress-detail-card .stat{padding:11px 9px!important;}
+.progress-detail-card .stat strong{font-size:calc(23px * var(--font-scale,1))!important;line-height:1.12!important;}
+.home-evolution-card{padding:13px!important;}
+.home-evolution-card .weight-chart{max-height:128px!important;margin:3px 0!important;}
+.progress-detail-card .weight-chart{max-height:128px!important;margin:4px 0!important;}
+
+/* Ação de correção usa exatamente a família visual do botão Salvar. */
+.profile-body-status-actions .profile-edit-body-btn{width:auto!important;min-height:46px!important;padding:12px 16px!important;border-radius:12px!important;}
+
+/* Geração da dieta fica fora do card explicativo, logo após o título. */
+.diet-view-heading{margin-bottom:12px!important;}
+.diet-view-heading+.diet-open-generator{margin:0 0 12px!important;}
+.diet-generate-card{padding:12px 15px!important;margin-top:0!important;}
+.diet-generate-card .note{margin:0!important;}
+
+/* Cores do comparativo energético são definidas a partir do tema selecionado. */
+.home-energy-legend .energy-legend-consumed{background:var(--energy-intake-color)!important;}
+.home-energy-legend .energy-legend-burn{background:var(--energy-expenditure-color)!important;}
+.home-energy-chart .energy-consumed-bar{fill:var(--energy-intake-color)!important;}
+.home-energy-chart .energy-burn-bar{fill:var(--energy-expenditure-color)!important;}
+
+.bottom-nav .nav-item[data-view="treinos"] .nav-icon svg,
+.bottom-nav .nav-item[data-view="atividades"] .nav-icon svg{width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important;}
+.bottom-nav .nav-item[data-view="treinos"] small,
+.bottom-nav .nav-item[data-view="atividades"] small{font-size:calc(11.5px * var(--font-scale,1))!important;font-weight:900!important;}

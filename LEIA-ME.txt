@@ -1,23 +1,42 @@
-MEU TREINO — ATUALIZAÇÃO 1.3.0
+MEU TREINO — ATUALIZAÇÃO 1.4.0
 
-Melhorias em Atividades Livres:
-- Renomeado o módulo para “Atividades Livres” na navegação, no menu e no título da tela.
-- Reorganizado o formulário na sequência: atividade, ambiente opcional, data, duração, velocidade, distância, calorias e observações.
-- Ao informar duração + velocidade, a distância total é calculada automaticamente.
-- Ao informar duração + distância, a velocidade média é calculada automaticamente.
-- Ao alterar a duração, o campo calculado é atualizado novamente, respeitando o último campo editado pelo usuário.
-- Calorias estimadas automaticamente com base no tipo de atividade, duração, velocidade e peso cadastrado; o valor continua editável manualmente.
-- Adicionada a atividade “Patins”, com cálculo estimado de distância e calorias e ícone próprio no histórico.
-- Ambiente e equipamento deixaram de bloquear o salvamento quando não forem informados.
-- Corrigida a ausência da função de identificação do tipo de atividade, que causava erro ao atualizar a tela depois de salvar um registro. Incluída também uma mensagem de erro caso o armazenamento local não aceite o registro.
-- Preservados os registros existentes em freeActivityLogV1 e os demais dados locais.
-- Identificação de versão e cache atualizados para v1.3.0.
+PACOTE DE MELHORIAS
+
+Atividades Livres:
+- A estimativa de calorias é atualizada durante o preenchimento, antes de salvar.
+- O valor estimado aparece no campo e continua ajustável manualmente.
+- Atividade e data ficam na mesma linha; ambiente ocupa a linha seguinte em largura total.
+- Duração, velocidade, distância, calorias e observações seguem alinhamento consistente.
+
+Sessões de cardio:
+- Duração + velocidade calculam a distância automaticamente.
+- Duração + distância calculam a velocidade automaticamente.
+- A relação entre velocidade e distância respeita o último campo editado, inclusive quando a duração muda.
+- A estimativa de calorias é exibida antes de concluir e pode ser ajustada.
+- Registros passam a armazenar os dados estimados, a origem do cálculo e a indicação de ajuste manual, sem remover os dados antigos.
+
+Navegação:
+- O menu hambúrguer passa a se chamar “Menu Principal”.
+- A ordem selecionada em Atalhos rápidos é reproduzida no Menu Principal.
+- Módulos retirados dos atalhos continuam disponíveis no Menu Principal, após os módulos selecionados.
+- Os itens Treinos e Atividades Livres recebem ajuste de dimensão na navegação inferior.
+
+Perfil, gráficos e dieta:
+- Cards de dados corporais e quadros de gráficos ficam mais compactos.
+- “Corrigir dados iniciais” usa o mesmo padrão visual de “Salvar dados iniciais”.
+- O botão “Gerar Sugestão de Dieta” fica logo abaixo do título e fora do card explicativo.
+- O card da dieta mantém apenas o texto explicativo.
+- O cabeçalho mantém o acesso ao Menu Principal e ao Perfil e recebe reforço no tamanho do ícone do aplicativo.
+- O comparativo energético mantém a cor-base do tema escolhido e diferencia ingestão (tom mais claro) e gasto (tom mais escuro) em cada paleta.
 
 INSTALAÇÃO
-1. Faça um backup pelo aplicativo antes de atualizar.
-2. Extraia o ZIP.
-3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.3.0 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
-4. Não apague a pasta assets nem os dados locais do navegador.
-5. Publique e reabra o aplicativo. Se estiver instalado como PWA, feche-o completamente e abra novamente após a publicação para permitir a atualização do cache.
+1. Antes de atualizar, exporte um backup pelo menu Perfil e ajustes > Dados e backup.
+2. Extraia este ZIP.
+3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.4.0 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
+4. Não apague a pasta assets, o manifest.webmanifest nem os dados locais do navegador.
+5. Publique a atualização. Feche completamente o aplicativo instalado (PWA) e abra novamente para permitir a atualização do cache.
 
-Esta é uma atualização incremental. Não exige apagar dados locais nem reinstalar o aplicativo.
+ATENÇÃO
+- Esta é uma atualização incremental. Não é necessário apagar os dados locais nem reinstalar o aplicativo.
+- Os registros existentes de treinos, perfil, atividades livres, refeições e preferências são preservados.
+- Os novos campos de calorias e modo de cálculo do cardio são acrescentados ao registro da sessão; os detalhes antigos continuam válidos.
