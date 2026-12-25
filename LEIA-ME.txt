@@ -1,13 +1,26 @@
-PATCH MEU TREINO — v1.4.27
+MEU TREINO — ATUALIZAÇÃO v1.4.28
 
-Base: v1.4.26.
+Esta atualização corrige a estrutura responsiva do cabeçalho e limita o tamanho global do texto a 150%.
 
-Correção do cabeçalho após validação visual do usuário:
-- Recupera o layout horizontal: ícone à esquerda; slogan no topo à direita; MEU TREINO abaixo, alinhado à base do ícone.
-- Aumenta o nome MEU TREINO para recuperar o destaque e a legibilidade.
-- Redesenha o símbolo do cabeçalho como um único traço: pesos simétricos nas extremidades e ECG central, com pequenos prolongamentos laterais, sem cruzar/encavalar as placas.
-- Mantém o fundo do ícone na cor do tema e o símbolo branco, sem efeitos.
-- Preserva o ícone monocromático do aplicativo instalado e os ícones originais de treino nos demais locais.
-- Atualiza referências de cache para v1.4.27.
+Cabeçalho:
+- Ícone combinado à esquerda, com placas independentes e ECG central; a linha ultrapassa discretamente as extremidades dos pesos, sem cruzar ou encavalar as formas.
+- Slogan “SEU TREINO • SUA EVOLUÇÃO” acima do nome, alinhado ao topo do ícone.
+- “MEU TREINO” maior, alinhado à base do ícone.
+- Símbolo branco e fundo do quadrado seguindo a cor do tema, sem gradientes ou efeitos no desenho.
+- Menu e perfil permanecem acessíveis; dimensões adaptadas a celulares e telas maiores.
 
-Instalação: extrair o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes. Manter app.js e assets/exercises existentes. Após publicar, fechar e reabrir o PWA para atualizar o cache.
+Ícone instalado:
+- Preserva os arquivos PNG monocromáticos e maskable da versão anterior; o ícone instalado continua independente da cor do tema.
+- O ícone original de treino usado em outras partes do aplicativo não é substituído.
+
+Aparência e responsividade:
+- Tamanho dos textos limitado de 100% a 150%, em incrementos de 5%.
+- Preferências antigas acima de 150% são ajustadas automaticamente para 150% na primeira abertura após a atualização.
+- Previne estouro horizontal do cabeçalho e melhora a quebra de linhas da saudação e dos textos na tela inicial.
+
+Instalação:
+1. Extraia o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes.
+2. Mantenha a pasta assets/exercises existente no repositório; ela não faz parte deste patch.
+3. Depois da publicação, feche e reabra o PWA para carregar o novo cache.
+
+O arquivo de instruções mantém o nome fixo LEIA-ME.txt, sem sufixo de versão.

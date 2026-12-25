@@ -2568,159 +2568,314 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .home-month-stat-icon svg{stroke:currentColor!important;fill:none!important}
 
 
-/* v1.4.24 — cabeçalho em duas linhas e alinhamento do botão de nome no perfil. */
-.topbar .brand{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0;flex:1;height:auto!important;padding:0!important;}
-.topbar .brand-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;min-width:0;}
-.topbar .brand-copy small{display:block!important;line-height:1.15!important;white-space:nowrap!important;}
-.topbar .brand-main-row{display:flex;align-items:center;gap:10px;min-width:0;}
-.topbar .brand-main-row strong{display:block;line-height:1.02!important;white-space:nowrap;}
-.topbar .brand-main-row .brand-icon{flex:0 0 48px!important;width:48px!important;height:48px!important;}
-.topbar .brand-main-row .brand-icon svg{width:32px!important;height:32px!important;}
-.topbar{min-height:88px!important;height:auto!important;}
-.profile-name-entry{align-items:center!important;}
-.profile-name-entry .profile-name-action{align-self:center!important;justify-self:center!important;margin:0!important;}
-@media(max-width:600px){.topbar{min-height:86px!important;padding-top:7px!important;padding-bottom:7px!important;}.topbar .brand-main-row{gap:9px;}.topbar .brand-main-row .brand-icon{width:46px!important;height:46px!important;flex-basis:46px!important;}.topbar .brand-main-row .brand-icon svg{width:30px!important;height:30px!important;}.topbar .brand-main-row strong{font-size:clamp(20px,6vw,25px)!important;}}
 
 
-/* v1.4.25 — identidade do cabeçalho e ícone combinado */
-.topbar{min-height:78px;height:auto;padding-top:7px;padding-bottom:7px;}
-.brand{align-items:center;gap:12px;}
-.brand-copy{display:flex;flex-direction:column;justify-content:center;gap:3px;min-width:0;}
-.brand-copy small{font-size:calc(9px * var(--font-scale,1));line-height:1.1;letter-spacing:1.35px;color:var(--muted);white-space:nowrap;}
-.brand-main-row{display:flex;align-items:center;gap:10px;min-width:0;}
-.brand-icon{width:43px;height:43px;flex:0 0 43px;border-radius:13px;background:var(--accent)!important;color:#fff;display:grid;place-items:center;box-shadow:none!important;filter:none!important;}
-.brand-icon svg{display:block;width:34px;height:25px;}
-.brand-copy strong{font-size:calc(25px * var(--font-scale,1));line-height:1;letter-spacing:.1px;white-space:nowrap;}
-.brand-copy em{color:var(--accent)!important;}
-.topbar-actions{align-items:center;gap:8px;}
-.topbar-actions .install{border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:11px;font-weight:850;}
-@media(max-width:520px){
- .topbar{min-height:68px;padding:5px 10px;gap:5px;}
- .brand{gap:7px;}
- .brand-copy{gap:3px;}
- .brand-copy small{font-size:7px;letter-spacing:.8px;}
- .brand-main-row{gap:7px;}
- .brand-icon{width:37px;height:37px;flex-basis:37px;border-radius:11px;}
- .brand-icon svg{width:30px;height:22px;}
- .brand-copy strong{font-size:clamp(17px,5.15vw,21px);letter-spacing:0;}
- .topbar-actions{gap:5px;}
- .topbar-actions .profile-top-btn,.topbar-actions .icon-top-btn{width:37px;height:37px;flex-basis:37px;}
- .topbar-actions .install{padding:7px 8px;font-size:10px;}
+/* v1.4.28 — cabeçalho reconstruído em grade responsiva e escala global limitada a 150%. */
+html, body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
 }
-@media(max-width:360px){
- .topbar{padding-left:7px;padding-right:7px;}
- .brand-main-row{gap:5px;}
- .brand-icon{width:34px;height:34px;flex-basis:34px;}
- .brand-copy small{font-size:6px;letter-spacing:.55px;}
- .brand-copy strong{font-size:17px;}
- .topbar-actions{gap:4px;}
- .topbar-actions .profile-top-btn,.topbar-actions .icon-top-btn{width:34px;height:34px;flex-basis:34px;}
+body { min-width: 0; }
+.topbar {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 30 !important;
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto !important;
+  align-items: center !important;
+  justify-content: initial !important;
+  column-gap: 10px !important;
+  width: 100%;
+  min-width: 0 !important;
+  min-height: 82px !important;
+  height: auto !important;
+  padding: 9px clamp(10px, 2.4vw, 22px) !important;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--bg) 96%, transparent) !important;
+  border-bottom: 1px solid var(--line) !important;
+  box-sizing: border-box !important;
 }
-:root[data-theme="light"] .brand-icon{background:var(--accent)!important;color:#fff;}
-:root[data-theme="dark"] .brand-icon{background:var(--accent)!important;color:#fff;}
+.topbar .brand {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid !important;
+  grid-template-columns: 58px minmax(0, 1fr) !important;
+  align-items: stretch !important;
+  justify-content: initial !important;
+  gap: 10px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 62px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden;
+  text-align: left !important;
+  border: 0 !important;
+  background: transparent !important;
+  color: var(--txt) !important;
+}
+.topbar .brand-icon {
+  grid-column: 1;
+  grid-row: 1;
+  display: grid !important;
+  place-items: center !important;
+  align-self: stretch !important;
+  width: 58px !important;
+  height: 58px !important;
+  min-width: 58px !important;
+  flex: none !important;
+  margin: 2px 0 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: 15px !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  box-shadow: none !important;
+  filter: none !important;
+  overflow: hidden !important;
+}
+.topbar .brand-icon svg {
+  display: block !important;
+  width: 51px !important;
+  height: 25px !important;
+  max-width: none !important;
+  overflow: visible !important;
+  color: #fff !important;
+}
+.topbar .brand-copy {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  align-self: stretch !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  height: 62px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: hidden !important;
+}
+.topbar .brand-copy small {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--muted) !important;
+  font-size: clamp(7px, 1.7vw, 11px) !important;
+  font-weight: 900 !important;
+  line-height: 1.12 !important;
+  letter-spacing: clamp(.15px, .18vw, .8px) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+}
+.topbar .brand-copy strong {
+  display: block !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  color: var(--txt) !important;
+  font-size: clamp(20px, 5.8vw, 39px) !important;
+  font-weight: 950 !important;
+  line-height: .98 !important;
+  letter-spacing: clamp(0px, .12vw, .55px) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: clip !important;
+}
+.topbar .brand-copy em {
+  color: var(--accent) !important;
+  font-style: normal !important;
+}
+.topbar .topbar-actions {
+  grid-column: 2;
+  grid-row: 1;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  flex: none !important;
+  min-width: 0 !important;
+  gap: 7px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  white-space: nowrap;
+}
+.topbar .topbar-actions .menu-top-btn,
+.topbar .topbar-actions .profile-top-btn {
+  display: grid !important;
+  place-items: center !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  flex: 0 0 38px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 12px !important;
+  box-shadow: none !important;
+}
+.topbar .topbar-actions .menu-top-btn {
+  border: 1px solid var(--line) !important;
+  background: var(--panel) !important;
+  color: var(--accent) !important;
+}
+.topbar .topbar-actions .menu-top-btn svg {
+  display: block;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.topbar .topbar-actions .profile-top-btn {
+  border: 2px solid var(--accent) !important;
+  border-radius: 50% !important;
+  background: var(--panel2) !important;
+  color: var(--accent) !important;
+  overflow: hidden !important;
+}
+.topbar .topbar-actions .profile-top-btn img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+.topbar .topbar-actions .install {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0 !important;
+  min-height: 36px !important;
+  margin: 0 !important;
+  padding: 6px 9px !important;
+  border: 1px solid var(--accent) !important;
+  border-radius: 11px !important;
+  background: var(--accent) !important;
+  color: #fff !important;
+  font-size: 11px !important;
+  line-height: 1 !important;
+  font-weight: 850 !important;
+  white-space: nowrap !important;
+}
+/* The icon keeps its white artwork; only its square background follows the theme. */
+:root[data-theme="light"] .topbar .brand-icon,
+:root[data-theme="dark"] .topbar .brand-icon {
+  background: var(--accent) !important;
+  color: #fff !important;
+}
+/* Keep the text scale setting and the page content inside the mobile viewport. */
+main, #homeView, .home-greeting-row, .home-greeting-copy, .extra-view {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+.home-greeting-copy h1,
+.home-greeting-copy p,
+.home-greeting-copy .home-progress-nudge {
+  max-width: 100% !important;
+  overflow-wrap: anywhere !important;
+  word-break: normal !important;
+  white-space: normal !important;
+}
+.home-greeting-copy h1 {
+  font-size: clamp(calc(25px * var(--font-scale, 1)), 7vw, calc(36px * var(--font-scale, 1))) !important;
+  line-height: 1.12 !important;
+}
+.home-greeting-copy p {
+  font-size: calc(14px * var(--font-scale, 1)) !important;
+  line-height: 1.45 !important;
+}
+.profile-name-entry { align-items: center !important; }
+.profile-name-entry .profile-name-action {
+  align-self: center !important;
+  justify-self: center !important;
+  margin: 0 !important;
+}
+@media (max-width: 520px) {
+  .topbar {
+    min-height: 70px !important;
+    padding: 7px 9px !important;
+    column-gap: 7px !important;
+  }
+  .topbar .brand {
+    grid-template-columns: 51px minmax(0, 1fr) !important;
+    gap: 8px !important;
+    height: 54px !important;
+  }
+  .topbar .brand-icon {
+    width: 51px !important;
+    height: 51px !important;
+    min-width: 51px !important;
+    margin-top: 1px !important;
+    border-radius: 13px !important;
+  }
+  .topbar .brand-icon svg {
+    width: 46px !important;
+    height: 23px !important;
+  }
+  .topbar .brand-copy { height: 54px !important; }
+  .topbar .brand-copy small {
+    font-size: clamp(6px, 1.65vw, 8px) !important;
+    letter-spacing: .2px !important;
+  }
+  .topbar .brand-copy strong {
+    font-size: clamp(19px, 6.25vw, 28px) !important;
+    letter-spacing: 0 !important;
+  }
+  .topbar .topbar-actions { gap: 5px !important; }
+  .topbar .topbar-actions .menu-top-btn,
+  .topbar .topbar-actions .profile-top-btn {
+    width: 34px !important;
+    height: 34px !important;
+    min-width: 34px !important;
+    flex-basis: 34px !important;
+    border-radius: 10px !important;
+  }
+  .topbar .topbar-actions .profile-top-btn { border-radius: 50% !important; }
+  .topbar .topbar-actions .menu-top-btn svg { width: 20px; height: 20px; }
+  .topbar .topbar-actions .install {
+    min-height: 32px !important;
+    padding: 5px 6px !important;
+    font-size: 9px !important;
+  }
+}
+@media (max-width: 370px) {
+  .topbar { padding-left: 7px !important; padding-right: 7px !important; column-gap: 5px !important; }
+  .topbar .brand { grid-template-columns: 46px minmax(0, 1fr) !important; gap: 6px !important; }
+  .topbar .brand-icon { width: 46px !important; height: 46px !important; min-width: 46px !important; border-radius: 12px !important; }
+  .topbar .brand-icon svg { width: 42px !important; height: 21px !important; }
+  .topbar .brand-copy { height: 50px !important; }
+  .topbar .brand-copy small { font-size: 6px !important; letter-spacing: 0 !important; }
+  .topbar .brand-copy strong { font-size: clamp(18px, 6vw, 22px) !important; }
+  .topbar .topbar-actions { gap: 4px !important; }
+  .topbar .topbar-actions .menu-top-btn,
+  .topbar .topbar-actions .profile-top-btn { width: 31px !important; height: 31px !important; min-width: 31px !important; flex-basis: 31px !important; }
+  .topbar .topbar-actions .install { padding: 4px 5px !important; font-size: 8px !important; }
+}
+@media (max-width: 340px) {
+  .topbar .topbar-actions .install { display: none !important; }
+}
+@media (min-width: 700px) {
+  .topbar { min-height: 92px !important; padding-top: 12px !important; padding-bottom: 12px !important; }
+  .topbar .brand { grid-template-columns: 68px minmax(0, 1fr) !important; gap: 13px !important; height: 68px !important; }
+  .topbar .brand-icon { width: 68px !important; height: 68px !important; min-width: 68px !important; border-radius: 17px !important; }
+  .topbar .brand-icon svg { width: 60px !important; height: 30px !important; }
+  .topbar .brand-copy { height: 68px !important; }
+  .topbar .brand-copy small { font-size: clamp(10px, 1.2vw, 13px) !important; letter-spacing: .8px !important; }
+  .topbar .brand-copy strong { font-size: clamp(32px, 4.4vw, 43px) !important; }
+  .topbar .topbar-actions { gap: 9px !important; }
+  .topbar .topbar-actions .menu-top-btn,
+  .topbar .topbar-actions .profile-top-btn { width: 43px !important; height: 43px !important; min-width: 43px !important; flex-basis: 43px !important; }
+  .topbar .topbar-actions .install { min-height: 42px !important; padding: 8px 12px !important; font-size: 12px !important; }
+}
 
-
-/* v1.4.26 — cabeçalho: slogan no topo, nome na base e símbolo branco sem tintagem. */
-.topbar .brand{
- display:flex!important; flex-direction:row!important; align-items:stretch!important;
- justify-content:flex-start!important; gap:10px!important; min-width:0; flex:1 1 auto;
- height:54px!important; padding:0!important; text-align:left;
-}
-.topbar .brand-icon{
- width:54px!important; height:54px!important; flex:0 0 54px!important;
- border-radius:16px!important; background:var(--accent)!important; color:#fff!important;
- display:grid!important; place-items:center!important; box-shadow:none!important;
- filter:none!important; overflow:visible!important;
-}
-.topbar .brand-icon svg{display:block!important;width:46px!important;height:31px!important;overflow:visible!important;}
-.topbar .brand-copy{
- display:flex!important; flex-direction:column!important; align-items:flex-start!important;
- justify-content:space-between!important; gap:0!important; min-width:0; height:54px!important;
-}
-.topbar .brand-copy small{
- display:block!important; color:var(--muted)!important; font-size:calc(8px * var(--font-scale,1))!important;
- line-height:1.1!important; letter-spacing:1px!important; white-space:nowrap!important;
-}
-.topbar .brand-copy strong{
- display:block!important; color:var(--txt)!important; font-size:calc(25px * var(--font-scale,1))!important;
- line-height:1!important; letter-spacing:.15px!important; white-space:nowrap!important;
-}
-.topbar .brand-copy em{color:var(--accent)!important;font-style:normal!important;}
-.topbar .topbar-actions{flex:0 0 auto;}
-@media(max-width:520px){
- .topbar{min-height:78px!important;height:auto!important;padding:7px 10px!important;gap:5px!important;}
- .topbar .brand{height:46px!important;gap:8px!important;}
- .topbar .brand-icon{width:46px!important;height:46px!important;flex-basis:46px!important;border-radius:13px!important;}
- .topbar .brand-icon svg{width:40px!important;height:27px!important;}
- .topbar .brand-copy{height:46px!important;}
- .topbar .brand-copy small{font-size:clamp(6px,1.8vw,7.5px)!important;letter-spacing:.65px!important;}
- .topbar .brand-copy strong{font-size:clamp(17px,5.15vw,22px)!important;letter-spacing:0!important;}
- .topbar .topbar-actions{gap:4px!important;}
- .topbar .topbar-actions .profile-top-btn,.topbar .topbar-actions .icon-top-btn{width:35px!important;height:35px!important;flex-basis:35px!important;}
- .topbar .topbar-actions .install{padding:6px 7px!important;font-size:9px!important;}
-}
-@media(max-width:370px){
- .topbar{padding-left:7px!important;padding-right:7px!important;}
- .topbar .brand{gap:6px!important;}
- .topbar .brand-icon{width:40px!important;height:40px!important;flex-basis:40px!important;border-radius:12px!important;}
- .topbar .brand-icon svg{width:35px!important;height:24px!important;}
- .topbar .brand-copy{height:40px!important;}
- .topbar .brand-copy small{font-size:5.8px!important;letter-spacing:.35px!important;}
- .topbar .brand-copy strong{font-size:16px!important;}
-}
-:root[data-theme="light"] .topbar .brand-icon,:root[data-theme="dark"] .topbar .brand-icon{background:var(--accent)!important;color:#fff!important;}
-
-
-/* v1.4.27 — cabeçalho corrigido: símbolo limpo e tipografia com hierarquia */
-.topbar .brand{
-  display:flex!important; flex-direction:row!important; align-items:center!important;
-  justify-content:flex-start!important; gap:14px!important; flex:1 1 auto!important;
-  min-width:0!important; height:auto!important; padding:0!important;
-}
-.topbar .brand-icon{
-  width:58px!important; height:58px!important; flex:0 0 58px!important;
-  border-radius:16px!important; display:grid!important; place-items:center!important;
-  background:var(--accent)!important; color:#fff!important; box-shadow:none!important;
-  overflow:visible!important;
-}
-.topbar .brand-icon svg{display:block!important;width:48px!important;height:28px!important;overflow:visible!important}
-.topbar .brand-copy{
-  display:flex!important; flex-direction:column!important; justify-content:space-between!important;
-  align-items:flex-start!important; height:58px!important; min-width:0!important; gap:0!important;
-}
-.topbar .brand-copy small{
-  display:block!important; white-space:nowrap!important; line-height:1.05!important;
-  font-size:clamp(7px,1.25vw,10px)!important; letter-spacing:1.05px!important;
-  color:var(--muted)!important; font-weight:900!important;
-}
-.topbar .brand-copy strong{
-  display:block!important; white-space:nowrap!important; line-height:.98!important;
-  font-size:clamp(23px,3.2vw,32px)!important; letter-spacing:.15px!important;
-  font-weight:950!important;
-}
-.topbar .brand-copy em{font-style:normal!important;color:var(--accent)!important}
-.topbar .topbar-actions{flex:0 0 auto!important;gap:8px!important}
-@media(max-width:600px){
- .topbar{min-height:76px!important;height:auto!important;padding:7px 9px!important;gap:6px!important}
- .topbar .brand{gap:8px!important}
- .topbar .brand-icon{width:49px!important;height:49px!important;flex-basis:49px!important;border-radius:14px!important}
- .topbar .brand-icon svg{width:42px!important;height:25px!important}
- .topbar .brand-copy{height:49px!important}
- .topbar .brand-copy small{font-size:clamp(6px,1.65vw,7.5px)!important;letter-spacing:.55px!important}
- .topbar .brand-copy strong{font-size:clamp(20px,5.8vw,25px)!important;letter-spacing:0!important}
- .topbar .topbar-actions{gap:5px!important}
- .topbar .topbar-actions .profile-top-btn,.topbar .topbar-actions .icon-top-btn{width:36px!important;height:36px!important;flex-basis:36px!important}
- .topbar .topbar-actions .install{padding:6px 7px!important;font-size:9px!important}
-}
-@media(max-width:380px){
- .topbar{padding-left:7px!important;padding-right:7px!important}
- .topbar .brand{gap:6px!important}
- .topbar .brand-icon{width:44px!important;height:44px!important;flex-basis:44px!important}
- .topbar .brand-icon svg{width:38px!important;height:23px!important}
- .topbar .brand-copy{height:44px!important}
- .topbar .brand-copy small{font-size:5.8px!important;letter-spacing:.35px!important}
- .topbar .brand-copy strong{font-size:clamp(18px,5.4vw,21px)!important}
- .topbar .topbar-actions{gap:4px!important}
- .topbar .topbar-actions .profile-top-btn,.topbar .topbar-actions .icon-top-btn{width:33px!important;height:33px!important;flex-basis:33px!important}
- .topbar .topbar-actions .install{padding:5px 6px!important;font-size:8px!important}
-}
+.settings-panel-content .setting-actions #fontDown:disabled,
+.settings-panel-content .setting-actions #fontUp:disabled { opacity: .45 !important; cursor: not-allowed !important; }
