@@ -2423,3 +2423,30 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
  margin:5px 0 0!important;
  font-weight:700!important;
 }
+
+
+/* v1.4.14 — ajuste final conforme a referência visual aprovada (preview v4).
+   O respiro superior passa a pertencer ao container, como em .section-head.
+   Isso evita somar o padding do módulo com a margem do título. */
+.extra-view{
+  padding-top:14px!important;
+  margin-top:0!important;
+}
+.extra-view .view-heading{
+  margin:0 2px 17px!important;
+  padding-top:0!important;
+}
+.extra-view .view-heading small{
+  display:block!important;
+  font-size:calc(10px * var(--font-scale,1))!important;
+  line-height:normal!important;
+  letter-spacing:2px!important;
+  font-weight:800!important;
+}
+.extra-view .view-heading h2{
+  font-size:calc(28px * var(--font-scale,1))!important;
+  line-height:normal!important;
+  letter-spacing:normal!important;
+  margin:5px 0 0!important;
+  font-weight:700!important;
+}
