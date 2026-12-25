@@ -2384,3 +2384,22 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .extra-view .view-heading small{display:block;font-size:calc(12px * var(--font-scale,1))!important;line-height:1.25;letter-spacing:1.5px!important;font-weight:900}
 .extra-view .view-heading h2{font-size:calc(29px * var(--font-scale,1))!important;line-height:1.2;margin:6px 0!important;font-weight:800}
 .extra-view .view-heading p{font-size:calc(15px * var(--font-scale,1))!important;line-height:1.5;margin:0}
+
+
+/* v1.4.12 — cabeçalhos das telas extras idênticos ao padrão Meus Treinos.
+   Referência: .section-head small e .section-head h2. */
+.extra-view .view-heading{margin:9px 2px 14px!important}
+.extra-view .view-heading small{
+ display:block!important;
+ font-size:calc(9px * var(--font-scale,1))!important;
+ line-height:normal!important;
+ letter-spacing:2px!important;
+ font-weight:800!important;
+}
+.extra-view .view-heading h2{
+ font-size:calc(21px * var(--font-scale,1))!important;
+ line-height:normal!important;
+ letter-spacing:normal!important;
+ margin:5px 0 0!important;
+ font-weight:700!important;
+}
