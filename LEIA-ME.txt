@@ -1,17 +1,23 @@
-MEU TREINO — ATUALIZAÇÃO 1.2.9
+MEU TREINO — ATUALIZAÇÃO 1.3.0
 
-Correções incluídas:
-- Reconstruído o bloco do seletor “Medida exibida” na seção Evolução das medidas da tela inicial, removendo o contêiner flex antigo que continuava reservando espaço vertical indevido.
-- Seletor, resumo e gráfico agora ocupam somente a altura necessária e permanecem em fluxo vertical independente.
-- Incluída identificação discreta “Meu Treino · v1.2.9” no rodapé do menu principal (menu hambúrguer).
-- Atualizados os parâmetros de versão dos arquivos e a chave do cache do Service Worker.
-- Preservadas as funcionalidades e os dados locais existentes.
+Melhorias em Atividades Livres:
+- Renomeado o módulo para “Atividades Livres” na navegação, no menu e no título da tela.
+- Reorganizado o formulário na sequência: atividade, ambiente opcional, data, duração, velocidade, distância, calorias e observações.
+- Ao informar duração + velocidade, a distância total é calculada automaticamente.
+- Ao informar duração + distância, a velocidade média é calculada automaticamente.
+- Ao alterar a duração, o campo calculado é atualizado novamente, respeitando o último campo editado pelo usuário.
+- Calorias estimadas automaticamente com base no tipo de atividade, duração, velocidade e peso cadastrado; o valor continua editável manualmente.
+- Adicionada a atividade “Patins”, com cálculo estimado de distância e calorias e ícone próprio no histórico.
+- Ambiente e equipamento deixaram de bloquear o salvamento quando não forem informados.
+- Corrigida a ausência da função de identificação do tipo de atividade, que causava erro ao atualizar a tela depois de salvar um registro. Incluída também uma mensagem de erro caso o armazenamento local não aceite o registro.
+- Preservados os registros existentes em freeActivityLogV1 e os demais dados locais.
+- Identificação de versão e cache atualizados para v1.3.0.
 
-Instalação:
+INSTALAÇÃO
 1. Faça um backup pelo aplicativo antes de atualizar.
 2. Extraia o ZIP.
-3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.2.9 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
+3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.3.0 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
 4. Não apague a pasta assets nem os dados locais do navegador.
 5. Publique e reabra o aplicativo. Se estiver instalado como PWA, feche-o completamente e abra novamente após a publicação para permitir a atualização do cache.
 
-Esta é uma atualização incremental e não exige apagar dados locais nem limpar manualmente o armazenamento do navegador.
+Esta é uma atualização incremental. Não exige apagar dados locais nem reinstalar o aplicativo.

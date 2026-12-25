@@ -315,7 +315,7 @@ const navItems=[...document.querySelectorAll('.nav-item')];
 const FOOTER_MODULES=[
  {view:'inicio',label:'Início'},
  {view:'treinos',label:'Treinos'},
- {view:'atividades',label:'Atividades'},
+ {view:'atividades',label:'Atividades Livres'},
  {view:'progresso',label:'Progresso'},
  {view:'dieta',label:'Dieta'}
 ];
@@ -347,7 +347,7 @@ function renderGlobalMenu(){
   {view:'ajustes',label:'Perfil e ajustes',desc:'Dados pessoais e preferências'},
   {view:'inicio',label:'Início',desc:'Painel principal'},
   {view:'treinos',label:'Treinos',desc:'Programação semanal'},
-  {view:'atividades',label:'Atividades',desc:'Corrida, caminhada e outros exercícios'},
+  {view:'atividades',label:'Atividades Livres',desc:'Corrida, caminhada, bicicleta, patins e outros exercícios'},
   {view:'progresso',label:'Progresso',desc:'Peso, medidas e evolução'},
   {view:'dieta',label:'Dieta',desc:'Refeições, calorias e macronutrientes'}
  ].map(item=>({...item,icon:icons[item.view]}));
@@ -494,9 +494,13 @@ function calculateMETCalories(met,weightKg,durationMinutes){
  const active=(Math.max(0,m-1)*3.5*w/200)*minutes;
  return {gross:Math.round(gross),active:Math.round(active),met:m,weightKg:w,durationMinutes:minutes};
 }
+function activityTypeLabel(type){
+ const labels={corrida:'Corrida',caminhada:'Caminhada',bicicleta:'Bicicleta',natacao:'Natação',eliptico:'Elíptico',patins:'Patins',outra:'Outra atividade'};
+ return labels[type]||'Outra atividade';
+}
 function estimateFreeActivity(type,durationMinutes,speedKmh){
  const minutes=Number(durationMinutes)||0,speed=Number(speedKmh)||0,hasSpeed=Number.isFinite(speed)&&speed>0;
- const distanceTypes=['corrida','caminhada','bicicleta','natacao','eliptico'];
+ const distanceTypes=['corrida','caminhada','bicicleta','natacao','eliptico','patins'];
  const distance=distanceTypes.includes(type)&&hasSpeed&&minutes>0?Math.round(speed*minutes/60*100)/100:null;
  let met=null,assumption='';
  if(type==='corrida'){met=runMETFromSpeed(hasSpeed?speed:8);if(!hasSpeed)assumption='ritmo padrão de corrida de 8 km/h';}
@@ -504,6 +508,7 @@ function estimateFreeActivity(type,durationMinutes,speedKmh){
  else if(type==='bicicleta'){met=hasSpeed?(speed>=25?10:speed>=19?8:speed>=15?6.8:4):6.8;if(!hasSpeed)assumption='intensidade moderada de bicicleta';}
  else if(type==='natacao'){met=6;if(!hasSpeed)assumption='intensidade moderada de natação';}
  else if(type==='eliptico'){met=hasSpeed?(speed>=9?7.5:speed>=7?6.5:5):5.5;if(!hasSpeed)assumption='intensidade moderada de elíptico';}
+ else if(type==='patins'){met=hasSpeed?(speed>=20?9.8:speed>=15?8:speed>=10?7:speed>=6?6:5):6.5;if(!hasSpeed)assumption='intensidade moderada de patins';}
  const weight=Number(bodyProfile.weight)||0;
  const calories=met&&weight>0?calculateMETCalories(met,weight,minutes):null;
  return {distanceKm:distance,caloriesActive:calories?.active??null,met,weightKg:weight||null,caloriesEstimateBasis:hasSpeed?'speed-based':assumption?'moderate-default':'not-estimated',assumption};
@@ -513,18 +518,17 @@ function updateActivityEstimatePreview(){
  const type=$('#activityType')?.value||'corrida';
  const hours=Number($('#activityHours')?.value)||0,minutes=Number($('#activityMinutes')?.value)||0,total=hours*60+minutes;
  const speedRaw=$('#activitySpeed')?.value?.trim()||'',speed=speedRaw?parsePtNumber(speedRaw):null;
- const distanceRaw=$('#activityDistance')?.value?.trim()||'',manualDistance=distanceRaw?parsePtNumber(distanceRaw):null;
+ const distanceRaw=$('#activityDistance')?.value?.trim()||'',distance=distanceRaw?parsePtNumber(distanceRaw):null;
  const caloriesRaw=$('#activityCalories')?.value?.trim()||'',manualCalories=caloriesRaw?Number(caloriesRaw):null;
- if(total<=0){preview.textContent='Informe a duração para visualizar as estimativas.';return;}
+ if(total<=0){preview.textContent='Informe a duração para calcular distância, velocidade e calorias.';return;}
  const estimate=estimateFreeActivity(type,total,speed);
  const parts=[];
- if(manualDistance!=null&&Number.isFinite(manualDistance))parts.push(`Distância informada: ${manualDistance.toLocaleString('pt-BR',{maximumFractionDigits:2})} km`);
- else if(estimate.distanceKm!=null)parts.push(`Distância estimada: ${estimate.distanceKm.toLocaleString('pt-BR',{maximumFractionDigits:2})} km`);
- if(manualCalories!=null&&Number.isFinite(manualCalories))parts.push(`Calorias informadas: ${Math.round(manualCalories)} kcal`);
+ if(Number.isFinite(distance)&&distance>0)parts.push(`Distância: ${distance.toLocaleString('pt-BR',{maximumFractionDigits:2})} km`);
+ if(Number.isFinite(speed)&&speed>0)parts.push(`Velocidade média: ${speed.toLocaleString('pt-BR',{maximumFractionDigits:2})} km/h`);
+ if(manualCalories!=null&&Number.isFinite(manualCalories))parts.push(`Calorias ajustadas: ${Math.round(manualCalories)} kcal`);
  else if(estimate.caloriesActive!=null)parts.push(`Gasto ativo estimado: ${estimate.caloriesActive} kcal${estimate.assumption?` (${estimate.assumption})`:''}`);
- else if(type==='outra')parts.push('Para esta atividade, informe as calorias manualmente se desejar registrar esse dado.');
- else parts.push('Informe seu peso no Perfil para estimar calorias.');
- preview.textContent=parts.length?`${parts.join(' · ')}. Os valores estimados são aproximados e podem ser corrigidos manualmente.`:'Para estimar a distância, informe a velocidade média. Calorias dependem do peso cadastrado e do tipo de atividade.';
+ else parts.push('Informe o peso no Perfil ou ajuste as calorias manualmente.');
+ preview.textContent=`${parts.join(' · ')}. A distância e a velocidade são calculadas automaticamente uma a partir da outra; as calorias são estimadas e podem ser editadas.`;
 }
 function formatKcal(value){return Number.isFinite(Number(value))?`${Math.round(Number(value)).toLocaleString('pt-BR')} kcal`:'—';}
 function totalActiveCalories(){return activityLog.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0)+runLog.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0)+freeActivityLog.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0);}
@@ -1739,7 +1743,7 @@ function renderActivities(){
  const runningEfforts=[{km:1,label:'1 km'},{km:5,label:'5 km'},{km:10,label:'10 km'}].map(target=>({ ...target,record:paceRows.filter(row=>Math.abs(Number(row.distanceKm)-target.km)<=target.km*.02).sort((a,b)=>runningSeconds(a)-runningSeconds(b))[0]||null }));
  const runningTrend=paceRows.slice().sort((a,b)=>String(a.date).localeCompare(String(b.date))).slice(-8).map((row,index)=>({x:String(index+1),y:Number(row.distanceKm)}));
  const runningInsight=runningRows.length?`<div class="view-card activity-running-summary"><div class="run-records-heading"><span class="eyebrow">CORRIDAS</span><h3>Resumo de corrida</h3></div><div class="run-stats-grid"><div class="run-stat"><span>Distância registrada</span><strong>${runningDistance.toLocaleString('pt-BR',{maximumFractionDigits:1})} <small>km</small></strong></div><div class="run-stat"><span>Tempo em corridas com distância</span><strong>${runDurationLabel(runningTime)}</strong></div><div class="run-stat"><span>Ritmo médio</span><strong>${formatPace(runningAveragePace)}</strong></div><div class="run-stat"><span>Melhor ritmo de sessão</span><strong>${formatPace(runningBestPace)}</strong></div></div>${runningTrend.length?trendChart(runningTrend,'run-distance-chart','Registre distância em corridas para ver sua evolução.') : ''}<div class="run-record-grid">${runningEfforts.map(item=>`<div class="run-record-best"><span>${item.label}</span><strong>${item.record?runDurationLabel(runningSeconds(item.record)):'—'}</strong><small>${item.record?`${dateLabel(item.record.date)} · ${Number(item.record.distanceKm).toLocaleString('pt-BR',{maximumFractionDigits:2})} km`:'Sem registro compatível'}</small></div>`).join('')}</div><p class="note">O ritmo e as marcas consideram somente corridas com distância e duração preenchidas. Registros antigos continuam disponíveis no histórico.</p></div>`:'';
- const activityOptions=[['corrida','Corrida'],['caminhada','Caminhada'],['bicicleta','Bicicleta'],['natacao','Natação'],['eliptico','Elíptico'],['outra','Outra']];
+ const activityOptions=[['corrida','Corrida'],['caminhada','Caminhada'],['bicicleta','Bicicleta'],['patins','Patins'],['natacao','Natação'],['eliptico','Elíptico'],['outra','Outra']];
  const environmentLabel=value=>value==='equipment'?'Equipamento':'Ao ar livre';
  const history=rows.map(row=>{
   const meta=[dateLabel(row.date),`${Number(row.durationMinutes)||0} min`,row.environment?environmentLabel(row.environment):null,row.equipment||null,Number(row.distanceKm)>0?`${Number(row.distanceKm).toLocaleString('pt-BR',{maximumFractionDigits:2})} km${row.distanceEstimated?' est.':''}`:null,Number(row.speedKmh)>0?`${Number(row.speedKmh).toLocaleString('pt-BR',{maximumFractionDigits:1})} km/h`:null].filter(Boolean).join(' · ');
@@ -1749,7 +1753,7 @@ function renderActivities(){
   return `<article class="run-record activity-record"><div class="run-record-icon">${activityRecordIcon(row)}</div><div class="run-record-main"><strong>${escapeHtml(row.name||row.sourceLabel||'Atividade')}</strong><span>${escapeHtml(meta)}</span>${row.recordType==='free-activity'&&row.environment?`<small>${escapeHtml(environmentLabel(row.environment))}${row.equipment?` · ${escapeHtml(row.equipment)}`:''}</small>`:''}${row.activityType==='corrida'||row.recordType==='legacy-run'?`<small>${formatPace(row.paceSecondsPerKm||((Number(row.durationMinutes)||0)*60/(Number(row.distanceKm)||0)))}</small>`:''}${extra}</div><div class="run-record-energy"><b>${calories}</b><small>${row.caloriesActive==null?'calorias':row.caloriesEstimated?(row.caloriesEstimateBasis==='moderate-default'?'kcal est. · intensidade padrão':'kcal est.'):'kcal'}</small>${del}</div></article>`;
  }).join('');
  extraView.innerHTML=`
- <div class="view-heading"><small>MOVIMENTO E EVOLUÇÃO</small><h2>Atividades</h2><p>Registre corrida, caminhada, bicicleta, natação, elíptico e outras atividades. Seus registros também aparecem no Progresso e no dia correspondente da semana.</p></div>
+ <div class="view-heading"><small>MOVIMENTO E EVOLUÇÃO</small><h2>Atividades Livres</h2><p>Registre corrida, caminhada, bicicleta, patins, natação, elíptico e outras atividades. Seus registros também aparecem no Progresso e no dia correspondente da semana.</p></div>
  <div class="run-stats-grid activity-stats-grid">
   <div class="run-stat"><span>Atividades registradas</span><strong>${freeRows.length}</strong></div>
   <div class="run-stat"><span>Tempo total</span><strong>${runDurationLabel(totalMinutes*60)}</strong></div>
@@ -1757,33 +1761,52 @@ function renderActivities(){
   <div class="run-stat"><span>Calorias registradas/estimadas</span><strong>${formatKcal(totalCalories)}</strong></div>
  </div>
  ${runningInsight}
- <div class="view-card run-form-card activity-form-card"><div class="run-form-title"><div><span class="eyebrow">NOVO REGISTRO</span><h3>Registrar atividade</h3></div><span class="run-shoe-icon">✦</span></div>
+ <div class="view-card run-form-card activity-form-card"><div class="run-form-title"><div><span class="eyebrow">NOVO REGISTRO</span><h3>Registrar atividade livre</h3></div><span class="run-shoe-icon">✦</span></div>
   <form id="activityForm" novalidate>
    <div class="activity-form-grid">
     <label class="activity-field"><span>Atividade</span><select id="activityType" required>${activityOptions.map(([value,label])=>`<option value="${value}">${label}</option>`).join('')}</select></label>
-    <label class="activity-field"><span>Ambiente</span><select id="activityEnvironment" required><option value="">Selecione</option><option value="outdoor">Ao ar livre</option><option value="equipment">Equipamento</option></select></label>
+    <label class="activity-field"><span>Ambiente (opcional)</span><select id="activityEnvironment"><option value="">Não informado</option><option value="outdoor">Ao ar livre</option><option value="equipment">Equipamento</option></select></label>
     <label class="activity-field activity-field-wide" id="activityOtherWrap" hidden><span>Nome da atividade</span><input id="activityOther" type="text" maxlength="50" placeholder="Informe o nome da atividade" disabled></label>
-    <label class="activity-field activity-field-wide" id="activityEquipmentWrap" hidden><span>Equipamento utilizado</span><input id="activityEquipment" type="text" maxlength="60" placeholder="Ex.: esteira, bicicleta ergométrica, piscina"></label>
+    <label class="activity-field activity-field-wide" id="activityEquipmentWrap" hidden><span>Equipamento utilizado (opcional)</span><input id="activityEquipment" type="text" maxlength="60" placeholder="Ex.: esteira, bicicleta ergométrica, piscina"></label>
     <div class="activity-field activity-date-field"><span>Data</span><input id="activityDate" type="hidden" value="${localDateValue()}"><button type="button" id="activityDateTrigger" class="app-date-trigger"><span>${dateLabel(localDateValue())}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2"/></svg></button></div>
-    <label class="activity-field"><span>Distância (km, opcional)</span><input id="activityDistance" type="text" inputmode="decimal" placeholder="Ex.: 5,2"></label>
-    <label class="activity-field"><span>Velocidade média (km/h, quando aplicável)</span><input id="activitySpeed" type="text" inputmode="decimal" placeholder="Ex.: 8,0"></label>
     <div class="activity-field activity-field-wide"><span>Duração</span><div class="activity-duration-grid"><label>Horas<input id="activityHours" type="number" min="0" max="24" value="0"></label><label>Minutos<input id="activityMinutes" type="number" min="0" max="59" value="30"></label></div></div>
-    <label class="activity-field"><span>Calorias gastas (opcional)</span><input id="activityCalories" type="number" inputmode="numeric" min="0" max="10000" placeholder="Ex.: 280"></label>
+    <label class="activity-field"><span>Velocidade média (km/h)</span><input id="activitySpeed" type="text" inputmode="decimal" placeholder="Ex.: 8,0"></label>
+    <label class="activity-field"><span>Distância total (km)</span><input id="activityDistance" type="text" inputmode="decimal" placeholder="Ex.: 5,2"></label>
+    <label class="activity-field activity-field-wide"><span>Calorias gastas (estimativa ajustável)</span><input id="activityCalories" type="number" inputmode="numeric" min="0" max="10000" placeholder="Calculadas automaticamente; você pode corrigir"></label>
     <label class="activity-field activity-field-wide"><span>Observações (opcional)</span><textarea id="activityNotes" rows="2" maxlength="300" placeholder="Como foi a atividade? Ritmo, percurso, sensação..."></textarea></label>
    </div>
-   <p id="activityEstimatePreview" class="note activity-estimate-preview">Informe a duração e, quando souber, a velocidade média. O aplicativo calculará estimativas de distância e calorias quando houver dados suficientes.</p>
+   <p id="activityEstimatePreview" class="note activity-estimate-preview">Informe a duração e preencha velocidade ou distância. O outro campo será calculado automaticamente. As calorias também serão estimadas quando houver dados suficientes.</p>
    <button class="primary-btn" type="submit">＋ Salvar atividade</button>
   </form>
  </div>
- <div class="view-card run-history-card activity-history-card"><div class="home-section-head"><div><span class="eyebrow">HISTÓRICO COMPLETO</span><h3>Suas atividades</h3></div><span class="run-history-count">${rows.length} registro(s)</span></div>
+ <div class="view-card run-history-card activity-history-card"><div class="home-section-head"><div><span class="eyebrow">HISTÓRICO COMPLETO</span><h3>Suas atividades livres</h3></div><span class="run-history-count">${rows.length} registro(s)</span></div>
   ${history?`<div class="run-record-list">${history}</div>`:'<div class="run-empty-state"><span>✦</span><strong>Nenhuma atividade registrada</strong><p>Comece registrando uma caminhada, corrida ou outro exercício para acompanhar sua rotina.</p></div>'}
  </div>`;
  const type=$('#activityType'),environment=$('#activityEnvironment'),other=$('#activityOther'),otherWrap=$('#activityOtherWrap'),equipmentWrap=$('#activityEquipmentWrap'),equipment=$('#activityEquipment');
+ let activityCalcMode='';
+ const duration=()=>((Number($('#activityHours').value)||0)*60)+(Number($('#activityMinutes').value)||0);
+ const decimalText=value=>Number(value).toLocaleString('pt-BR',{maximumFractionDigits:2});
+ const syncActivityMetrics=(changed='')=>{
+  const speedInput=$('#activitySpeed'),distanceInput=$('#activityDistance'),total=duration();
+  if(changed==='speed')activityCalcMode='speed';
+  if(changed==='distance')activityCalcMode='distance';
+  if(changed==='speed'&&!speedInput.value.trim()){distanceInput.value='';activityCalcMode='';}
+  if(changed==='distance'&&!distanceInput.value.trim()){speedInput.value='';activityCalcMode='';}
+  if(total>0&&activityCalcMode==='speed'&&speedInput.value.trim()){
+   const speed=parsePtNumber(speedInput.value);if(Number.isFinite(speed)&&speed>0)distanceInput.value=decimalText(speed*total/60);
+  }else if(total>0&&activityCalcMode==='distance'&&distanceInput.value.trim()){
+   const distance=parsePtNumber(distanceInput.value);if(Number.isFinite(distance)&&distance>0)speedInput.value=decimalText(distance/(total/60));
+  }
+  updateActivityEstimatePreview();
+ };
  const updateActivityFields=()=>{const isOther=type.value==='outra';otherWrap.hidden=!isOther;other.disabled=!isOther;if(!isOther)other.value='';equipmentWrap.hidden=environment.value!=='equipment';if(environment.value!=='equipment')equipment.value='';updateActivityEstimatePreview();};
- type.onchange=updateActivityFields;environment.onchange=updateActivityFields;updateActivityFields();
- ['activitySpeed','activityHours','activityMinutes','activityDistance','activityCalories'].forEach(id=>$('#'+id)?.addEventListener('input',updateActivityEstimatePreview));
+ type.onchange=()=>{updateActivityFields();updateActivityEstimatePreview();};environment.onchange=updateActivityFields;updateActivityFields();
+ $('#activitySpeed').addEventListener('input',()=>syncActivityMetrics('speed'));
+ $('#activityDistance').addEventListener('input',()=>syncActivityMetrics('distance'));
+ ['activityHours','activityMinutes'].forEach(id=>$('#'+id).addEventListener('input',()=>syncActivityMetrics('duration')));
+ $('#activityCalories').addEventListener('input',updateActivityEstimatePreview);
  $('#activityDateTrigger').onclick=showActivityDatePicker;
- $('#activityForm').onsubmit=event=>{
+ $('#activityForm').addEventListener('submit',event=>{
   event.preventDefault();
   const date=$('#activityDate').value,activityType=type.value,environmentValue=environment.value;
   const hours=Number($('#activityHours').value)||0,minutes=Number($('#activityMinutes').value)||0,durationMinutes=hours*60+minutes;
@@ -1791,20 +1814,22 @@ function renderActivities(){
   const rawSpeed=$('#activitySpeed').value.trim(),speed=rawSpeed?parsePtNumber(rawSpeed):null;
   const rawCalories=$('#activityCalories').value.trim(),manualCalories=rawCalories?Number(rawCalories):null;
   if(!date){showAppToast('Informe a data da atividade.','error');return;}
-  if(!environmentValue){showAppToast('Selecione o ambiente da atividade.','error');return;}
-  if(environmentValue==='equipment'&&!equipment.value.trim()){showAppToast('Informe o equipamento utilizado.','error');return;}
-  if(activityType==='outra'&&!other.value.trim()){showAppToast('Informe o nome da outra atividade.','error');return;}
+  if(activityType==='outra'&&!other.value.trim()){showAppToast('Informe o nome da outra atividade.','error');other.focus();return;}
   if(hours<0||hours>24||minutes<0||minutes>59||durationMinutes<1||durationMinutes>1440){showAppToast('Informe uma duração entre 1 minuto e 24 horas.','error');return;}
-  if(rawDistance&&(!Number.isFinite(manualDistance)||manualDistance<=0||manualDistance>500)){showAppToast('A distância deve ser maior que zero e menor ou igual a 500 km.','error');return;}
-  if(rawSpeed&&(!Number.isFinite(speed)||speed<=0||speed>100)){showAppToast('Informe uma velocidade entre 0 e 100 km/h.','error');return;}
-  if(rawCalories&&(!Number.isFinite(manualCalories)||manualCalories<0||manualCalories>10000)){showAppToast('Informe calorias entre 0 e 10.000.','error');return;}
+  if(rawDistance&&(!Number.isFinite(manualDistance)||manualDistance<=0||manualDistance>500)){showAppToast('A distância deve ser maior que zero e menor ou igual a 500 km.','error');$('#activityDistance').focus();return;}
+  if(rawSpeed&&(!Number.isFinite(speed)||speed<=0||speed>100)){showAppToast('Informe uma velocidade entre 0 e 100 km/h.','error');$('#activitySpeed').focus();return;}
+  if(rawCalories&&(!Number.isFinite(manualCalories)||manualCalories<0||manualCalories>10000)){showAppToast('Informe calorias entre 0 e 10.000.','error');$('#activityCalories').focus();return;}
   const estimate=estimateFreeActivity(activityType,durationMinutes,speed);
   const distance=manualDistance??estimate.distanceKm;
   const calories=manualCalories??estimate.caloriesActive;
   const name=activityType==='outra'?other.value.trim():activityTypeLabel(activityType);
-  const record={id:uid('activity'),date,activityType,name,environment:environmentValue,equipment:environmentValue==='equipment'?equipment.value.trim():'',durationMinutes,distanceKm:distance,distanceEstimated:manualDistance==null&&estimate.distanceKm!=null,speedKmh:speed,caloriesActive:calories,caloriesEstimated:manualCalories==null&&estimate.caloriesActive!=null,caloriesMet:estimate.met||null,caloriesEstimateBasis:manualCalories==null?estimate.caloriesEstimateBasis:'user-entered',caloriesEstimateAssumption:manualCalories==null?estimate.assumption:'',weightAtEstimate:estimate.weightKg||null,notes:$('#activityNotes').value.trim()};
-  freeActivityLog.push(record);localStorage.setItem('freeActivityLogV1',JSON.stringify(freeActivityLog));renderActivities();showAppToast('Atividade salva e adicionada ao Progresso.','success');
- };
+  const record={id:uid('activity'),date,activityType,name,environment:environmentValue,equipment:environmentValue==='equipment'?equipment.value.trim():'',durationMinutes,distanceKm:distance,distanceEstimated:false,speedKmh:speed,caloriesActive:calories,caloriesEstimated:manualCalories==null&&estimate.caloriesActive!=null,caloriesMet:estimate.met||null,caloriesEstimateBasis:manualCalories==null?estimate.caloriesEstimateBasis:'user-entered',caloriesEstimateAssumption:manualCalories==null?estimate.assumption:'',weightAtEstimate:estimate.weightKg||null,notes:$('#activityNotes').value.trim()};
+  try{
+   const nextLog=[...freeActivityLog,record];localStorage.setItem('freeActivityLogV1',JSON.stringify(nextLog));freeActivityLog=nextLog;
+  }catch(error){showAppToast('Não foi possível salvar. Verifique o espaço disponível no navegador e tente novamente.','error');return;}
+  try{renderActivities();showAppToast('Atividade salva com sucesso e adicionada ao Progresso.','success');}
+  catch(error){console.error('Falha ao atualizar a lista de atividades após salvar:',error);showAppToast('Atividade salva, mas houve um erro ao atualizar a tela. Reabra Atividades Livres.','error');}
+ });
  document.querySelectorAll('[data-delete-activity]').forEach(button=>button.onclick=()=>{
   const row=freeActivityLog.find(item=>item.id===button.dataset.deleteActivity);if(!row)return;
   showAppDialog({title:'Excluir atividade?',message:`O registro de ${row.name||activityTypeLabel(row.activityType)} em ${dateLabel(row.date)} será removido.`,confirmLabel:'Excluir',cancelLabel:'Manter',onConfirm:()=>{freeActivityLog=freeActivityLog.filter(item=>item.id!==row.id);localStorage.setItem('freeActivityLogV1',JSON.stringify(freeActivityLog));renderActivities();showAppToast('Atividade removida.','success');}});
