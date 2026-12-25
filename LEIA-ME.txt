@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.6
+MEU TREINO — ATUALIZAÇÃO 1.4.7
 
 PACOTE DE MELHORIAS
 
@@ -83,3 +83,11 @@ AJUSTES v1.4.6
 - Botão Registrar Progresso utiliza o mesmo padrão visual de cor dos botões de ação das demais telas.
 - Botões principais e Cancelar dos popups de Dieta, Meus Treinos, Atividades Livres e Meu Progresso organizados em coluna: ação principal na primeira linha e Cancelar na linha abaixo, ambos ocupando 100% da largura e com a mesma altura.
 - Versão e cache do Service Worker atualizados para v1.4.6.
+
+
+AJUSTES v1.4.7
+- Popup Meu Progresso: removido botão Cancelar duplicado; o botão Cancelar inferior permanece e agora é o único associado ao evento de fechamento.
+- Botão da tela renomeado para “Registrar progresso da semana”.
+- Dieta: botão de atualização fica oculto enquanto o perfil estiver incompleto; aparece após a estimativa do perfil estar disponível.
+- Botão e ação da dieta renomeados para “Atualizar sugestão de dieta”, considerando que a primeira sugestão é criada automaticamente após completar o perfil.
+- Versão exibida, referências CSS/JS e cache do Service Worker atualizados para v1.4.7.
