@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.1
+MEU TREINO — ATUALIZAÇÃO 1.4.2
 
 PACOTE DE MELHORIAS
 
@@ -49,3 +49,9 @@ AJUSTES COMPLEMENTARES 1.4.1
 - Texto introdutório de Minha Dieta movido para o card explicativo abaixo do botão.
 - Atividades Livres agora apresenta botão “Registrar uma atividade” abaixo do título; o formulário abre em uma janela modal. A tela principal mantém os indicadores, gráficos e histórico.
 - Texto explicativo de Atividades Livres e Progresso apresentado em cards, seguindo o padrão visual das demais telas.
+
+
+AJUSTES COMPLEMENTARES v1.4.2
+- O modal de registro de Atividades Livres passa a iniciar abaixo do cabeçalho e permite rolagem vertical completa, inclusive até o botão Fechar e o botão de salvar.
+- Os ícones Treinos e Atividades na navegação inferior foram aumentados ligeiramente (28px), sem alterar o tamanho dos demais ícones.
+- O rótulo do item da navegação inferior foi simplificado de “Atividades Livres” para “Atividades”. O título da tela e os demais textos permanecem inalterados.
