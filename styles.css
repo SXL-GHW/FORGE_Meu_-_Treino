@@ -2450,3 +2450,43 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
   margin:5px 0 0!important;
   font-weight:700!important;
 }
+
+
+/* v1.4.15 — cabeçalhos legíveis e consistentes no celular e na web.
+   O cabeçalho de Meus Treinos passa a usar a mesma escala dos demais módulos.
+   Em telas largas, clamp aumenta a tipografia sem deixar o título exagerado. */
+:root{
+  --module-heading-size:clamp(28px,3vw,36px);
+  --module-kicker-size:clamp(11px,1.1vw,13px);
+}
+#workoutListHead .section-head,
+#workoutListHead{
+  align-items:end;
+}
+#workoutListHead small,
+.extra-view .view-heading small{
+  font-size:calc(var(--module-kicker-size) * var(--font-scale,1))!important;
+  line-height:1.2!important;
+  letter-spacing:2px!important;
+  font-weight:800!important;
+}
+#workoutListHead h2,
+.extra-view .view-heading h2{
+  font-size:calc(var(--module-heading-size) * var(--font-scale,1))!important;
+  line-height:1.12!important;
+  letter-spacing:-.45px!important;
+  margin:5px 0 0!important;
+  font-weight:800!important;
+}
+@media(max-width:520px){
+  :root{
+    --module-heading-size:28px;
+    --module-kicker-size:11px;
+  }
+}
+@media(min-width:900px){
+  :root{
+    --module-heading-size:36px;
+    --module-kicker-size:13px;
+  }
+}
