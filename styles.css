@@ -2669,3 +2669,58 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
  .topbar .brand-copy strong{font-size:16px!important;}
 }
 :root[data-theme="light"] .topbar .brand-icon,:root[data-theme="dark"] .topbar .brand-icon{background:var(--accent)!important;color:#fff!important;}
+
+
+/* v1.4.27 — cabeçalho corrigido: símbolo limpo e tipografia com hierarquia */
+.topbar .brand{
+  display:flex!important; flex-direction:row!important; align-items:center!important;
+  justify-content:flex-start!important; gap:14px!important; flex:1 1 auto!important;
+  min-width:0!important; height:auto!important; padding:0!important;
+}
+.topbar .brand-icon{
+  width:58px!important; height:58px!important; flex:0 0 58px!important;
+  border-radius:16px!important; display:grid!important; place-items:center!important;
+  background:var(--accent)!important; color:#fff!important; box-shadow:none!important;
+  overflow:visible!important;
+}
+.topbar .brand-icon svg{display:block!important;width:48px!important;height:28px!important;overflow:visible!important}
+.topbar .brand-copy{
+  display:flex!important; flex-direction:column!important; justify-content:space-between!important;
+  align-items:flex-start!important; height:58px!important; min-width:0!important; gap:0!important;
+}
+.topbar .brand-copy small{
+  display:block!important; white-space:nowrap!important; line-height:1.05!important;
+  font-size:clamp(7px,1.25vw,10px)!important; letter-spacing:1.05px!important;
+  color:var(--muted)!important; font-weight:900!important;
+}
+.topbar .brand-copy strong{
+  display:block!important; white-space:nowrap!important; line-height:.98!important;
+  font-size:clamp(23px,3.2vw,32px)!important; letter-spacing:.15px!important;
+  font-weight:950!important;
+}
+.topbar .brand-copy em{font-style:normal!important;color:var(--accent)!important}
+.topbar .topbar-actions{flex:0 0 auto!important;gap:8px!important}
+@media(max-width:600px){
+ .topbar{min-height:76px!important;height:auto!important;padding:7px 9px!important;gap:6px!important}
+ .topbar .brand{gap:8px!important}
+ .topbar .brand-icon{width:49px!important;height:49px!important;flex-basis:49px!important;border-radius:14px!important}
+ .topbar .brand-icon svg{width:42px!important;height:25px!important}
+ .topbar .brand-copy{height:49px!important}
+ .topbar .brand-copy small{font-size:clamp(6px,1.65vw,7.5px)!important;letter-spacing:.55px!important}
+ .topbar .brand-copy strong{font-size:clamp(20px,5.8vw,25px)!important;letter-spacing:0!important}
+ .topbar .topbar-actions{gap:5px!important}
+ .topbar .topbar-actions .profile-top-btn,.topbar .topbar-actions .icon-top-btn{width:36px!important;height:36px!important;flex-basis:36px!important}
+ .topbar .topbar-actions .install{padding:6px 7px!important;font-size:9px!important}
+}
+@media(max-width:380px){
+ .topbar{padding-left:7px!important;padding-right:7px!important}
+ .topbar .brand{gap:6px!important}
+ .topbar .brand-icon{width:44px!important;height:44px!important;flex-basis:44px!important}
+ .topbar .brand-icon svg{width:38px!important;height:23px!important}
+ .topbar .brand-copy{height:44px!important}
+ .topbar .brand-copy small{font-size:5.8px!important;letter-spacing:.35px!important}
+ .topbar .brand-copy strong{font-size:clamp(18px,5.4vw,21px)!important}
+ .topbar .topbar-actions{gap:4px!important}
+ .topbar .topbar-actions .profile-top-btn,.topbar .topbar-actions .icon-top-btn{width:33px!important;height:33px!important;flex-basis:33px!important}
+ .topbar .topbar-actions .install{padding:5px 6px!important;font-size:8px!important}
+}

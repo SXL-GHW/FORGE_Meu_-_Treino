@@ -1,15 +1,13 @@
-PATCH MEU TREINO — v1.4.26
+PATCH MEU TREINO — v1.4.27
 
-Base: v1.4.25.
+Base: v1.4.26.
 
-Ajustes incluídos:
-- Cabeçalho reorganizado: ícone combinado à esquerda; slogan à direita alinhado ao topo do ícone; “MEU TREINO” abaixo, alinhado à base do ícone.
-- Símbolo do cabeçalho em branco fixo, com o fundo do quadrado seguindo a cor de destaque do tema.
-- Linha de atividade/ECG ultrapassa discretamente os pesos nas duas extremidades, mantendo o desenho integrado e simétrico.
-- Ícone do aplicativo instalado atualizado para a arte monocromática prata/branco sobre fundo grafite.
-- Ícone original de treino preservado nas demais áreas do aplicativo.
-- Atualização de manifest, favicon, referências e cache do Service Worker para v1.4.26.
+Correção do cabeçalho após validação visual do usuário:
+- Recupera o layout horizontal: ícone à esquerda; slogan no topo à direita; MEU TREINO abaixo, alinhado à base do ícone.
+- Aumenta o nome MEU TREINO para recuperar o destaque e a legibilidade.
+- Redesenha o símbolo do cabeçalho como um único traço: pesos simétricos nas extremidades e ECG central, com pequenos prolongamentos laterais, sem cruzar/encavalar as placas.
+- Mantém o fundo do ícone na cor do tema e o símbolo branco, sem efeitos.
+- Preserva o ícone monocromático do aplicativo instalado e os ícones originais de treino nos demais locais.
+- Atualiza referências de cache para v1.4.27.
 
-Instalação: extraia o conteúdo da pasta patch-v1.4.26 na raiz do repositório GitHub Pages, substituindo os arquivos de mesmo nome. Mantenha app.js e assets/exercises existentes.
-
-Após publicar, reabra o app para atualizar o cache. A atualização do ícone instalado pode exigir remover o atalho antigo e instalar novamente no Android.
+Instalação: extrair o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes. Manter app.js e assets/exercises existentes. Após publicar, fechar e reabrir o PWA para atualizar o cache.
