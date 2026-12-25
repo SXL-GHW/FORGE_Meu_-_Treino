@@ -1286,7 +1286,7 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .calendar-month-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin:4px 0 12px}
 .calendar-month-head strong{text-align:center;text-transform:capitalize;font-size:calc(16px * var(--font-scale,1))}
 .calendar-month-head button{height:40px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--accent);font-size:25px}
-/* v1.4.23: five navigation controls on the workout-plan calendar stay on one row */
+/* v1.4.24: five navigation controls on the workout-plan calendar stay on one row */
 .plan-calendar-month-head{grid-template-columns:42px 42px minmax(0,1fr) 42px 42px;gap:6px}
 .plan-calendar-month-head strong{min-width:0;white-space:nowrap;font-size:min(calc(16px * var(--font-scale,1)),18px);line-height:1.2}
 .plan-calendar-month-head button{min-width:0;padding:0}
@@ -2566,3 +2566,17 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 /* v1.4.22: progress icons follow the selected theme color */
 .home-month-stat-icon{background:var(--accent-soft)!important;color:var(--accent)!important}
 .home-month-stat-icon svg{stroke:currentColor!important;fill:none!important}
+
+
+/* v1.4.24 — cabeçalho em duas linhas e alinhamento do botão de nome no perfil. */
+.topbar .brand{display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important;min-width:0;flex:1;height:auto!important;padding:0!important;}
+.topbar .brand-copy{display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:3px!important;min-width:0;}
+.topbar .brand-copy small{display:block!important;line-height:1.15!important;white-space:nowrap!important;}
+.topbar .brand-main-row{display:flex;align-items:center;gap:10px;min-width:0;}
+.topbar .brand-main-row strong{display:block;line-height:1.02!important;white-space:nowrap;}
+.topbar .brand-main-row .brand-icon{flex:0 0 48px!important;width:48px!important;height:48px!important;}
+.topbar .brand-main-row .brand-icon svg{width:32px!important;height:32px!important;}
+.topbar{min-height:88px!important;height:auto!important;}
+.profile-name-entry{align-items:center!important;}
+.profile-name-entry .profile-name-action{align-self:center!important;justify-self:center!important;margin:0!important;}
+@media(max-width:600px){.topbar{min-height:86px!important;padding-top:7px!important;padding-bottom:7px!important;}.topbar .brand-main-row{gap:9px;}.topbar .brand-main-row .brand-icon{width:46px!important;height:46px!important;flex-basis:46px!important;}.topbar .brand-main-row .brand-icon svg{width:30px!important;height:30px!important;}.topbar .brand-main-row strong{font-size:clamp(20px,6vw,25px)!important;}}
