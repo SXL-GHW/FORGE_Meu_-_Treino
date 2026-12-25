@@ -3579,3 +3579,47 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
  .monthly-history-stats{gap:7px!important;}
  .monthly-history-stats>span>strong{font-size:calc(15px * var(--font-scale,1))!important;}
 }
+
+
+/* V1.5.0 — correção final do tamanho dos acessos do cabeçalho em telas móveis.
+   Mantém menu e foto com dimensões equivalentes e evita sobrescrita por regras antigas. */
+@media (max-width: 600px) {
+  .topbar {
+    min-height: 82px !important;
+    height: 82px !important;
+    padding: 8px 12px !important;
+    gap: 8px !important;
+  }
+  .topbar .topbar-actions {
+    flex: 0 0 auto !important;
+    align-items: center !important;
+    gap: 9px !important;
+  }
+  .topbar .topbar-actions .menu-top-btn,
+  .topbar .topbar-actions .profile-top-btn {
+    display: grid !important;
+    flex: 0 0 52px !important;
+    width: 52px !important;
+    min-width: 52px !important;
+    height: 52px !important;
+    min-height: 52px !important;
+    box-sizing: border-box !important;
+  }
+  .topbar .topbar-actions .menu-top-btn {
+    border-radius: 15px !important;
+  }
+  .topbar .topbar-actions .menu-top-btn svg {
+    width: 26px !important;
+    height: 26px !important;
+  }
+  .topbar .topbar-actions .profile-top-btn {
+    border-radius: 50% !important;
+    overflow: hidden !important;
+  }
+  .topbar .topbar-actions .profile-top-btn img {
+    display: block !important;
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+}
