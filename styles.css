@@ -2054,3 +2054,26 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .bottom-nav .nav-item[data-view="atividades"] .nav-icon svg{width:32px!important;height:32px!important;max-width:32px!important;max-height:32px!important;}
 .bottom-nav .nav-item[data-view="treinos"] small,
 .bottom-nav .nav-item[data-view="atividades"] small{font-size:calc(11.5px * var(--font-scale,1))!important;font-weight:900!important;}
+
+
+/* v1.4.1 — refinamento de navegação e organização das telas */
+/* Botão de correção do perfil acompanha a largura e dimensões do botão Salvar. */
+.profile-body-status-actions .profile-edit-body-btn{display:flex!important;width:100%!important;min-height:46px!important;box-sizing:border-box!important;padding:12px 16px!important;border-radius:12px!important;}
+/* Ícones de Treinos e Atividades Livres ficam no mesmo tamanho dos demais itens. */
+.bottom-nav .nav-item[data-view="treinos"] .nav-icon svg,
+.bottom-nav .nav-item[data-view="atividades"] .nav-icon svg{width:23px!important;height:23px!important;max-width:23px!important;max-height:23px!important;transform:none!important;}
+.bottom-nav .nav-item[data-view="treinos"] small,
+.bottom-nav .nav-item[data-view="atividades"] small{font-size:10px!important;font-weight:700!important;}
+.activity-intro-card,.progress-intro-card{padding:12px 15px!important;margin:0 0 12px!important;}
+.activity-intro-card .note,.progress-intro-card .note{margin:0!important;}
+.activity-open-entry{display:flex!important;width:100%!important;min-height:48px!important;align-items:center!important;justify-content:center!important;margin:0 0 14px!important;border-radius:12px!important;padding:10px 14px!important;font-size:calc(14px * var(--font-scale,1))!important;font-weight:900!important;line-height:1.15!important;background:var(--accent-soft)!important;color:var(--accent-ink)!important;border:1px solid var(--accent)!important;}
+.activity-entry-modal .activity-form-card{margin:0!important;padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important;}
+.activity-entry-sheet{max-height:min(88vh,900px)!important;overflow-y:auto!important;}
+.activity-entry-sheet .activity-form-card .run-form-title{display:none!important;}
+.activity-entry-sheet .activity-form-card form{margin-top:4px!important;}
+.activity-entry-sheet .activity-form-card form>.primary-btn{width:100%!important;}
+.activity-entry-sheet .activity-form-card .activity-form-grid{padding-bottom:2px!important;}
+.diet-view-heading{margin-bottom:12px!important;}
+.diet-generate-card{margin-top:0!important;}
+@media(max-width:600px){.activity-entry-sheet{width:calc(100% - 20px)!important;max-height:88vh!important;padding:16px!important}.activity-entry-sheet .activity-form-grid{gap:10px!important}}
+.activity-entry-modal:not(.is-visible){visibility:hidden!important;pointer-events:none!important;}

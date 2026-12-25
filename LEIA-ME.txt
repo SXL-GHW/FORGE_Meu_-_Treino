@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.0
+MEU TREINO — ATUALIZAÇÃO 1.4.1
 
 PACOTE DE MELHORIAS
 
@@ -32,7 +32,7 @@ Perfil, gráficos e dieta:
 INSTALAÇÃO
 1. Antes de atualizar, exporte um backup pelo menu Perfil e ajustes > Dados e backup.
 2. Extraia este ZIP.
-3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.4.0 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
+3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.4.1 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
 4. Não apague a pasta assets, o manifest.webmanifest nem os dados locais do navegador.
 5. Publique a atualização. Feche completamente o aplicativo instalado (PWA) e abra novamente para permitir a atualização do cache.
 
@@ -40,3 +40,12 @@ ATENÇÃO
 - Esta é uma atualização incremental. Não é necessário apagar os dados locais nem reinstalar o aplicativo.
 - Os registros existentes de treinos, perfil, atividades livres, refeições e preferências são preservados.
 - Os novos campos de calorias e modo de cálculo do cardio são acrescentados ao registro da sessão; os detalhes antigos continuam válidos.
+
+
+AJUSTES COMPLEMENTARES 1.4.1
+- Botão Corrigir dados iniciais agora ocupa a mesma largura do botão Salvar dados iniciais.
+- Ícones de Treinos e Atividades Livres na navegação inferior foram equalizados aos demais ícones.
+- Títulos das telas ajustados para “Meus Treinos” e “Minha Dieta”, sem alterar os ícones.
+- Texto introdutório de Minha Dieta movido para o card explicativo abaixo do botão.
+- Atividades Livres agora apresenta botão “Registrar uma atividade” abaixo do título; o formulário abre em uma janela modal. A tela principal mantém os indicadores, gráficos e histórico.
+- Texto explicativo de Atividades Livres e Progresso apresentado em cards, seguindo o padrão visual das demais telas.
