@@ -3176,7 +3176,7 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
 }
 
 
-/* v1.4.32 — cabeçalho alinhado à esquerda, símbolo com folga lateral e cartões corporais proporcionais. */
+/* Cabeçalho alinhado à esquerda, símbolo com folga lateral e cartões corporais proporcionais. */
 .topbar {
   display: flex !important;
   flex-flow: row nowrap !important;
@@ -3384,4 +3384,114 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
   .topbar .topbar-actions .profile-top-btn { flex-basis: 44px !important; width: 44px !important; min-width: 44px !important; height: 44px !important; }
   .topbar .topbar-actions .menu-top-btn svg { width: 24px !important; height: 24px !important; }
   .topbar .topbar-actions .install { min-height: 42px !important; padding: 8px 12px !important; font-size: 12px !important; }
+}
+
+
+/* v1.4.33 — refinamentos consolidados de perfil, biblioteca, treinos e dieta */
+/* Preferência: título/controle na mesma linha e descrição abaixo, em largura total. */
+.settings-panel-content .setting-row.setting-inline-control{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) auto!important;
+  grid-template-rows:auto auto!important;
+  align-items:center!important;
+  column-gap:12px!important;
+  row-gap:5px!important;
+}
+.settings-panel-content .setting-row.setting-inline-control>div:first-child{display:contents!important;}
+.settings-panel-content .setting-row.setting-inline-control>div:first-child strong{
+  grid-column:1!important;grid-row:1!important;min-width:0;align-self:center;
+}
+.settings-panel-content .setting-row.setting-inline-control>div:first-child p{
+  grid-column:1/-1!important;grid-row:2!important;width:100%;max-width:none!important;margin:0!important;
+}
+.settings-panel-content .setting-row.setting-inline-control>.setting-actions,
+.settings-panel-content .setting-row.setting-inline-control>.segmented,
+.settings-panel-content .setting-row.setting-inline-control>.swatches{
+  grid-column:2!important;grid-row:1!important;align-self:center;justify-self:end;min-width:0;
+}
+.settings-panel-content .setting-row.setting-inline-control>.segmented{flex-wrap:nowrap!important;}
+.settings-panel-content .setting-row.setting-inline-control.color-row>.swatches{gap:6px!important;}
+
+/* Foto ampliada em cerca de 50%, mantendo os comandos na coluna ao lado. */
+.settings-panel-content .profile-row{align-items:center!important;gap:14px!important;}
+.settings-panel-content .profile-avatar{width:117px!important;height:117px!important;flex:0 0 117px!important;}
+.settings-panel-content .profile-photo-actions{flex:1 1 0!important;min-width:0!important;}
+.settings-panel-content .photo-source-actions{display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;gap:7px!important;width:100%;}
+.settings-panel-content .photo-source-actions .setting-btn{flex:1 1 0;min-width:0!important;white-space:nowrap;padding:8px 7px!important;}
+.settings-panel-content #removePhoto{width:100%;}
+
+/* Acessos do cabeçalho um pouco maiores, sem roubar a largura da marca. */
+.topbar-actions .menu-top-btn,
+.topbar-actions .profile-top-btn{width:50px!important;height:50px!important;flex:0 0 50px!important;}
+.topbar-actions .menu-top-btn svg{width:23px!important;height:23px!important;}
+.topbar-actions .profile-top-btn img{width:100%;height:100%;object-fit:cover;}
+@media(max-width:430px){
+  .topbar-actions{gap:7px!important;}
+  .topbar-actions .menu-top-btn,
+  .topbar-actions .profile-top-btn{width:48px!important;height:48px!important;flex-basis:48px!important;}
+}
+
+/* Biblioteca: Voltar ocupa sua própria linha; título e explicação usam toda a largura. */
+.library-heading{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:10px!important;}
+.library-heading .library-back-btn{align-self:flex-start!important;width:auto!important;min-width:112px;}
+.library-heading-copy{display:block!important;width:100%!important;min-width:0!important;}
+.library-heading-copy h2{max-width:none!important;overflow-wrap:break-word;}
+.library-heading-copy p{max-width:none!important;width:100%!important;}
+.library-toolbar{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:11px!important;align-items:stretch!important;}
+.library-search-wrap{display:flex;flex-direction:column;gap:5px;min-width:0;width:100%;}
+.library-search-wrap .library-search{width:100%;min-width:0;}
+.library-search-wrap>small{display:block;margin:0 3px;color:var(--muted);font-size:calc(10px * var(--font-scale,1));line-height:1.3;}
+.library-target{display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;gap:6px!important;width:100%;}
+.library-target>span{display:block;line-height:1.2;}
+.library-target select,.library-target .native-app-select{width:100%!important;max-width:none!important;min-width:0!important;}
+.library-image{cursor:default!important;}
+.library-image span{display:none!important;}
+
+/* No treino: título em linha própria, ações abaixo com larguras iguais. */
+.workout-title .workout-name-row{display:block!important;width:100%;min-width:0!important;margin:8px 0 10px;}
+.workout-title .workout-name-row h2{display:block!important;width:100%;min-width:0!important;margin:0!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;overflow-wrap:normal!important;line-height:1.15!important;}
+.workout-title .workout-name-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;width:100%!important;margin:0 0 12px!important;}
+.workout-title .workout-name-actions button{width:100%!important;min-width:0!important;min-height:42px!important;padding:8px 7px!important;white-space:normal!important;text-align:center!important;font-size:calc(11px * var(--font-scale,1))!important;line-height:1.2!important;}
+.workout-title .edit-title-btn{border:1px solid color-mix(in srgb,var(--accent) 55%,var(--line))!important;background:var(--accent-soft)!important;color:var(--accent)!important;border-radius:10px!important;font-weight:900!important;}
+.workout-title .workout-mode-toggle{border:1px solid var(--accent)!important;background:var(--accent)!important;color:var(--accent-button-text)!important;border-radius:10px!important;}
+.workout-title .workout-mode-toggle.editing{background:var(--accent-soft)!important;color:var(--accent)!important;}
+
+/* Dieta: botões lado a lado, proporcionais e usando a cor ativa do tema. */
+.diet-meals-heading{display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:start!important;gap:10px!important;}
+.diet-meal-header-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important;width:100%!important;}
+.diet-meal-header-actions .setting-btn{width:100%!important;min-width:0!important;min-height:42px!important;padding:8px 7px!important;border:1px solid var(--accent)!important;background:var(--accent-soft)!important;color:var(--accent)!important;border-radius:10px!important;font-size:calc(11px * var(--font-scale,1))!important;font-weight:850!important;white-space:normal!important;line-height:1.2!important;}
+:root[data-theme="light"] .diet-meal-header-actions .setting-btn{background:var(--accent-soft)!important;color:var(--accent-ink)!important;}
+
+/* Comparativo energético: explicação curta após os totalizadores e detalhes recolhíveis. */
+.energy-explanation{margin:9px 1px 0;}
+.energy-explanation>.note{margin:0 0 5px!important;line-height:1.4!important;}
+.energy-explanation details{margin:0;}
+.energy-explanation summary{display:inline-flex;align-items:center;gap:5px;color:var(--accent);font-size:calc(11px * var(--font-scale,1));font-weight:900;cursor:pointer;list-style:none;}
+.energy-explanation summary::-webkit-details-marker{display:none;}
+.energy-explanation .energy-less-label{display:none;}
+.energy-explanation details[open] .energy-more-label{display:none;}
+.energy-explanation details[open] .energy-less-label{display:inline;}
+.energy-explanation details>p{margin:7px 0 0!important;line-height:1.45!important;}
+
+/* Campo condicional do cardio avançado. */
+.generator-advanced-cardio-days{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--panel2);margin-top:10px;}
+.generator-advanced-cardio-days>div:first-child{display:flex;flex-direction:column;gap:4px;min-width:0;}
+.generator-advanced-cardio-days strong{font-size:calc(13px * var(--font-scale,1));}
+.generator-advanced-cardio-days small{font-size:calc(10px * var(--font-scale,1));line-height:1.35;color:var(--muted);}
+.generator-advanced-cardio-days .segmented{flex-wrap:nowrap;}
+.generator-advanced-cardio-days .segmented button{min-width:54px;}
+@media(max-width:390px){
+  .settings-panel-content .profile-avatar{width:108px!important;height:108px!important;flex-basis:108px!important;}
+  .settings-panel-content .profile-row{gap:10px!important;}
+  .settings-panel-content .photo-source-actions{gap:5px!important;}
+  .settings-panel-content .photo-source-actions .setting-btn{font-size:calc(10px * var(--font-scale,1))!important;padding:7px 4px!important;}
+  .settings-panel-content .setting-row.setting-inline-control{column-gap:7px!important;}
+  .settings-panel-content .setting-row.setting-inline-control>.segmented button{padding:7px 7px!important;font-size:calc(10px * var(--font-scale,1))!important;}
+  .settings-panel-content .setting-row.setting-inline-control>.setting-actions{gap:4px!important;}
+  .settings-panel-content .setting-row.setting-inline-control>.setting-actions .setting-btn{width:32px!important;min-width:32px!important;height:34px!important;min-height:34px!important;}
+  .settings-panel-content .setting-row.setting-inline-control>.setting-actions strong{min-width:42px!important;}
+  .settings-panel-content .setting-row.setting-inline-control.color-row>.swatches{gap:4px!important;}
+  .settings-panel-content .setting-row.setting-inline-control.color-row>.swatches .swatch{width:21px!important;height:21px!important;flex-basis:21px!important;}
+  .generator-advanced-cardio-days{grid-template-columns:minmax(0,1fr);}
+  .generator-advanced-cardio-days .segmented{justify-content:flex-start;}
 }

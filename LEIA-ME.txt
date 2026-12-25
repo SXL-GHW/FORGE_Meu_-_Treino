@@ -1,34 +1,44 @@
-MEU TREINO — ATUALIZAÇÃO v1.4.32
+MEU TREINO — ATUALIZAÇÃO v1.4.33
 
-Esta atualização refina o cabeçalho, ajusta a escala dos cartões de dados corporais e preserva os ajustes aprovados nas versões anteriores.
+Esta atualização consolida refinamentos de interface e ajustes no gerador de treinos.
 
-Cabeçalho:
-- Ícone combinado à esquerda, com fundo na cor principal do tema e símbolo branco, sem efeitos.
-- Anilhas deslocadas mais para as extremidades, mantendo simetria e ampliando o espaço para o ECG central.
-- A linha de atividade ultrapassa discretamente as anilhas; permanece apenas uma ponta horizontal curta (cerca de 7 unidades do desenho) em cada lado, sem alcançar a borda do quadrado.
-- Bloco de textos à direita do ícone, alinhado à esquerda.
-- Slogan mais próximo do nome; o conjunto slogan + “MEU TREINO” fica centralizado verticalmente em relação ao ícone.
-- Nome “MEU TREINO” maior, mantendo “MEU” na cor do texto e “TREINO” na cor de destaque.
-- Cabeçalho responsivo: marca e ações não devem se sobrepor ou comprimir o texto em telas estreitas.
+Perfil e preferências:
+- Foto na área de edição do perfil ampliada, mantendo os botões de câmera e galeria ao lado.
+- Botão do Menu Principal e foto de perfil no cabeçalho ampliados, com espaçamento responsivo.
+- Zoom da foto, gênero, tema, cor principal e tamanho dos textos organizados com título e controles na mesma linha e descrição abaixo.
 
-Dados corporais:
-- Redução do tamanho-base dos valores de Peso, IMC, Altura, Idade e Medidas nos cartões do perfil.
-- Valores preservam uma única linha quando couberem, evitando que unidades e idade quebrem desnecessariamente.
-- Rótulos e descrições mantêm hierarquia visual proporcional.
+Gerador de treinos:
+- Cardio leve: 15 minutos em 2 dias.
+- Cardio moderado: 25 minutos em até 3 dias.
+- Cardio avançado: sessões exclusivas de 45 a 55 minutos.
+- Para planos de 5 ou 6 dias com cardio avançado, o usuário escolhe 1 ou 2 dias exclusivos. Para planos de 3 ou 4 dias, é reservado 1 dia automaticamente.
 
-Escala global:
-- O controle permanece de 100% a 150%, em incrementos de 5%.
-- A escala efetiva permanece deslocada: 100% selecionado = 125% efetivo; 150% selecionado = 175% efetivo.
-- Preferência do usuário é preservada.
+Biblioteca de exercícios:
+- Botão Voltar separado do título e da explicação, que agora aproveitam toda a largura.
+- “Adicionar em” aparece em uma linha e o seletor de treino abaixo, em largura total.
+- Busca com texto auxiliar abaixo do campo em fonte menor.
+- Removido o atalho redundante “Ver detalhes” sobre a imagem; permanece o botão inferior “Detalhes”, além de “Adicionar”.
 
-Preservação:
-- Rolagem vertical nativa mantida; esta atualização não altera as regras de rolagem.
-- Ícone monocromático do aplicativo instalado preservado.
-- Ícone original de treino preservado nos demais locais do aplicativo.
-- O SVG combinado é usado somente no cabeçalho.
-- O arquivo de instruções permanece com o nome fixo “LEIA-ME.txt”, sem sufixo de versão.
+Edição de treinos:
+- Título do treino em uma única linha.
+- Botões “Editar título” e “Editar treino/Concluir edição” lado a lado, abaixo do título e com larguras iguais.
+
+Dieta:
+- Botões “Alterar sugestão” e “Restaurar original” alinhados lado a lado, proporcionais e na cor do tema.
+- Removidas as aspas indevidas do botão “Atualizar sugestão de dieta”.
+
+Comparativo energético:
+- Totalizadores aparecem antes do texto explicativo.
+- Explicação curta exibida inicialmente, com “Ver mais” e “Ver menos” para abrir/recolher os detalhes.
+- Mantidos os critérios de metabolismo basal estimado, calorias ativas registradas, dias sem alimentação registrada e valores aproximados.
+
+Preservações:
+- Escala global de 100% a 150%, equivalente a 125%–175% do tamanho-base, mantida.
+- Rolagem vertical mantida.
+- Ícone monocromático instalado, ícone combinado do cabeçalho e ícone original de treino permanecem independentes.
+- Arquivo de instruções com nome fixo “LEIA-ME.txt”, sem sufixo de versão.
 
 Instalação:
 1. Extraia o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes.
-2. Preserve a pasta assets/exercises que já existe no repositório; ela não faz parte deste patch.
+2. Preserve a pasta “assets/exercises” e os dados locais do aplicativo.
 3. Após publicar, feche e reabra o PWA para carregar o novo cache.
