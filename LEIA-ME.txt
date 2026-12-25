@@ -1,51 +1,40 @@
-MEU TREINO — ATUALIZAÇÃO v1.4.34
+MEU TREINO — ATUALIZAÇÃO v1.5.0
 
-Este pacote consolida refinamentos de interface, organização dos controles e acessibilidade dos popups.
+Esta atualização consolida correções de interface, formulários e finalização de treinos.
 
-Perfil e preferências:
-- Foto de perfil ampliada na área de edição e controles organizados ao lado.
-- Botão do Menu Principal e foto do cabeçalho ampliados.
-- Zoom, gênero, tema, cor principal e tamanho do texto organizados com controles alinhados e explicações abaixo.
-- Escala global de textos de 100% a 150%, equivalente a 125%–175% do tamanho base.
+Popups e navegação:
+- Popups ajustados à área útil do celular, acima da navegação inferior e abaixo da área do cabeçalho.
+- Rolagem vertical interna padronizada para que todo o conteúdo permaneça acessível.
+- A janela de detalhes do exercício e a janela “Registrar resultado” recebem os mesmos limites responsivos.
+- O menu “Tipo / intensidade” mantém as opções acessíveis com rolagem.
+- O botão Voltar do Android fecha primeiro o seletor ou popup aberto; a navegação da tela só ocorre quando não há sobreposições abertas.
 
 Gerador de treinos:
-- Período do plano no início das configurações e data de início logo abaixo.
-- Cardio leve: 15 minutos em 2 dias.
-- Cardio moderado: 25 minutos em até 3 dias.
-- Cardio avançado: sessões exclusivas de 45 a 55 minutos.
-- Em planos de 5 ou 6 dias, escolha 1 ou 2 dias exclusivos de cardio; em planos de 3 ou 4 dias, é reservado 1 dia automaticamente.
+- Sequência dos campos: Equipamentos disponíveis, Preferência de equipamento e Cardio no plano.
+- Preferências e campos do plano permanecem dentro de uma área rolável.
 
-Biblioteca de exercícios:
-- Removida a informação de novas opções da contagem de exercícios.
-- Cabeçalho e explicação aproveitam a largura disponível; campo “Adicionar em” fica abaixo do rótulo e ocupa a largura total.
-- Texto auxiliar da busca aparece abaixo do campo em fonte menor.
-- Removida ação redundante sobre a imagem; permanecem “Detalhes” e “Adicionar”.
-- Ações dos cards alinhadas na parte inferior, mesmo com textos de comprimentos diferentes.
+Finalização do treino:
+- Campo “Calorias estimadas” ao lado de “Duração (min)”.
+- Estimativa atualizada automaticamente conforme duração e intensidade/MET.
+- Cálculo usa peso corporal do perfil e o mesmo MET de referência do registro da sessão.
+- Campos com larguras proporcionais e mesma altura; intensidade ocupa uma linha completa.
 
-Treinos e popups:
-- Título do treino em linha própria; botões “Editar título” e “Editar treino” abaixo, com larguras proporcionais.
-- Campos de repetições/duração e carga alinhados na mesma linha; botão “Concluir série” sem símbolo adicional.
-- Popups com altura responsiva e rolagem interna, sem esconder ações atrás das barras do celular.
-- Campo “Tipo / intensidade” ampliado para facilitar a leitura das opções.
+Registros de peso e medidas:
+- Ações de salvar ficam no fluxo do formulário, depois do último campo, sem posição fixa nem sobreposição.
+- Removido o símbolo de check dos botões “Salvar registro” e “Salvar progresso”.
 
-Dieta e progresso:
-- Botões “Alterar sugestão” e “Restaurar original” proporcionais e na cor do tema.
-- Texto do Comparativo Energético resumido com “Ver mais/Ver menos”.
-- Data do registro no popup de progresso com calendário visual integrado ao tema.
-- Histórico de gasto ativo com data e total de calorias separados.
-- Números do Progresso mensal na cor de destaque do tema.
+Detalhamento mensal:
+- Calorias e distância aparecem com valor e unidade na primeira linha e descrição abaixo.
 
-Menu Principal:
-- Texto atualizado para “Os atalhos rápidos podem ser personalizados em Perfil e ajustes.”
+Perfil e dados corporais:
+- Rótulos com alturas consistentes, colunas proporcionais e campos alinhados, inclusive quando um rótulo ocupa duas linhas.
 
 Preservações:
-- Rolagem vertical mantida.
-- Ícone monocromático instalado, ícone combinado do cabeçalho e ícone original de treino permanecem independentes.
-- Dados locais e histórico são preservados.
-- O arquivo de instruções mantém o nome fixo LEIA-ME.txt.
+- Arquivos de dados locais e funcionamento PWA mantidos.
+- A atualização invalida o cache anterior para carregar a versão 1.5.0.
+- Pasta “assets/exercises” não é incluída neste patch: deve ser preservada na raiz existente do GitHub Pages.
 
 Instalação:
-- Extraia o conteúdo da pasta patch-v1.4.34 na raiz do GitHub Pages, substituindo os arquivos correspondentes.
-- Preserve a pasta assets/exercises.
-
-Ordem das configurações do plano: Período do plano, Data de início do plano, Preferência de equipamento, Cardio no plano e Dias exclusivos de cardio (quando aplicável).
+1. Extraia o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes.
+2. Não apague a pasta “assets” nem os dados locais do aplicativo.
+3. Após publicar, feche e reabra o PWA. Se a versão antiga continuar aparecendo, atualize a página uma vez para concluir a troca do cache.
