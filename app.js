@@ -484,8 +484,8 @@ function applyAppearance(){
  document.documentElement.style.setProperty('--green',p.main);
  document.documentElement.style.setProperty('--orange',p.main);
  const meta=document.querySelector('meta[name="theme-color"]');if(meta)meta.content=light?'#f1f4f8':'#080e19';
- const favicon=document.querySelector('link[rel="icon"]');
- if(favicon){
+ const themeFavicon=document.querySelector('link[rel="icon"]');
+ if(themeFavicon){
   const glyph=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect x="3" y="3" width="58" height="58" rx="16" fill="#0b1728"/><g fill="${p.main}"><rect x="9" y="24" width="8" height="16" rx="2"/><rect x="18" y="18" width="7" height="28" rx="2"/><rect x="25" y="29" width="14" height="6" rx="2"/><rect x="39" y="18" width="7" height="28" rx="2"/><rect x="47" y="24" width="8" height="16" rx="2"/></g></svg>`;
   favicon.href='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(glyph);favicon.type='image/svg+xml';
  }
