@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.5
+MEU TREINO — ATUALIZAÇÃO 1.4.6
 
 PACOTE DE MELHORIAS
 
@@ -77,3 +77,9 @@ AJUSTES v1.4.5
 - Novo popup unificado para registrar peso e medidas corporais da semana, com campos opcionais, validação, data do registro e rolagem vertical completa.
 - Ações finais “Salvar Progresso” e “Cancelar” com mesma largura e altura, mantendo o padrão visual dos demais popups.
 - Versão do menu, referências dos arquivos e cache do Service Worker atualizados para v1.4.5.
+
+
+AJUSTES v1.4.6
+- Botão Registrar Progresso utiliza o mesmo padrão visual de cor dos botões de ação das demais telas.
+- Botões principais e Cancelar dos popups de Dieta, Meus Treinos, Atividades Livres e Meu Progresso organizados em coluna: ação principal na primeira linha e Cancelar na linha abaixo, ambos ocupando 100% da largura e com a mesma altura.
+- Versão e cache do Service Worker atualizados para v1.4.6.
