@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.2
+MEU TREINO — ATUALIZAÇÃO 1.4.3
 
 PACOTE DE MELHORIAS
 
@@ -55,3 +55,8 @@ AJUSTES COMPLEMENTARES v1.4.2
 - O modal de registro de Atividades Livres passa a iniciar abaixo do cabeçalho e permite rolagem vertical completa, inclusive até o botão Fechar e o botão de salvar.
 - Os ícones Treinos e Atividades na navegação inferior foram aumentados ligeiramente (28px), sem alterar o tamanho dos demais ícones.
 - O rótulo do item da navegação inferior foi simplificado de “Atividades Livres” para “Atividades”. O título da tela e os demais textos permanecem inalterados.
+
+
+AJUSTE COMPLEMENTAR v1.4.3
+- O popup “Gerar treinos” passa a seguir o mesmo padrão de rolagem vertical do popup de Atividades: fica posicionado abaixo do cabeçalho, mantém o conteúdo dentro da área visível e permite rolar até os controles finais e os botões de ação em telas menores.
+- O cache do service worker foi atualizado para garantir a renovação dos arquivos após a publicação.
