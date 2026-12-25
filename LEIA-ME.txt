@@ -1,159 +1,24 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.18
+MEU TREINO — PATCH DE ATUALIZAÇÃO 1.4.20
 
-PACOTE DE MELHORIAS
+Este patch atualiza o ícone instalado do Meu Treino para a nova identidade prata e preta.
+Ele mantém as funcionalidades e dados da versão 1.4.19; não é necessário reinstalar o aplicativo nem apagar os dados do site.
 
-Atividades Livres:
-- A estimativa de calorias é atualizada durante o preenchimento, antes de salvar.
-- O valor estimado aparece no campo e continua ajustável manualmente.
-- Atividade e data ficam na mesma linha; ambiente ocupa a linha seguinte em largura total.
-- Duração, velocidade, distância, calorias e observações seguem alinhamento consistente.
+O QUE ESTE PATCH ATUALIZA
+- Ícones PWA padrão de 192x192 e 512x512.
+- Variante maskable para adaptação ao formato do ícone do Android.
+- Variante monocromática para sistemas que suportam ícones temáticos.
+- Favicon, ícone Apple touch, manifesto e cache do Service Worker.
+- Arquivo mestre `icone-meu-treino-prata-preto.png` incluído em assets.
 
-Sessões de cardio:
-- Duração + velocidade calculam a distância automaticamente.
-- Duração + distância calculam a velocidade automaticamente.
-- A relação entre velocidade e distância respeita o último campo editado, inclusive quando a duração muda.
-- A estimativa de calorias é exibida antes de concluir e pode ser ajustada.
-- Registros passam a armazenar os dados estimados, a origem do cálculo e a indicação de ajuste manual, sem remover os dados antigos.
+COMO APLICAR
+1. Extraia este ZIP.
+2. Abra a pasta `patch-v1.4.20`.
+3. Copie o conteúdo dessa pasta para a raiz do mesmo repositório GitHub Pages, permitindo substituir os arquivos existentes e mesclar a pasta `assets`.
+4. Publique as alterações e aguarde o GitHub Pages atualizar.
+5. Feche completamente o PWA e abra novamente para carregar o novo Service Worker.
 
-Navegação:
-- O menu hambúrguer passa a se chamar “Menu Principal”.
-- A ordem selecionada em Atalhos rápidos é reproduzida no Menu Principal.
-- Módulos retirados dos atalhos continuam disponíveis no Menu Principal, após os módulos selecionados.
-- Os itens Treinos e Atividades Livres recebem ajuste de dimensão na navegação inferior.
+OBSERVAÇÃO SOBRE O ÍCONE DO ANDROID
+O Android pode manter o ícone anterior no cache do launcher. Se ele não mudar após a atualização e a reabertura do PWA, remova somente o atalho/PWA da tela inicial e instale novamente pelo navegador. Isso não exige apagar os dados do site.
 
-Perfil, gráficos e dieta:
-- Cards de dados corporais e quadros de gráficos ficam mais compactos.
-- “Corrigir dados iniciais” usa o mesmo padrão visual de “Salvar dados iniciais”.
-- O botão “Gerar Sugestão de Dieta” fica logo abaixo do título e fora do card explicativo.
-- O card da dieta mantém apenas o texto explicativo.
-- O cabeçalho mantém o acesso ao Menu Principal e ao Perfil e recebe reforço no tamanho do ícone do aplicativo.
-- O comparativo energético mantém a cor-base do tema escolhido e diferencia ingestão (tom mais claro) e gasto (tom mais escuro) em cada paleta.
-
-INSTALAÇÃO
-1. Antes de atualizar, exporte um backup pelo menu Perfil e ajustes > Dados e backup.
-2. Extraia este ZIP.
-3. Copie index.html, app.js, styles.css e sw.js da pasta patch-v1.4.1 para a raiz do projeto no GitHub Pages, substituindo os arquivos anteriores.
-4. Não apague a pasta assets, o manifest.webmanifest nem os dados locais do navegador.
-5. Publique a atualização. Feche completamente o aplicativo instalado (PWA) e abra novamente para permitir a atualização do cache.
-
-ATENÇÃO
-- Esta é uma atualização incremental. Não é necessário apagar os dados locais nem reinstalar o aplicativo.
-- Os registros existentes de treinos, perfil, atividades livres, refeições e preferências são preservados.
-- Os novos campos de calorias e modo de cálculo do cardio são acrescentados ao registro da sessão; os detalhes antigos continuam válidos.
-
-
-AJUSTES COMPLEMENTARES 1.4.1
-- Botão Corrigir dados iniciais agora ocupa a mesma largura do botão Salvar dados iniciais.
-- Ícones de Treinos e Atividades Livres na navegação inferior foram equalizados aos demais ícones.
-- Títulos das telas ajustados para “Meus Treinos” e “Minha Dieta”, sem alterar os ícones.
-- Texto introdutório de Minha Dieta movido para o card explicativo abaixo do botão.
-- Atividades Livres agora apresenta botão “Registrar uma atividade” abaixo do título; o formulário abre em uma janela modal. A tela principal mantém os indicadores, gráficos e histórico.
-- Texto explicativo de Atividades Livres e Progresso apresentado em cards, seguindo o padrão visual das demais telas.
-
-
-AJUSTES COMPLEMENTARES v1.4.2
-- O modal de registro de Atividades Livres passa a iniciar abaixo do cabeçalho e permite rolagem vertical completa, inclusive até o botão Fechar e o botão de salvar.
-- Os ícones Treinos e Atividades na navegação inferior foram aumentados ligeiramente (28px), sem alterar o tamanho dos demais ícones.
-- O rótulo do item da navegação inferior foi simplificado de “Atividades Livres” para “Atividades”. O título da tela e os demais textos permanecem inalterados.
-
-
-AJUSTE COMPLEMENTAR v1.4.3
-- O popup “Gerar treinos” passa a seguir o mesmo padrão de rolagem vertical do popup de Atividades: fica posicionado abaixo do cabeçalho, mantém o conteúdo dentro da área visível e permite rolar até os controles finais e os botões de ação em telas menores.
-- O cache do service worker foi atualizado para garantir a renovação dos arquivos após a publicação.
-
-
-AJUSTES v1.4.4
-- Popup Minha Dieta: rolagem vertical completa e área de ações no final, mantendo os botões Gerar/Atualizar e Cancelar acessíveis.
-- Popup Gerar Treinos: botão Cancelar adicionado ao lado de Gerar meu treino no rodapé; ambos ficam após as configurações e acessíveis ao rolar até o final.
-- Popup Atividades Livres: botão Cancelar adicionado ao lado de Salvar atividade no rodapé.
-- Popups de Dieta, Gerar Treinos e Atividades Livres ajustados para rolagem vertical em telas menores.
-- Versão exibida no Menu Principal atualizada para v1.4.4; referências de CSS/JS e cache do Service Worker atualizadas.
-
-
-AJUSTES v1.4.5
-- Botões Cancelar dos popups de Dieta, Gerar Treinos e Atividades Livres padronizados com a mesma largura e altura dos respectivos botões principais.
-- Tela de Progresso renomeada para “Meu Progresso” somente no título da tela; navegação e menu preservam o rótulo do módulo.
-- Incluído botão “Registrar Progresso” abaixo do título da tela.
-- Novo popup unificado para registrar peso e medidas corporais da semana, com campos opcionais, validação, data do registro e rolagem vertical completa.
-- Ações finais “Salvar Progresso” e “Cancelar” com mesma largura e altura, mantendo o padrão visual dos demais popups.
-- Versão do menu, referências dos arquivos e cache do Service Worker atualizados para v1.4.5.
-
-
-AJUSTES v1.4.6
-- Botão Registrar Progresso utiliza o mesmo padrão visual de cor dos botões de ação das demais telas.
-- Botões principais e Cancelar dos popups de Dieta, Meus Treinos, Atividades Livres e Meu Progresso organizados em coluna: ação principal na primeira linha e Cancelar na linha abaixo, ambos ocupando 100% da largura e com a mesma altura.
-- Versão e cache do Service Worker atualizados para v1.4.6.
-
-
-AJUSTES v1.4.18
-- Popup Meu Progresso: removido botão Cancelar duplicado; o botão Cancelar inferior permanece e agora é o único associado ao evento de fechamento.
-- Botão da tela renomeado para “Registrar progresso da semana”.
-- Dieta: botão de atualização fica oculto enquanto o perfil estiver incompleto; aparece após a estimativa do perfil estar disponível.
-- Botão e ação da dieta renomeados para “Atualizar sugestão de dieta”, considerando que a primeira sugestão é criada automaticamente após completar o perfil.
-- Versão exibida, referências CSS/JS e cache do Service Worker atualizados para v1.4.18.
-
-
-AJUSTES v1.4.18
-- Botão Registrar progresso da semana voltou ao padrão visual dos atalhos de ação, igual ao botão de atualizar dieta.
-- Calendário de atividades passa a abrir acima do modal de registro, com camada de interação própria.
-- Cálculo de velocidade/distância reforçado: ao alterar a duração, o app identifica o campo preenchido e calcula o correspondente automaticamente.
-- Rótulos abreviados para Velocidade (km/h) e Distância (km), com altura reservada para manter os campos alinhados.
-
-
-VERSÃO 1.4.18
-- Padroniza os cabeçalhos das telas de módulos usando Meus Treinos como referência (rótulo superior, título, tamanhos e espaçamentos).
-- Sincroniza o ícone do navegador e a cor da barra do navegador com a cor principal selecionada.
-- Observação: o ícone fixado na tela inicial do Android é gerenciado pelo manifesto/cache do sistema. A atualização pode exigir atualizar ou reinstalar o atalho/aplicativo pelo navegador após publicar a versão.
-
-
-VERSÃO 1.4.18 — correção emergencial
-- Corrige referência de variável no carregamento do tema que impedia a inicialização do aplicativo.
-- Mantém a padronização dos cabeçalhos da versão 1.4.9.
-
-
-VERSÃO 1.4.18 — correção crítica
-- Corrige a referência residual favicon.type para themeFavicon.type na aplicação do tema. Essa falha causava exceção na inicialização e impedia a renderização da tela e o funcionamento do menu.
-- Atualiza as referências e o cache para forçar a carga dos arquivos desta versão.
-
-
-VERSÃO 1.4.18
-- Corrige a padronização dos cabeçalhos das telas Atividades, Dieta e Progresso: os rótulos e títulos agora usam as mesmas medidas, pesos e margens da seção Meus Treinos.
-- O ícone instalado do Android continua dependente dos arquivos de ícone declarados no manifesto e da instalação do PWA. Esta versão não altera esses arquivos de manifesto/ícone; não reinstale esperando mudança de cor do ícone.
-
-VERSÃO 1.4.18
-- Aplica nas telas Atividades Livres, Minha Dieta e Meu Progresso as mesmas medidas finais do cabeçalho de Meus Treinos.
-- Aumenta o título branco e o rótulo laranja conforme a prévia v3 aprovada.
-- Reduz a distância superior das telas extras para alinhar a posição do cabeçalho com Meus Treinos.
-- Mantém botões, conteúdo, dados e demais funcionalidades sem alterações.
-
-VERSÃO 1.4.18
-- Ajusta o posicionamento vertical dos cabeçalhos de Atividades Livres, Minha Dieta e Meu Progresso para usar o mesmo respiro superior da referência Meus Treinos, evitando somar padding do container e margem do título.
-- Aumenta o título branco de 25px para 28px (aproximadamente 12%), respeitando a escala de fonte selecionada no aplicativo.
-- Mantém o rótulo laranja, o espaçamento curto entre rótulo e título, os botões e o conteúdo das telas.
-
-VERSÃO 1.4.18
-- Aumenta o título branco de Meus Treinos para o mesmo tamanho dos demais módulos.
-- Padroniza os títulos de Meus Treinos, Atividades Livres, Minha Dieta e Meu Progresso com escala responsiva: 28px no celular e até 36px em telas web largas.
-- Aumenta os rótulos superiores para melhor leitura na web: 11px no celular e até 13px em telas largas.
-- Mantém escala adaptável às configurações de fonte do aplicativo.
-
-VERSÃO 1.4.18
-- Aumenta o título de boas-vindas na tela inicial, respeitando a escala de fonte e o tamanho da tela.
-- Aumenta a mensagem de apoio abaixo da saudação.
-- Aumenta o slogan “SEU TREINO • SUA EVOLUÇÃO” no cabeçalho, com ajuste responsivo para celular e web.
-- Substitui a frase fixa por uma mensagem motivacional contextual baseada nos registros do dia anterior.
-- Quando há treino/atividade registrada, pode destacar tempo ativo, distância, quantidade de treinos ou calorias ativas estimadas.
-- Quando ontem foi descanso previsto no calendário e não há atividade registrada, reconhece a recuperação e incentiva o novo dia.
-- Quando não há dados suficientes, usa uma mensagem neutra sem presumir desempenho.
-
-VERSÃO 1.4.18
-- Acrescenta mensagem motivacional acolhedora quando havia treino programado no dia anterior, mas não existe registro de sessão.
-- A mensagem lembra que nem sempre é possível treinar todos os dias e incentiva a retomar no próprio ritmo, sem culpa.
-- Mantém mensagem distinta para descanso previsto e para dias sem dados suficientes.
-
-VERSÃO 1.4.18
-- Alterna diariamente a mensagem de destaque da tela inicial entre motivação de treino e incentivo à alimentação.
-- As mensagens de alimentação consideram os registros de refeições consumidas dos últimos três dias e variam conforme haja registros, plano de dieta ou ausência de plano.
-- Inclui lembrete de evolução semanal a cada 7 dias desde o registro mais recente de peso/medidas, com frases variadas e tom acolhedor.
-- O lembrete semanal aparece como uma segunda linha discreta na saudação e deixa de aparecer após o usuário atualizar peso ou medidas; a contagem recomeça a partir da nova data.
-- A seleção das frases é determinística por data local, evitando mudanças aleatórias ao atualizar a tela.
+RECOMENDAÇÃO
+Antes de atualizar, exporte um backup em Perfil e ajustes > Dados e backup.
