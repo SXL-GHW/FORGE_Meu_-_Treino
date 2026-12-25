@@ -938,6 +938,161 @@ function renderHome(){
  const homeEnergyCard=showHomeEnergyComparison?`<section class="home-section home-energy-card"><div class="home-section-head"><div><span class="eyebrow">SEGUNDA A DOMINGO</span><h2>Comparativo Energético</h2></div></div><div class="home-energy-legend"><span><i class="energy-legend-consumed"></i>Calorias ingeridas</span><span><i class="energy-legend-burn"></i>Gasto energético total</span></div>${energyComparisonChart(energyDays)}<p class="note">A ingestão considera refeições marcadas como consumidas. O gasto total soma o metabolismo basal estimado (calorias em repouso) e as calorias ativas registradas em treinos e atividades. Estimativa basal diária: ${formatKcal(basalCaloriesEstimate())}. Dias sem alimentação registrada são omitidos do comparativo; os valores são aproximados.</p><div class="home-energy-week-total"><span>Ingeridas / gasto total nos dias registrados</span><strong>${Math.round(weekIntake).toLocaleString('pt-BR')} / ${Math.round(weekExpenditure).toLocaleString('pt-BR')} kcal</strong></div><div class="home-card-footer home-card-footer-single"><button type="button" data-home-route="energia">Ver detalhes →</button></div></section>`:'';
  const greeting=now.getHours()<12?'Bom dia':now.getHours()<18?'Boa tarde':'Boa noite';
  const preferredName=String(prefs.displayName||'').trim();
+ // Usa apenas registros datados de ontem para personalizar a mensagem motivacional.
+ const yesterday=new Date(now);yesterday.setDate(yesterday.getDate()-1);yesterday.setHours(12,0,0,0);
+ const yesterdayKey=localDateValue(yesterday);
+ const activityDateKey=value=>{
+  if(!value)return '';
+  const raw=String(value);
+  if(/^\\d{4}-\\d{2}-\\d{2}$/.test(raw))return raw;
+  const parsed=new Date(raw);
+  return Number.isNaN(parsed.getTime())?'':localDateValue(parsed);
+ };
+ const yesterdayRows=[...activityLog,...runLog,...freeActivityLog].filter(row=>activityDateKey(row.date)===yesterdayKey);
+ const yesterdayWorkouts=activityLog.filter(row=>activityDateKey(row.date)===yesterdayKey);
+ const yesterdayMinutes=yesterdayRows.reduce((sum,row)=>sum+(Number(row.durationMinutes)>0?Number(row.durationMinutes):(Number(row.durationSeconds)>0?Number(row.durationSeconds)/60:0)),0);
+ const yesterdayDistance=yesterdayRows.reduce((sum,row)=>sum+(Number(row.distanceKm)||0),0);
+ const yesterdayCalories=yesterdayRows.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0);
+ const formatMotivationTime=value=>{
+  const total=Math.max(0,Math.round(value));
+  const hours=Math.floor(total/60),minutes=total%60;
+  return hours?`${hours}h${minutes?` ${minutes}min`:''}`:`${total} min`;
+ };
+ const formatMotivationDistance=value=>Number(value).toLocaleString('pt-BR',{minimumFractionDigits:value%1?1:0,maximumFractionDigits:1});
+ let motivationText='Um passo de cada vez. Cada escolha conta. Vamos fazer de hoje mais um dia de evolução!';
+ if(yesterdayRows.length){
+  const durationText=yesterdayMinutes>0?formatMotivationTime(yesterdayMinutes):'';
+  const distanceText=yesterdayDistance>0?`${formatMotivationDistance(yesterdayDistance)} km`:'';
+  if(durationText&&distanceText){
+   motivationText=`Ontem você esteve em movimento por ${durationText} e percorreu ${distanceText}. Excelente trabalho! Vamos aproveitar esse ritmo hoje.`;
+  }else if(yesterdayWorkouts.length&&durationText){
+   motivationText=`Ontem você concluiu ${yesterdayWorkouts.length===1?'um treino':`${yesterdayWorkouts.length} treinos`} e somou ${durationText} de atividade. Sua consistência está construindo resultados!`;
+  }else if(durationText){
+   motivationText=`Ontem você ficou em movimento por ${durationText}. Muito bem! Cada atividade é mais um passo na sua evolução.`;
+  }else if(distanceText){
+   motivationText=`Ontem você percorreu ${distanceText}. Ótimo trabalho! Seu esforço de hoje é parte da evolução de amanhã.`;
+  }else if(yesterdayCalories>0){
+   motivationText=`Ontem você registrou cerca de ${Math.round(yesterdayCalories).toLocaleString('pt-BR')} kcal ativas. Continue somando bons hábitos à sua rotina!`;
+  }else{
+   motivationText='Ontem você registrou uma atividade. Muito bem pela iniciativa! Vamos seguir construindo sua evolução.';
+  }
+ }else{
+  const yesterdayPlan=planDayContext(yesterday);
+  const yesterdayWorkout=yesterdayPlan.active?getWorkout(weekSchedule[yesterdayPlan.weekdayIndex]):null;
+  const yesterdayWasRest=yesterdayPlan.active&&!yesterdayWorkout;
+  if(yesterdayWasRest){
+   motivationText='Ontem foi seu dia de descanso programado. Recuperar também faz parte da evolução — hoje é uma nova oportunidade para encarar um desafio!';
+  }else if(yesterdayWorkout){
+   motivationText='Nem sempre conseguimos treinar todos os dias, e tudo bem. Se ontem não foi possível cumprir a programação, não desanime: o importante é manter o foco e retomar no seu ritmo hoje. Um passo de cada vez!';
+  }else{
+   motivationText='Nem todos os dias saem como planejamos. O importante é não desistir: respeite seu ritmo, mantenha o foco e aproveite a oportunidade de hoje para seguir em frente!';
+  }
+ }
+ // Alterna diariamente entre incentivo ao treino e cuidado com a alimentação.
+ // A seleção é baseada na data local: atualizar a tela não troca a frase aleatoriamente.
+ const todayKeyForNudge=localDateValue(now);
+ const dayIndexForNudge=Math.floor(new Date(`${todayKeyForNudge}T12:00:00`).getTime()/86400000);
+ const chooseDailyPhrase=(phrases,salt=0)=>phrases[Math.abs(dayIndexForNudge+salt)%phrases.length];
+
+ // Varia as mensagens de treino conforme o que aconteceu ontem, sem presumir atividade.
+ const yesterdayPlanForNudge=planDayContext(yesterday);
+ const yesterdayWorkoutForNudge=yesterdayPlanForNudge.active?getWorkout(weekSchedule[yesterdayPlanForNudge.weekdayIndex]):null;
+ const yesterdayWasRestForNudge=yesterdayPlanForNudge.active&&!yesterdayWorkoutForNudge;
+ let trainingPhrases;
+ if(yesterdayRows.length){
+  const timeText=yesterdayMinutes>0?formatMotivationTime(yesterdayMinutes):'';
+  const distanceText=yesterdayDistance>0?`${formatMotivationDistance(yesterdayDistance)} km`:'';
+  if(timeText&&distanceText)trainingPhrases=[
+   `Ontem você esteve em movimento por ${timeText} e percorreu ${distanceText}. Excelente trabalho! Vamos aproveitar esse ritmo hoje.`,
+   `${timeText} de atividade e ${distanceText} percorridos ontem: seu esforço merece reconhecimento. Vamos seguir no seu ritmo!`,
+   `Você somou ${timeText} em movimento e ${distanceText} ontem. Cada sessão conta — que tal dar mais um passo hoje?`
+  ];
+  else if(timeText)trainingPhrases=[
+   `Ontem você ficou em movimento por ${timeText}. Muito bem! Cada atividade é mais um passo na sua evolução.`,
+   `Seu registro de ontem marcou ${timeText} de atividade. Consistência se constrói assim, um dia de cada vez!`,
+   `${timeText} dedicados ao movimento ontem! Valorize essa conquista e continue avançando no seu ritmo.`
+  ];
+  else if(distanceText)trainingPhrases=[
+   `Ontem você percorreu ${distanceText}. Ótimo trabalho! Seu esforço de hoje é parte da evolução de amanhã.`,
+   `${distanceText} registrados ontem! Cada quilômetro é uma pequena conquista no caminho.`,
+   `Boa marca ontem: ${distanceText}. Continue respeitando seu ritmo e celebrando cada avanço.`
+  ];
+  else trainingPhrases=[
+   'Ontem você registrou uma atividade. Muito bem pela iniciativa! Vamos seguir construindo sua evolução.',
+   'Você reservou um momento para se movimentar ontem. Isso também conta — siga no seu ritmo!',
+   'Mais um registro de atividade na sua jornada. O importante é continuar somando boas escolhas.'
+  ];
+ }else if(yesterdayWasRestForNudge){
+  trainingPhrases=[
+   'Ontem foi seu dia de descanso programado. Recuperar também faz parte da evolução — hoje é uma nova oportunidade para encarar um desafio!',
+   'Seu descanso de ontem também teve propósito: dar tempo para o corpo se recuperar. Quando estiver pronto, siga em frente!',
+   'Pausa planejada também é progresso. Hoje você pode retomar a rotina com energia renovada, respeitando seus limites.'
+  ];
+ }else if(yesterdayWorkoutForNudge){
+  trainingPhrases=[
+   'Nem sempre conseguimos treinar todos os dias, e tudo bem. O importante é manter o foco e retomar no seu ritmo. Um passo de cada vez!',
+   'Se ontem não deu para treinar, não transforme isso em desistência. Recomeçar hoje já é uma vitória!',
+   'A rotina nem sempre sai como planejamos. Sem culpa: ajuste o passo, mantenha o foco e volte quando puder.'
+  ];
+ }else{
+  trainingPhrases=[
+   'Nem todos os dias saem como planejamos. Respeite seu ritmo, mantenha o foco e aproveite a oportunidade de hoje para seguir em frente!',
+   'Seu progresso não depende de um dia perfeito. Pequenas atitudes repetidas constroem grandes mudanças.',
+   'Um passo de cada vez. O importante não é fazer tudo hoje, mas continuar cuidando de você.'
+  ];
+ }
+ const dietRecentDayKeys=[0,1,2].map(offset=>{
+  const date=new Date(now);date.setDate(date.getDate()-offset);return localDateValue(date);
+ });
+ const dietRecentMeals=dietRecentDayKeys.reduce((sum,key)=>{
+  const dayLog=dietConsumptionLog&&typeof dietConsumptionLog==='object'?dietConsumptionLog[key]:null;
+  return sum+(dayLog&&typeof dayLog==='object'?Object.keys(dayLog).length:0);
+ },0);
+ let dietPhrases;
+ if(dietRecentMeals>0){
+  dietPhrases=[
+   `Boa! Você já registrou ${dietRecentMeals} ${dietRecentMeals===1?'refeição':'refeições'} recentemente. Acompanhar sua alimentação ajuda a entender seus hábitos — siga sem buscar perfeição.`,
+   `Sua alimentação também faz parte da evolução. Você tem ${dietRecentMeals} ${dietRecentMeals===1?'refeição registrada':'refeições registradas'} nos últimos dias. Continue cuidando de você!`,
+   `Pequenas escolhas somam muito. Seus ${dietRecentMeals} ${dietRecentMeals===1?'registro recente':'registros recentes'} de refeição ajudam a enxergar melhor sua rotina.`
+  ];
+ }else if(dietPlan){
+  dietPhrases=[
+   'A alimentação não precisa ser perfeita todos os dias. Use sua sugestão como guia, registre uma refeição e siga fazendo boas escolhas no seu ritmo.',
+   'Já deu uma olhada na sua sugestão de dieta hoje? Planejar e acompanhar as refeições pode deixar sua rotina mais simples. Sem cobrança!',
+   'Treino e alimentação caminham juntos. Quando puder, registre suas refeições para acompanhar seus hábitos e ajustar o plano com consciência.'
+  ];
+ }else{
+  dietPhrases=[
+   'Cuidar da alimentação também é parte da sua evolução. Quando quiser, confira a área Minha Dieta e use as sugestões como ponto de partida.',
+   'Além do movimento, pequenas escolhas na alimentação fazem diferença. Vá no seu ritmo e construa hábitos que caibam na sua rotina.',
+   'Hidratação, refeições equilibradas e constância: não precisa mudar tudo de uma vez. Um hábito saudável por vez já conta.'
+  ];
+ }
+ // Mensagem principal alterna entre treino e alimentação em dias diferentes.
+ motivationText=(Math.abs(dayIndexForNudge)%2===0)
+  ?chooseDailyPhrase(trainingPhrases,1)
+  :chooseDailyPhrase(dietPhrases,2);
+
+ // Lembrete semanal: aparece no marco de 7, 14, 21... dias desde o último registro.
+ // Se o usuário atualizar o peso/medidas, o próximo lembrete passa a contar dessa nova data.
+ const validProgressDates=[...weightLog,...measureLog]
+  .map(row=>activityDateKey(row.date))
+  .filter(value=>/^\\d{4}-\\d{2}-\\d{2}$/.test(value))
+  .sort();
+ const latestProgressDate=validProgressDates.length?validProgressDates[validProgressDates.length-1]:'';
+ const latestProgressDay=latestProgressDate?new Date(`${latestProgressDate}T12:00:00`):null;
+ const todayProgressDay=new Date(`${todayKeyForNudge}T12:00:00`);
+ const daysSinceProgress=latestProgressDay?Math.floor((todayProgressDay-latestProgressDay)/86400000):null;
+ let weeklyProgressNudge='';
+ if(Number(bodyProfile.weight)>0&&daysSinceProgress!==null&&daysSinceProgress>=7&&daysSinceProgress%7===0){
+  const weeksSince=Math.floor(daysSinceProgress/7);
+  const progressPhrases=[
+   `Já faz ${weeksSince} ${weeksSince===1?'semana':'semanas'} desde seu último registro. Reserve um minutinho para atualizar peso e medidas — acompanhar também é progresso!`,
+   `Hora de olhar para sua evolução! Quando puder, registre o peso e as medidas desta semana. Não é sobre cobrança, é sobre perceber sua jornada.`,
+   `Seu check-in semanal está chegando: atualize peso e medidas para acompanhar as mudanças, inclusive aquelas que acontecem aos poucos.`
+  ];
+  weeklyProgressNudge=chooseDailyPhrase(progressPhrases,3);
+ }
  const flagSvg=runningFlagIcon();
  const tileIcon={
   treino:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6M6 6v12M9 10v4M15 10v4M18 6v12M21 9v6M6 12h12"/></svg>',
@@ -946,7 +1101,7 @@ function renderHome(){
   biblioteca:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21zM4 5.5V21M8 7h8M8 11h8"/></svg>'
  };
  homeView.innerHTML=`
-  <section class="home-greeting-row"><div class="home-greeting-copy"><h1>${greeting}${preferredName?`, ${escapeHtml(preferredName)}.`:'!'} <em>Vamos treinar?</em></h1><p>Um passo de cada vez. Acompanhe seu treino e sua evolução.</p></div></section>
+  <section class="home-greeting-row"><div class="home-greeting-copy"><h1>${greeting}${preferredName?`, ${escapeHtml(preferredName)}.`:'!'} <em>Vamos treinar?</em></h1><p>${escapeHtml(motivationText)}</p>${weeklyProgressNudge?`<p class="home-progress-nudge">${escapeHtml(weeklyProgressNudge)}</p>`:''}</div></section>
   <section class="home-today-card">
    <div class="home-today-head"><span class="home-today-icon">${tileIcon.treino}</span><small>${todayWorkout?(completed.includes(todayWorkout.id)?'TREINO DE HOJE · CONCLUÍDO':'TREINO DE HOJE'):todayIsRest?'DIA DE RECUPERAÇÃO':planContext.finished?'PLANO CONCLUÍDO':planContext.started?'PLANO':'PLANO A INICIAR'}</small><span class="home-today-day">${planContext.active?`DIA ${planContext.dayNumber} · ${planContext.weekday.toUpperCase()}`:planContext.finished?'PERÍODO FINALIZADO':`INÍCIO ${dateLabel(planContext.startDate)}`}</span></div><h2 class="home-today-name">${escapeHtml(todayWorkout?workoutDisplayName(todayWorkout):todayIsRest?'Dia de descanso':planContext.finished?'Seu período de treino foi concluído':'Seu plano ainda não começou')}</h2>
    <div class="home-today-meta"><span><b>${todayWorkout?.items.length||0}</b> exercícios</span><span><b>◷</b> ${escapeHtml(todayWorkout?.duration||'Recuperação / planejamento')}</span></div>

@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.15
+MEU TREINO — ATUALIZAÇÃO 1.4.18
 
 PACOTE DE MELHORIAS
 
@@ -85,54 +85,75 @@ AJUSTES v1.4.6
 - Versão e cache do Service Worker atualizados para v1.4.6.
 
 
-AJUSTES v1.4.15
+AJUSTES v1.4.18
 - Popup Meu Progresso: removido botão Cancelar duplicado; o botão Cancelar inferior permanece e agora é o único associado ao evento de fechamento.
 - Botão da tela renomeado para “Registrar progresso da semana”.
 - Dieta: botão de atualização fica oculto enquanto o perfil estiver incompleto; aparece após a estimativa do perfil estar disponível.
 - Botão e ação da dieta renomeados para “Atualizar sugestão de dieta”, considerando que a primeira sugestão é criada automaticamente após completar o perfil.
-- Versão exibida, referências CSS/JS e cache do Service Worker atualizados para v1.4.15.
+- Versão exibida, referências CSS/JS e cache do Service Worker atualizados para v1.4.18.
 
 
-AJUSTES v1.4.15
+AJUSTES v1.4.18
 - Botão Registrar progresso da semana voltou ao padrão visual dos atalhos de ação, igual ao botão de atualizar dieta.
 - Calendário de atividades passa a abrir acima do modal de registro, com camada de interação própria.
 - Cálculo de velocidade/distância reforçado: ao alterar a duração, o app identifica o campo preenchido e calcula o correspondente automaticamente.
 - Rótulos abreviados para Velocidade (km/h) e Distância (km), com altura reservada para manter os campos alinhados.
 
 
-VERSÃO 1.4.15
+VERSÃO 1.4.18
 - Padroniza os cabeçalhos das telas de módulos usando Meus Treinos como referência (rótulo superior, título, tamanhos e espaçamentos).
 - Sincroniza o ícone do navegador e a cor da barra do navegador com a cor principal selecionada.
 - Observação: o ícone fixado na tela inicial do Android é gerenciado pelo manifesto/cache do sistema. A atualização pode exigir atualizar ou reinstalar o atalho/aplicativo pelo navegador após publicar a versão.
 
 
-VERSÃO 1.4.15 — correção emergencial
+VERSÃO 1.4.18 — correção emergencial
 - Corrige referência de variável no carregamento do tema que impedia a inicialização do aplicativo.
 - Mantém a padronização dos cabeçalhos da versão 1.4.9.
 
 
-VERSÃO 1.4.15 — correção crítica
+VERSÃO 1.4.18 — correção crítica
 - Corrige a referência residual favicon.type para themeFavicon.type na aplicação do tema. Essa falha causava exceção na inicialização e impedia a renderização da tela e o funcionamento do menu.
 - Atualiza as referências e o cache para forçar a carga dos arquivos desta versão.
 
 
-VERSÃO 1.4.15
+VERSÃO 1.4.18
 - Corrige a padronização dos cabeçalhos das telas Atividades, Dieta e Progresso: os rótulos e títulos agora usam as mesmas medidas, pesos e margens da seção Meus Treinos.
 - O ícone instalado do Android continua dependente dos arquivos de ícone declarados no manifesto e da instalação do PWA. Esta versão não altera esses arquivos de manifesto/ícone; não reinstale esperando mudança de cor do ícone.
 
-VERSÃO 1.4.15
+VERSÃO 1.4.18
 - Aplica nas telas Atividades Livres, Minha Dieta e Meu Progresso as mesmas medidas finais do cabeçalho de Meus Treinos.
 - Aumenta o título branco e o rótulo laranja conforme a prévia v3 aprovada.
 - Reduz a distância superior das telas extras para alinhar a posição do cabeçalho com Meus Treinos.
 - Mantém botões, conteúdo, dados e demais funcionalidades sem alterações.
 
-VERSÃO 1.4.15
+VERSÃO 1.4.18
 - Ajusta o posicionamento vertical dos cabeçalhos de Atividades Livres, Minha Dieta e Meu Progresso para usar o mesmo respiro superior da referência Meus Treinos, evitando somar padding do container e margem do título.
 - Aumenta o título branco de 25px para 28px (aproximadamente 12%), respeitando a escala de fonte selecionada no aplicativo.
 - Mantém o rótulo laranja, o espaçamento curto entre rótulo e título, os botões e o conteúdo das telas.
 
-VERSÃO 1.4.15
+VERSÃO 1.4.18
 - Aumenta o título branco de Meus Treinos para o mesmo tamanho dos demais módulos.
 - Padroniza os títulos de Meus Treinos, Atividades Livres, Minha Dieta e Meu Progresso com escala responsiva: 28px no celular e até 36px em telas web largas.
 - Aumenta os rótulos superiores para melhor leitura na web: 11px no celular e até 13px em telas largas.
 - Mantém escala adaptável às configurações de fonte do aplicativo.
+
+VERSÃO 1.4.18
+- Aumenta o título de boas-vindas na tela inicial, respeitando a escala de fonte e o tamanho da tela.
+- Aumenta a mensagem de apoio abaixo da saudação.
+- Aumenta o slogan “SEU TREINO • SUA EVOLUÇÃO” no cabeçalho, com ajuste responsivo para celular e web.
+- Substitui a frase fixa por uma mensagem motivacional contextual baseada nos registros do dia anterior.
+- Quando há treino/atividade registrada, pode destacar tempo ativo, distância, quantidade de treinos ou calorias ativas estimadas.
+- Quando ontem foi descanso previsto no calendário e não há atividade registrada, reconhece a recuperação e incentiva o novo dia.
+- Quando não há dados suficientes, usa uma mensagem neutra sem presumir desempenho.
+
+VERSÃO 1.4.18
+- Acrescenta mensagem motivacional acolhedora quando havia treino programado no dia anterior, mas não existe registro de sessão.
+- A mensagem lembra que nem sempre é possível treinar todos os dias e incentiva a retomar no próprio ritmo, sem culpa.
+- Mantém mensagem distinta para descanso previsto e para dias sem dados suficientes.
+
+VERSÃO 1.4.18
+- Alterna diariamente a mensagem de destaque da tela inicial entre motivação de treino e incentivo à alimentação.
+- As mensagens de alimentação consideram os registros de refeições consumidas dos últimos três dias e variam conforme haja registros, plano de dieta ou ausência de plano.
+- Inclui lembrete de evolução semanal a cada 7 dias desde o registro mais recente de peso/medidas, com frases variadas e tom acolhedor.
+- O lembrete semanal aparece como uma segunda linha discreta na saudação e deixa de aparecer após o usuário atualizar peso ou medidas; a contagem recomeça a partir da nova data.
+- A seleção das frases é determinística por data local, evitando mudanças aleatórias ao atualizar a tela.
