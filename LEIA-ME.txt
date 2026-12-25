@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.3
+MEU TREINO — ATUALIZAÇÃO 1.4.4
 
 PACOTE DE MELHORIAS
 
@@ -60,3 +60,11 @@ AJUSTES COMPLEMENTARES v1.4.2
 AJUSTE COMPLEMENTAR v1.4.3
 - O popup “Gerar treinos” passa a seguir o mesmo padrão de rolagem vertical do popup de Atividades: fica posicionado abaixo do cabeçalho, mantém o conteúdo dentro da área visível e permite rolar até os controles finais e os botões de ação em telas menores.
 - O cache do service worker foi atualizado para garantir a renovação dos arquivos após a publicação.
+
+
+AJUSTES v1.4.4
+- Popup Minha Dieta: rolagem vertical completa e área de ações no final, mantendo os botões Gerar/Atualizar e Cancelar acessíveis.
+- Popup Gerar Treinos: botão Cancelar adicionado ao lado de Gerar meu treino no rodapé; ambos ficam após as configurações e acessíveis ao rolar até o final.
+- Popup Atividades Livres: botão Cancelar adicionado ao lado de Salvar atividade no rodapé.
+- Popups de Dieta, Gerar Treinos e Atividades Livres ajustados para rolagem vertical em telas menores.
+- Versão exibida no Menu Principal atualizada para v1.4.4; referências de CSS/JS e cache do Service Worker atualizadas.

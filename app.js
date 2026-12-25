@@ -670,10 +670,10 @@ function openWorkoutGeneratorModal(){
    <div class="generator-plan-start"><span>Data de início do plano</span><input id="planStartDateInput" type="hidden" value="${escapeHtml(planStartDate)}"><button type="button" id="planStartDateTrigger" class="app-date-trigger"><span>${dateLabel(planStartDate)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2"/></svg></button></div>
    <p class="note">A duração é estimada considerando séries, pausas e transições entre exercícios. O gênero permanece apenas como informação do perfil.</p>
   </section>
-  <button type="button" class="primary-btn workout-generator-submit" id="generatePlan">✦ Gerar meu treino</button>
+  <div class="workout-generator-actions"><button type="button" class="primary-btn workout-generator-submit" id="generatePlan">✦ Gerar meu treino</button><button type="button" class="app-dialog-cancel workout-generator-cancel">Cancelar</button></div>
  </section>`;
  document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
- let onKey=null;const close=()=>{if(onKey)document.removeEventListener('keydown',onKey);closeAppDialog(modal);};modal.querySelector('.modal-close').onclick=close;modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ let onKey=null;const close=()=>{if(onKey)document.removeEventListener('keydown',onKey);closeAppDialog(modal);};modal.querySelector('.modal-close').onclick=close;modal.querySelector('.workout-generator-cancel').onclick=close;modal.addEventListener('click',event=>{if(event.target===modal)close();});
  let draftSeries=Number(prefs.series)||3,draftReps=Number(prefs.reps)||12,draftCustom=prefs.customSeries!==false;
  const updateChoices=(selector,value)=>modal.querySelectorAll(selector).forEach(button=>{const chosen=Number(button.dataset.modalSeries??button.dataset.modalReps)===Number(value);button.classList.toggle('selected',chosen);button.setAttribute('aria-pressed',String(chosen));});
  modal.querySelectorAll('[data-modal-series]').forEach(button=>button.onclick=()=>{draftSeries=Number(button.dataset.modalSeries);updateChoices('[data-modal-series]',draftSeries);});
@@ -1596,7 +1596,7 @@ function openDietGeneratorModal(){
  const goalOptions=[{value:'loss',label:'Emagrecimento'},{value:'maintenance',label:'Manutenção'},{value:'gain',label:'Ganho de massa'}];
  const factorOptions=[{value:'1.2',label:'Baixo · pouca atividade fora dos treinos'},{value:'1.375',label:'Leve · 1 a 3 dias por semana'},{value:'1.55',label:'Moderado · 3 a 5 dias por semana'},{value:'1.725',label:'Alto · 6 a 7 dias por semana'}];
  const estimate=dietEstimate();
- const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay';
+ const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay diet-generator-modal';
  modal.innerHTML=`<section class="modal-sheet app-dialog-sheet diet-generator-sheet" role="dialog" aria-modal="true" aria-label="Gerar sugestão de dieta"><div class="modal-head"><div><small>PLANEJAMENTO ALIMENTAR</small><h2>Gerar sugestão de dieta</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><p class="app-dialog-message">A sugestão utiliza seus dados corporais do Perfil. Escolha o objetivo e o nível de atividade fora dos treinos.</p>${!estimate?'<p class="diet-profile-inline"><a href="#" id="dietGeneratorProfile">Completar dados no Perfil</a></p>':''}<div class="diet-generator-fields">${appSelectMarkup('dietModalGoal','Objetivo',goal,goalOptions)}${appSelectMarkup('dietModalActivity','Nível de atividade',String(dietPreferences.activityFactor||1.55),factorOptions)}</div>${estimate?`<div class="diet-profile-reference"><span><small>PESO</small><b>${dietRound(estimate.weight,1)} kg</b></span><span><small>ALTURA</small><b>${dietRound(estimate.height)} cm</b></span><span><small>IDADE</small><b>${estimate.age} anos</b></span></div>`:'<div class="diet-profile-reference diet-profile-missing"><strong>Complete peso, altura e data de nascimento para calcular sua sugestão.</strong></div>'}<div class="diet-generator-actions"><button type="button" class="primary-btn workout-generator-submit" id="dietGenerateConfirm">${dietPlan?'✦ Atualizar sugestão':'✦ Gerar sugestão'}</button><button type="button" class="app-dialog-cancel diet-generator-cancel">Cancelar</button></div></section>`;
  document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
  const close=()=>closeAppDialog(modal);modal.querySelector('.modal-close').onclick=close;modal.querySelector('.app-dialog-cancel').onclick=close;modal.addEventListener('click',event=>{if(event.target===modal)close();});
@@ -1859,7 +1859,7 @@ function renderActivities(){
     <label class="activity-field activity-field-wide"><span>Observações (opcional)</span><textarea id="activityNotes" rows="2" maxlength="300" placeholder="Como foi a atividade? Ritmo, percurso, sensação..."></textarea></label>
    </div>
    <p id="activityEstimatePreview" class="note activity-estimate-preview">Informe a duração e preencha velocidade ou distância. O outro campo será calculado automaticamente. As calorias também serão estimadas quando houver dados suficientes.</p>
-   <button class="primary-btn" type="submit">＋ Salvar atividade</button>
+   <div class="activity-form-actions"><button class="primary-btn" type="submit">＋ Salvar atividade</button><button class="app-dialog-cancel activity-cancel-btn" type="button">Cancelar</button></div>
   </form>
  </div>
  <div class="view-card run-history-card activity-history-card"><div class="home-section-head"><div><span class="eyebrow">HISTÓRICO COMPLETO</span><h3>Suas atividades livres</h3></div><span class="run-history-count">${rows.length} registro(s)</span></div>
@@ -1872,7 +1872,7 @@ function renderActivities(){
  activityModalSheet.appendChild(activityModalHead);if(activityFormCard)activityModalSheet.appendChild(activityFormCard);activityModal.appendChild(activityModalSheet);document.body.appendChild(activityModal);
  const closeActivityModal=()=>closeAppDialog(activityModal);
  extraView.querySelector('#activityOpenEntry').onclick=()=>{activityModal.classList.add('is-visible');activityModal.querySelector('#activityType')?.focus();};
- activityModal.querySelector('.modal-close').onclick=closeActivityModal;activityModal.addEventListener('click',event=>{if(event.target===activityModal)closeActivityModal();});
+ activityModal.querySelector('.modal-close').onclick=closeActivityModal;activityModal.querySelector('.activity-cancel-btn').onclick=closeActivityModal;activityModal.addEventListener('click',event=>{if(event.target===activityModal)closeActivityModal();});
  const type=$('#activityType'),environment=$('#activityEnvironment'),other=$('#activityOther'),otherWrap=$('#activityOtherWrap'),equipmentWrap=$('#activityEquipmentWrap'),equipment=$('#activityEquipment');
  let activityCalcMode='';
  const duration=()=>((Number($('#activityHours').value)||0)*60)+(Number($('#activityMinutes').value)||0);
