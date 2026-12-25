@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.4
+MEU TREINO — ATUALIZAÇÃO 1.4.5
 
 PACOTE DE MELHORIAS
 
@@ -68,3 +68,12 @@ AJUSTES v1.4.4
 - Popup Atividades Livres: botão Cancelar adicionado ao lado de Salvar atividade no rodapé.
 - Popups de Dieta, Gerar Treinos e Atividades Livres ajustados para rolagem vertical em telas menores.
 - Versão exibida no Menu Principal atualizada para v1.4.4; referências de CSS/JS e cache do Service Worker atualizadas.
+
+
+AJUSTES v1.4.5
+- Botões Cancelar dos popups de Dieta, Gerar Treinos e Atividades Livres padronizados com a mesma largura e altura dos respectivos botões principais.
+- Tela de Progresso renomeada para “Meu Progresso” somente no título da tela; navegação e menu preservam o rótulo do módulo.
+- Incluído botão “Registrar Progresso” abaixo do título da tela.
+- Novo popup unificado para registrar peso e medidas corporais da semana, com campos opcionais, validação, data do registro e rolagem vertical completa.
+- Ações finais “Salvar Progresso” e “Cancelar” com mesma largura e altura, mantendo o padrão visual dos demais popups.
+- Versão do menu, referências dos arquivos e cache do Service Worker atualizados para v1.4.5.

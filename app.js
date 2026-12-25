@@ -1688,7 +1688,7 @@ function renderProgress(){
  const monthlyGroups=new Map();
  allRows.forEach(row=>{const raw=String(row.date||'');const key=/^\d{4}-\d{2}/.test(raw)?raw.slice(0,7):(()=>{const d=parseProgressDate(row.date);return d?`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`:'';})();if(key){if(!monthlyGroups.has(key))monthlyGroups.set(key,[]);monthlyGroups.get(key).push(row);}});
  const monthlyCards=[...monthlyGroups.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([key,items])=>{const [year,month]=key.split('-').map(Number);const label=monthYearLabel(new Date(year,month-1,1));const calories=items.reduce((n,row)=>n+(Number(row.caloriesActive)||0),0);const moving=items.filter(row=>row.recordType!=='workout');const distance=moving.reduce((n,row)=>n+(Number(row.distanceKm)||0),0);return `<article class="monthly-history-item"><div class="monthly-history-head"><h3>${label.charAt(0).toUpperCase()+label.slice(1)}</h3><strong>${items.length} atividade(s)</strong></div><div class="monthly-history-stats"><span>${formatKcal(calories)}<small> kcal ativas</small></span><span>${distance.toLocaleString('pt-BR',{maximumFractionDigits:1})}<small> km registrados</small></span></div><div class="activity-log-list">${items.map(row=>`<div class="activity-log-item"><span><b>${escapeHtml(row.name||row.sourceLabel||'Atividade')}</b><small>${dateLabel(row.date)} · ${Number(row.durationMinutes)||0} min</small></span><strong>${row.caloriesActive==null?'—':formatKcal(row.caloriesActive)}</strong></div>`).join('')}</div></article>`;}).join('');
- extraView.innerHTML=`<div class="view-heading"><small>REGISTRO DE DADOS</small><h2>Progresso</h2></div><section class="view-card progress-intro-card"><p class="note">Acompanhe suas atividades e a evolução semanal do peso e das medidas. Novos registros são feitos pelos cards da tela inicial.</p></section>
+ extraView.innerHTML=`<div class="view-heading"><small>REGISTRO DE DADOS</small><h2>Meu Progresso</h2></div><button type="button" class="primary-btn progress-register-trigger" id="openProgressRegistration">＋ Registrar Progresso</button><section class="view-card progress-intro-card"><p class="note">Acompanhe sua evolução semanal de peso e medidas, além do histórico das atividades registradas.</p></section>
  ${showProgressEnergyComparison?`<div class="view-card tracking-entry-card progress-detail-card progress-energy-comparison-card" id="progress-energy-comparison-card"><h3>Comparativo Energético</h3><p class="note">Comparação semanal entre a ingestão registrada e o gasto energético total.</p>${progressEnergyChart}</div>`:''}
  <div class="view-card tracking-entry-card progress-detail-card" id="progress-energy-card"><h3>Histórico de gasto ativo</h3><p class="note">Calorias ativas estimadas em treinos e atividades registrados; este histórico não inclui o metabolismo basal.</p><div class="stat-grid"><div class="stat"><strong>${formatKcal(energyTotal)}</strong><span>Total ativo acumulado</span></div><div class="stat"><strong>${allRows.length}</strong><span>Atividades registradas</span></div></div>${energyList||'<div class="workout-history-empty"><strong>Nenhum gasto registrado</strong><p>Conclua um treino ou registre uma atividade para acompanhar as calorias informadas.</p></div>'}</div>
  <div class="view-card tracking-entry-card progress-detail-card" id="progress-weekly-card"><h3>Resumo semanal</h3><p class="note">${weekRangeLabel}</p><div class="stat-grid"><div class="stat"><strong>${weekWorkouts.length}</strong><span>Treinos</span></div><div class="stat"><strong>${weekRuns.length}</strong><span>Atividades livres</span></div><div class="stat"><strong>${Math.floor(weekMinutes/60)}h ${Math.round(weekMinutes%60)}min</strong><span>Tempo ativo</span></div><div class="stat"><strong>${weekDistance.toLocaleString('pt-BR',{maximumFractionDigits:1})} km</strong><span>Distância</span></div><div class="stat"><strong>${weekCalories?formatKcal(weekCalories):'—'}</strong><span>Calorias registradas</span></div></div><div class="weekly-detail-days"><h3>Atividades por dia</h3>${weekDays}</div>${thisWeek.length?`<div class="activity-log-list">${thisWeek.map(row=>`<div class="activity-log-item"><span><b>${escapeHtml(row.name||row.sourceLabel||'Atividade')}</b><small>${dateLabel(row.date)} · ${Number(row.durationMinutes)||0} min · ${escapeHtml(row.sourceLabel||'Atividade')}</small></span><strong>${row.caloriesActive==null?'—':formatKcal(row.caloriesActive)}</strong></div>`).join('')}</div>`:'<div class="workout-history-empty"><strong>Nenhuma atividade nesta semana</strong><p>Seus treinos e atividades registrados aparecerão aqui.</p></div>'}</div>
@@ -1696,6 +1696,8 @@ function renderProgress(){
  <div class="view-card tracking-entry-card progress-detail-card" id="progress-weight-history-card"><h3>Histórico de peso</h3><p class="note">O gráfico mostra os últimos 12 registros; a lista mantém todo o histórico, do mais recente ao mais antigo.</p>${weightHistoryChart}<div class="measurement-history">${weightHistoryRows||'<p class="note">Ainda não há registros semanais de peso.</p>'}</div></div>
  <div class="view-card tracking-entry-card progress-detail-card" id="progress-measure-history-card"><h3>Histórico de medidas</h3><p class="note">O gráfico mostra os últimos 12 registros da medida selecionada; a lista mantém todo o histórico.</p><div class="progress-measure-selector">${appSelectMarkup('progressMeasureMetric','Medida exibida',selectedMeasure,metrics.map(([value,label])=>({value,label})))}</div>${measureHistoryChart}<div class="measurement-history">${measureHistoryRows||'<p class="note">Ainda não há registros semanais de medidas.</p>'}</div></div>`;
  bindAppSelects();
+ const openProgressRegistration=$('#openProgressRegistration');
+ if(openProgressRegistration)openProgressRegistration.onclick=()=>openProgressRegistrationModal();
  const progressMeasureSelect=$('#progressMeasureMetric');
  if(progressMeasureSelect)progressMeasureSelect.onchange=()=>{selectedMeasure=progressMeasureSelect.value;localStorage.setItem('measureMetricSelectedV1',JSON.stringify(selectedMeasure));renderProgress();};
 }
@@ -1723,6 +1725,67 @@ function openProgressRecordModal(kind){
    measureLog.sort((a,b)=>(Number(a.week)||0)-(Number(b.week)||0));bodyMeasures={...bodyMeasures,...values};saveBodyMeasures();localStorage.setItem('measureLogV1',JSON.stringify(measureLog));
   }
   close();renderHome();if(!extraView.classList.contains('hidden')&&$('#progressMeasureMetric'))renderProgress();showAppToast('Registro semanal salvo.','success');
+ };
+}
+
+function openProgressRegistrationModal(){
+ const existingWeeks=[...weightLog,...measureLog].map(row=>Number(row.week)||0).filter(Boolean);
+ const week=Math.max(1,...existingWeeks)+1;
+ const date=localDateValue();
+ const metrics=PROGRESS_MEASURE_KEYS;
+ const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay progress-record-modal';
+ modal.innerHTML=`<section class="modal-sheet app-dialog-sheet progress-record-sheet progress-combined-record-sheet" role="dialog" aria-modal="true" aria-label="Registrar progresso da semana">
+  <div class="modal-head"><div><small>MEU PROGRESSO · SEMANA ${week}</small><h2>Registrar progresso</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div>
+  <p class="app-dialog-message">Registre seu peso e as medidas corporais desta semana. Você pode preencher somente os campos que deseja atualizar.</p>
+  <div class="progress-combined-weight"><label for="progressCombinedWeight">Peso desta semana (kg)</label><input id="progressCombinedWeight" type="text" inputmode="decimal" placeholder="Ex.: 90,5"></div>
+  <h3 class="progress-combined-section-title">Medidas corporais (cm)</h3>
+  <div class="measurement-form progress-popup-measurements">${metrics.map(([key,label])=>`<label>${label}<input type="text" inputmode="decimal" data-progress-combined-measure="${key}" placeholder="Ex.: 90,0"></label>`).join('')}</div>
+  <label class="progress-combined-date-label">Data do registro<input type="date" id="progressCombinedDate" value="${date}"></label>
+  <div class="app-dialog-actions progress-combined-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="primary-btn" id="saveCombinedProgress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Salvar Progresso</button></div>
+ </section>`;
+ document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
+ const close=()=>closeAppDialog(modal);
+ modal.querySelector('.modal-close').onclick=close;
+ modal.querySelector('.app-dialog-cancel').onclick=close;
+ modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ modal.querySelector('#saveCombinedProgress').onclick=()=>{
+  const weightRaw=modal.querySelector('#progressCombinedWeight').value.trim();
+  const weight=weightRaw?parsePtNumber(weightRaw):null;
+  if(weightRaw&&(!Number.isFinite(weight)||weight<20||weight>350)){
+   showAppToast('Informe um peso válido entre 20 e 350 kg.','error');return;
+  }
+  const values={};let hasMeasure=false;
+  for(const [key,label] of metrics){
+   const raw=modal.querySelector(`[data-progress-combined-measure="${key}"]`).value.trim();
+   if(!raw)continue;
+   const value=parsePtNumber(raw);
+   if(!Number.isFinite(value)||value<10||value>250){
+    showAppToast(`Informe um valor válido para ${label}, entre 10 e 250 cm.`,'error');return;
+   }
+   values[key]=value;hasMeasure=true;
+  }
+  if(!weightRaw&&!hasMeasure){
+   showAppToast('Informe o peso ou pelo menos uma medida para salvar o progresso.','error');return;
+  }
+  const recordDate=modal.querySelector('#progressCombinedDate').value||date;
+  if(weightRaw){
+   const existing=weightLog.findIndex(row=>Number(row.week)===week);
+   const entry={...(existing>=0?weightLog[existing]:{}),week,weight,date:recordDate,isBaseline:false};
+   if(existing>=0)weightLog[existing]=entry;else weightLog.push(entry);
+   weightLog.sort((a,b)=>(Number(a.week)||0)-(Number(b.week)||0));
+   bodyProfile.weight=weight;saveBody();
+   localStorage.setItem('weightLogV3',JSON.stringify(weightLog));
+  }
+  if(hasMeasure){
+   const existing=measureLog.findIndex(row=>Number(row.week)===week);
+   const entry={...(existing>=0?measureLog[existing]:{}),week,...values,date:recordDate,isBaseline:false};
+   if(existing>=0)measureLog[existing]=entry;else measureLog.push(entry);
+   measureLog.sort((a,b)=>(Number(a.week)||0)-(Number(b.week)||0));
+   bodyMeasures={...bodyMeasures,...values};saveBodyMeasures();
+   localStorage.setItem('measureLogV1',JSON.stringify(measureLog));
+  }
+  close();renderHome();renderProgress();
+  showAppToast('Progresso semanal salvo.','success');
  };
 }
 function showBirthDatePicker(){
