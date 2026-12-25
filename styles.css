@@ -1286,6 +1286,14 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
 .calendar-month-head{display:grid;grid-template-columns:42px 1fr 42px;align-items:center;gap:8px;margin:4px 0 12px}
 .calendar-month-head strong{text-align:center;text-transform:capitalize;font-size:calc(16px * var(--font-scale,1))}
 .calendar-month-head button{height:40px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);color:var(--accent);font-size:25px}
+/* v1.4.23: five navigation controls on the workout-plan calendar stay on one row */
+.plan-calendar-month-head{grid-template-columns:42px 42px minmax(0,1fr) 42px 42px;gap:6px}
+.plan-calendar-month-head strong{min-width:0;white-space:nowrap;font-size:min(calc(16px * var(--font-scale,1)),18px);line-height:1.2}
+.plan-calendar-month-head button{min-width:0;padding:0}
+@media(max-width:390px){
+ .plan-calendar-month-head{grid-template-columns:34px 34px minmax(0,1fr) 34px 34px;gap:4px}
+ .plan-calendar-month-head button{height:38px;font-size:21px}
+}
 .calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
 .calendar-weekdays span{text-align:center;padding:7px 0;color:var(--muted);font-size:calc(9px * var(--font-scale,1));font-weight:900}
 .calendar-day{min-width:0;aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:var(--panel2);color:var(--txt);font-size:calc(12px * var(--font-scale,1));font-weight:750}
