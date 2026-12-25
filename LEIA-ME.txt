@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO 1.4.7
+MEU TREINO — ATUALIZAÇÃO 1.4.8
 
 PACOTE DE MELHORIAS
 
@@ -85,9 +85,16 @@ AJUSTES v1.4.6
 - Versão e cache do Service Worker atualizados para v1.4.6.
 
 
-AJUSTES v1.4.7
+AJUSTES v1.4.8
 - Popup Meu Progresso: removido botão Cancelar duplicado; o botão Cancelar inferior permanece e agora é o único associado ao evento de fechamento.
 - Botão da tela renomeado para “Registrar progresso da semana”.
 - Dieta: botão de atualização fica oculto enquanto o perfil estiver incompleto; aparece após a estimativa do perfil estar disponível.
 - Botão e ação da dieta renomeados para “Atualizar sugestão de dieta”, considerando que a primeira sugestão é criada automaticamente após completar o perfil.
-- Versão exibida, referências CSS/JS e cache do Service Worker atualizados para v1.4.7.
+- Versão exibida, referências CSS/JS e cache do Service Worker atualizados para v1.4.8.
+
+
+AJUSTES v1.4.8
+- Botão Registrar progresso da semana voltou ao padrão visual dos atalhos de ação, igual ao botão de atualizar dieta.
+- Calendário de atividades passa a abrir acima do modal de registro, com camada de interação própria.
+- Cálculo de velocidade/distância reforçado: ao alterar a duração, o app identifica o campo preenchido e calcula o correspondente automaticamente.
+- Rótulos abreviados para Velocidade (km/h) e Distância (km), com altura reservada para manter os campos alinhados.

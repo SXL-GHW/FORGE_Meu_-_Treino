@@ -1834,7 +1834,7 @@ function showActivityDatePicker(){
  const input=$('#activityDate');if(!input)return;
  const selected=input.value?new Date(`${input.value}T12:00:00`):new Date();
  let shownMonth=new Date(selected.getFullYear(),selected.getMonth(),1);
- const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay';
+ const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay activity-date-modal';
  modal.innerHTML=`<section class="modal-sheet app-dialog-sheet calendar-sheet" role="dialog" aria-modal="true" aria-label="Selecionar data da atividade"><div class="modal-head"><div><small>REGISTRO DE ATIVIDADE</small><h2>Escolher data</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><div class="calendar-month-head"><button type="button" data-calendar-shift="-1" aria-label="Mês anterior">‹</button><strong id="calendarMonthLabel"></strong><button type="button" data-calendar-shift="1" aria-label="Próximo mês">›</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days" id="calendarDays"></div><div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="setting-btn" id="calendarToday">Hoje</button></div></section>`;
  document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
  const close=()=>closeAppDialog(modal);modal.querySelector('.modal-close').onclick=close;modal.querySelector('.app-dialog-cancel').onclick=close;modal.addEventListener('click',event=>{if(event.target===modal)close();});
@@ -1916,8 +1916,8 @@ function renderActivities(){
     <label class="activity-field activity-field-wide" id="activityOtherWrap" hidden><span>Nome da atividade</span><input id="activityOther" type="text" maxlength="50" placeholder="Informe o nome da atividade" disabled></label>
     <label class="activity-field activity-field-wide" id="activityEquipmentWrap" hidden><span>Equipamento utilizado (opcional)</span><input id="activityEquipment" type="text" maxlength="60" placeholder="Ex.: esteira, bicicleta ergométrica, piscina"></label>
     <div class="activity-field activity-field-wide"><span>Duração</span><div class="activity-duration-grid"><label>Horas<input id="activityHours" type="number" min="0" max="24" value="0"></label><label>Minutos<input id="activityMinutes" type="number" min="0" max="59" value="30"></label></div></div>
-    <label class="activity-field"><span>Velocidade média (km/h)</span><input id="activitySpeed" type="text" inputmode="decimal" placeholder="Ex.: 8,0"></label>
-    <label class="activity-field"><span>Distância total (km)</span><input id="activityDistance" type="text" inputmode="decimal" placeholder="Ex.: 5,2"></label>
+    <label class="activity-field"><span>Velocidade (km/h)</span><input id="activitySpeed" type="text" inputmode="decimal" placeholder="Ex.: 8,0"></label>
+    <label class="activity-field"><span>Distância (km)</span><input id="activityDistance" type="text" inputmode="decimal" placeholder="Ex.: 5,2"></label>
     <label class="activity-field activity-field-wide"><span>Calorias gastas (estimativa ajustável)</span><input id="activityCalories" type="number" inputmode="numeric" min="0" max="10000" placeholder="Calculadas automaticamente; você pode corrigir"></label>
     <label class="activity-field activity-field-wide"><span>Observações (opcional)</span><textarea id="activityNotes" rows="2" maxlength="300" placeholder="Como foi a atividade? Ritmo, percurso, sensação..."></textarea></label>
    </div>
@@ -1946,6 +1946,11 @@ function renderActivities(){
   if(changed==='distance')activityCalcMode='distance';
   if(changed==='speed'&&!speedInput.value.trim()){distanceInput.value='';activityCalcMode='';}
   if(changed==='distance'&&!distanceInput.value.trim()){speedInput.value='';activityCalcMode='';}
+  // Ao alterar a duração, recupera a origem pelo campo que já contém valor.
+  if(changed==='duration'&&!activityCalcMode){
+   if(distanceInput.value.trim())activityCalcMode='distance';
+   else if(speedInput.value.trim())activityCalcMode='speed';
+  }
   if(total>0&&activityCalcMode==='speed'&&speedInput.value.trim()){
    const speed=parsePtNumber(speedInput.value);if(Number.isFinite(speed)&&speed>0)distanceInput.value=decimalText(speed*total/60);
   }else if(total>0&&activityCalcMode==='distance'&&distanceInput.value.trim()){

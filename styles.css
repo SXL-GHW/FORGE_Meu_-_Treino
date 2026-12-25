@@ -2352,3 +2352,27 @@ select.native-app-select-source{position:absolute!important;left:0!important;top
   color:var(--accent-contrast,var(--bg))!important;
   border:1px solid var(--accent)!important;
 }
+
+
+/* v1.4.8 — consistência dos botões, calendário em primeiro plano e campos alinhados */
+.progress-register-trigger{
+  background:var(--accent-soft)!important;
+  color:var(--accent-ink)!important;
+  border:1px solid var(--accent)!important;
+  border-radius:12px!important;
+  font-weight:900!important;
+  box-shadow:none!important;
+}
+.activity-date-modal{z-index:10050!important;pointer-events:auto!important;}
+.activity-date-modal .app-dialog-sheet{position:relative;z-index:1;}
+.activity-form-grid .activity-field:not(.activity-field-wide)>span{
+  min-height:2.7em!important;
+  display:flex!important;
+  align-items:flex-end!important;
+  line-height:1.2!important;
+}
+.activity-form-grid .activity-field input,
+.activity-form-grid .activity-field select{min-width:0!important;}
+@media(max-width:600px){
+  .activity-form-grid .activity-field:not(.activity-field-wide)>span{font-size:calc(11px * var(--font-scale,1))!important;}
+}
