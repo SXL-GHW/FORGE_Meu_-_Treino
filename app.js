@@ -670,9 +670,12 @@ function openWorkoutGeneratorModal(){
    <div class="workout-preference-row"><div><strong>Séries personalizadas</strong><small>Permitir repetições e cargas por série</small></div><label class="app-switch"><input id="modalCustomSeriesSwitch" type="checkbox" role="switch" aria-label="Ativar séries personalizadas" ${prefs.customSeries!==false?'checked':''}><span class="app-switch-track"><i></i></span></label></div>
   </section>
   <section class="generator-modal-group generator-modal-fields"><div class="generator-modal-heading"><span class="workout-preferences-icon">${settingsSectionIcon('generator')}</span><div><strong>Preferências do plano</strong><small>O gerador usa estas respostas para montar a divisão semanal</small></div></div>
-   <div class="generator-grid">${appSelectMarkup('goalSelect','Objetivo',prefs.goal,[{value:'emagrecimento',label:'Emagrecimento / definição'},{value:'hipertrofia',label:'Hipertrofia'},{value:'forca',label:'Força'},{value:'condicionamento',label:'Condicionamento'},{value:'saude',label:'Saúde e bem-estar'}])}${appSelectMarkup('levelSelect','Nível',prefs.level,[{value:'iniciante',label:'Iniciante'},{value:'intermediario',label:'Intermediário'},{value:'avancado',label:'Avançado'}])}${appSelectMarkup('daysSelect','Dias por semana',prefs.days,[3,4,5,6].map(n=>({value:n,label:`${n} dias por semana`}))) }${appSelectMarkup('sessionMinutesSelect','Tempo disponível por treino',prefs.sessionMinutes,[30,45,60,75,90].map(n=>({value:n,label:`${n} minutos`})))}${appSelectMarkup('equipmentAccessSelect','Equipamentos disponíveis',prefs.equipmentAccess,[{value:'complete',label:'Academia completa'},{value:'basic',label:'Academia básica'},{value:'home-dumbbells',label:'Casa: halteres e peso corporal'},{value:'bodyweight',label:'Somente peso corporal'}])}${appSelectMarkup('trainingStyleSelect','Preferência de equipamento',prefs.trainingStyle,[{value:'mixed',label:'Misto (máquinas e pesos livres)'},{value:'machines',label:'Prefiro máquinas e polias'},{value:'free',label:'Prefiro pesos livres'}])}${appSelectMarkup('cardioPreferenceSelect','Cardio no plano',prefs.cardioPreference||'moderado',[{value:'none',label:'Não incluir cardio'},{value:'leve',label:'Leve • 15 min em 2 dias'},{value:'moderado',label:'Moderado • 25 min em até 3 dias'},{value:'avancado',label:'Avançado • 45–55 min, com dias exclusivos de cardio'}])}${appSelectMarkup('planWeeksSelect','Período do plano',planWeeks,[4,6,8,10,12,16,20,24,36,52].map(n=>({value:n,label:`${n} semanas`})))}</div>
-   <div class="generator-advanced-cardio-days hidden" id="advancedCardioDaysField"><div><strong>Dias exclusivos de cardio</strong><small>Para planos de 5 ou 6 dias, escolha quantos dias serão reservados somente para cardio. Em planos de 3 ou 4 dias, será usado 1 dia exclusivo.</small></div><div class="segmented" role="group" aria-label="Quantidade de dias exclusivos de cardio"><button type="button" data-advanced-cardio-days="1">1 dia</button><button type="button" data-advanced-cardio-days="2">2 dias</button></div></div>
+   <div class="generator-plan-period">${appSelectMarkup('planWeeksSelect','Período do plano',planWeeks,[4,6,8,10,12,16,20,24,36,52].map(n=>({value:n,label:`${n} semanas`})))}</div>
    <div class="generator-plan-start"><span>Data de início do plano</span><input id="planStartDateInput" type="hidden" value="${escapeHtml(planStartDate)}"><button type="button" id="planStartDateTrigger" class="app-date-trigger"><span>${dateLabel(planStartDate)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2"/></svg></button></div>
+   <div class="generator-priority-fields generator-grid">${appSelectMarkup('trainingStyleSelect','Preferência de equipamento',prefs.trainingStyle,[{value:'mixed',label:'Misto (máquinas e pesos livres)'},{value:'machines',label:'Prefiro máquinas e polias'},{value:'free',label:'Prefiro pesos livres'}])}${appSelectMarkup('cardioPreferenceSelect','Cardio no plano',prefs.cardioPreference||'moderado',[{value:'none',label:'Não incluir cardio'},{value:'leve',label:'Leve • 15 min em 2 dias'},{value:'moderado',label:'Moderado • 25 min em até 3 dias'},{value:'avancado',label:'Avançado • 45–55 min, com dias exclusivos de cardio'}])}</div>
+   <div class="generator-advanced-cardio-days hidden" id="advancedCardioDaysField"><div><strong>Dias exclusivos de cardio</strong><small>Para planos de 5 ou 6 dias, escolha quantos dias serão reservados somente para cardio. Em planos de 3 ou 4 dias, será usado 1 dia exclusivo.</small></div><div class="segmented" role="group" aria-label="Quantidade de dias exclusivos de cardio"><button type="button" data-advanced-cardio-days="1">1 dia</button><button type="button" data-advanced-cardio-days="2">2 dias</button></div></div>
+   <div class="generator-grid">${appSelectMarkup('goalSelect','Objetivo',prefs.goal,[{value:'emagrecimento',label:'Emagrecimento / definição'},{value:'hipertrofia',label:'Hipertrofia'},{value:'forca',label:'Força'},{value:'condicionamento',label:'Condicionamento'},{value:'saude',label:'Saúde e bem-estar'}])}${appSelectMarkup('levelSelect','Nível',prefs.level,[{value:'iniciante',label:'Iniciante'},{value:'intermediario',label:'Intermediário'},{value:'avancado',label:'Avançado'}])}${appSelectMarkup('daysSelect','Dias por semana',prefs.days,[3,4,5,6].map(n=>({value:n,label:`${n} dias por semana`}))) }${appSelectMarkup('sessionMinutesSelect','Tempo disponível por treino',prefs.sessionMinutes,[30,45,60,75,90].map(n=>({value:n,label:`${n} minutos`})))}${appSelectMarkup('equipmentAccessSelect','Equipamentos disponíveis',prefs.equipmentAccess,[{value:'complete',label:'Academia completa'},{value:'basic',label:'Academia básica'},{value:'home-dumbbells',label:'Casa: halteres e peso corporal'},{value:'bodyweight',label:'Somente peso corporal'}])}</div>
+
    <p class="note">A duração é estimada considerando séries, pausas e transições entre exercícios. O gênero permanece apenas como informação do perfil.</p>
   </section>
   <div class="workout-generator-actions"><button type="button" class="primary-btn workout-generator-submit" id="generatePlan">✦ Gerar meu treino</button><button type="button" class="app-dialog-cancel workout-generator-cancel">Cancelar</button></div>
@@ -1390,7 +1393,7 @@ function openSetCompletionDialog(key,n){
    <label>Carga utilizada (kg)<input id="setEntryLoad" type="text" inputmode="decimal" autocomplete="off" placeholder="Ex.: 12,5" value="${loadValue===null||loadValue===undefined?'':escapeHtml(formatLoad(loadValue))}" ${canCustomize?'':'disabled'}></label>
   </div>
   <p class="set-entry-note">${canCustomize?'Cada série guarda seus próprios valores, sem alterar as outras séries.':'A personalização por série está desativada nos Ajustes. Os valores padrão serão registrados.'}</p>
-  <div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="primary-btn app-dialog-confirm">${wasDone?'Salvar alterações':'Concluir série ✓'}</button></div>
+  <div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="primary-btn app-dialog-confirm">${wasDone?'Salvar alterações':'Concluir série'}</button></div>
   ${wasDone?'<button type="button" class="set-entry-unmark">Desmarcar esta série</button>':''}
  </section>`;
  document.body.append(modal);
@@ -1556,8 +1559,8 @@ function openWorkoutFinishDialog(){
   <div class="modal-head"><div><small>SESSÃO CONCLUÍDA</small><h2>Registrar resultado</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div>
   <p class="app-dialog-message">Você concluiu as atividades do treino. Deseja finalizar a sessão? A duração já foi calculada desde o início do treino; ajuste apenas se necessário. Informe também a intensidade aproximada para estimarmos o gasto energético. O cálculo usa o peso corporal salvo no perfil e valores MET de referência.</p>
   <div class="finish-fields">
-   <label>Duração (min)<input id="finishDuration" type="number" min="1" max="600" step="1" value="${Math.min(600,elapsed)}"></label>
-   <label>Tipo / intensidade<select id="finishMet"><option value="3.5">Musculação geral (MET 3,5)</option><option value="6">Musculação vigorosa (MET 6,0)</option><option value="5.8">Circuito / superséries (MET 5,8)</option><option value="7.3">Aeróbico geral (MET 7,3)</option><option value="3">Peso corporal (MET 3,0)</option></select></label>
+   <label class="finish-duration-field">Duração (min)<input id="finishDuration" type="number" min="1" max="600" step="1" value="${Math.min(600,elapsed)}"></label>
+   <label class="finish-intensity-field">Tipo / intensidade<select id="finishMet" class="finish-met-select"><option value="3.5">Musculação geral (MET 3,5)</option><option value="6">Musculação vigorosa (MET 6,0)</option><option value="5.8">Circuito / superséries (MET 5,8)</option><option value="7.3">Aeróbico geral (MET 7,3)</option><option value="3">Peso corporal (MET 3,0)</option></select></label>
   </div>
   <p class="note">${bodyProfile.weight>0?`Peso usado no cálculo: ${fmtKg(bodyProfile.weight)}.`:'Para calcular calorias, cadastre seu peso em Progresso. A sessão será salva mesmo sem esse dado.'} O resultado é uma estimativa, não uma medição direta.</p>
   <div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Continuar no treino</button><button type="button" class="primary-btn app-dialog-confirm">Sim, concluir treino</button></div>
@@ -1841,7 +1844,7 @@ function renderProgress(){
  const energyTotal=allRows.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0);
  const energyByDate=new Map();
  allRows.forEach(row=>{const key=String(row.date||'').slice(0,10)||'Sem data';if(!energyByDate.has(key))energyByDate.set(key,[]);energyByDate.get(key).push(row);});
- const energyList=[...energyByDate.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,items])=>`<div class="energy-day-item"><div class="energy-day-head"><strong>${date==='Sem data'?date:dateLabel(date)}</strong><b>${formatKcal(items.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0))}</b></div>${items.map(row=>`<div class="activity-log-item"><span><b>${escapeHtml(row.name||row.sourceLabel||'Atividade')}</b><small>${escapeHtml(row.sourceLabel||'Atividade')} · ${Number(row.durationMinutes)||0} min</small></span><strong>${row.caloriesActive==null?'—':formatKcal(row.caloriesActive)}</strong></div>`).join('')}</div>`).join('');
+ const energyList=[...energyByDate.entries()].sort((a,b)=>b[0].localeCompare(a[0])).map(([date,items])=>`<div class="energy-day-item"><div class="energy-day-head"><strong class="energy-day-date">${date==='Sem data'?date:dateLabel(date)}</strong><b class="energy-day-total">${formatKcal(items.reduce((sum,row)=>sum+(Number(row.caloriesActive)||0),0))}</b></div>${items.map(row=>`<div class="activity-log-item"><span><b>${escapeHtml(row.name||row.sourceLabel||'Atividade')}</b><small>${escapeHtml(row.sourceLabel||'Atividade')} · ${Number(row.durationMinutes)||0} min</small></span><strong>${row.caloriesActive==null?'—':formatKcal(row.caloriesActive)}</strong></div>`).join('')}</div>`).join('');
  const progressEnergyDays=energyComparisonWeek(new Date());
  const progressEnergyIntake=progressEnergyDays.reduce((sum,row)=>sum+(Number(row.intake)||0),0);
  const progressEnergyExpenditure=progressEnergyDays.reduce((sum,row)=>sum+(Number(row.burn)||0),0);
@@ -1901,6 +1904,40 @@ function openProgressRecordModal(kind){
  };
 }
 
+function showProgressRecordDatePicker(ownerModal){
+ const input=ownerModal?.querySelector('#progressCombinedDate');
+ const trigger=ownerModal?.querySelector('#progressCombinedDateTrigger');
+ if(!input||!trigger)return;
+ const selected=input.value?new Date(`${input.value}T12:00:00`):new Date();
+ let shownMonth=new Date(selected.getFullYear(),selected.getMonth(),1);
+ const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay progress-date-picker-modal';
+ modal.innerHTML=`<section class="modal-sheet app-dialog-sheet calendar-sheet" role="dialog" aria-modal="true" aria-label="Selecionar data do registro"><div class="modal-head"><div><small>MEU PROGRESSO</small><h2>Data do registro</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><div class="calendar-month-head plan-calendar-month-head"><button type="button" data-progress-date-shift="-12" aria-label="Ano anterior">«</button><button type="button" data-progress-date-shift="-1" aria-label="Mês anterior">‹</button><strong id="progressCalendarMonthLabel"></strong><button type="button" data-progress-date-shift="1" aria-label="Próximo mês">›</button><button type="button" data-progress-date-shift="12" aria-label="Ano seguinte">»</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days" id="progressCalendarDays"></div><div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="setting-btn" id="progressCalendarToday">Hoje</button></div></section>`;
+ document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
+ const close=()=>closeAppDialog(modal);
+ modal.querySelector('.modal-close').onclick=close;
+ modal.querySelector('.app-dialog-cancel').onclick=close;
+ modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ const shiftMonth=delta=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+delta,1);render();};
+ const render=()=>{
+  const year=shownMonth.getFullYear(),month=shownMonth.getMonth();
+  modal.querySelector('#progressCalendarMonthLabel').textContent=monthYearLabel(shownMonth);
+  const first=new Date(year,month,1),offset=(first.getDay()+6)%7,daysInMonth=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate(),cells=[];
+  for(let i=0;i<42;i++){
+   let dayDate,other=false;
+   if(i<offset){dayDate=new Date(year,month-1,prevDays-offset+i+1);other=true;}
+   else if(i>=offset+daysInMonth){dayDate=new Date(year,month+1,i-offset-daysInMonth+1);other=true;}
+   else dayDate=new Date(year,month,i-offset+1);
+   const value=localDateValue(dayDate),isSelected=value===input.value,isToday=value===localDateValue();
+   cells.push(`<button type="button" class="calendar-day ${other?'outside-month':''} ${isSelected?'selected':''} ${isToday?'today':''}" data-progress-date="${value}" aria-pressed="${isSelected}">${dayDate.getDate()}</button>`);
+  }
+  modal.querySelector('#progressCalendarDays').innerHTML=cells.join('');
+  modal.querySelectorAll('[data-progress-date]').forEach(button=>button.onclick=()=>{input.value=button.dataset.progressDate;trigger.querySelector('span').textContent=dateLabel(input.value);close();trigger.focus();});
+ };
+ modal.querySelectorAll('[data-progress-date-shift]').forEach(button=>button.onclick=()=>shiftMonth(Number(button.dataset.progressDateShift)));
+ modal.querySelector('#progressCalendarToday').onclick=()=>{input.value=localDateValue();trigger.querySelector('span').textContent=dateLabel(input.value);close();trigger.focus();};
+ render();
+}
+
 function openProgressRegistrationModal(){
  const existingWeeks=[...weightLog,...measureLog].map(row=>Number(row.week)||0).filter(Boolean);
  const week=Math.max(1,...existingWeeks)+1;
@@ -1913,7 +1950,7 @@ function openProgressRegistrationModal(){
   <div class="progress-combined-weight"><label for="progressCombinedWeight">Peso desta semana (kg)</label><input id="progressCombinedWeight" type="text" inputmode="decimal" placeholder="Ex.: 90,5"></div>
   <h3 class="progress-combined-section-title">Medidas corporais (cm)</h3>
   <div class="measurement-form progress-popup-measurements">${metrics.map(([key,label])=>`<label>${label}<input type="text" inputmode="decimal" data-progress-combined-measure="${key}" placeholder="Ex.: 90,0"></label>`).join('')}</div>
-  <label class="progress-combined-date-label">Data do registro<input type="date" id="progressCombinedDate" value="${date}"></label>
+  <div class="progress-combined-date-label"><span>Data do registro</span><input type="hidden" id="progressCombinedDate" value="${date}"><button type="button" id="progressCombinedDateTrigger" class="app-date-trigger"><span>${dateLabel(date)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2"/></svg></button></div>
   <div class="app-dialog-actions progress-combined-actions"><button type="button" class="primary-btn" id="saveCombinedProgress"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg> Salvar Progresso</button><button type="button" class="app-dialog-cancel">Cancelar</button></div>
  </section>`;
  document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
@@ -1921,6 +1958,7 @@ function openProgressRegistrationModal(){
  modal.querySelector('.modal-close').onclick=close;
  modal.querySelector('.app-dialog-cancel').onclick=close;
  modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ modal.querySelector('#progressCombinedDateTrigger').onclick=()=>showProgressRecordDatePicker(modal);
  modal.querySelector('#saveCombinedProgress').onclick=()=>{
   const weightRaw=modal.querySelector('#progressCombinedWeight').value.trim();
   const weight=weightRaw?parsePtNumber(weightRaw):null;
@@ -2654,7 +2692,7 @@ function renderLibrary(){
  <div class="library-filter-block"><small>GRUPO MUSCULAR</small><div class="library-filters">${categories.map(category=>`<button class="filter-chip ${libraryCategory===category?'selected':''}" type="button" data-library-category="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join('')}</div></div>
  <div class="library-filter-block"><small>EQUIPAMENTO</small><div class="library-filters">${equipmentOptions.map(category=>`<button class="filter-chip ${libraryEquipment===category?'selected':''}" type="button" data-library-equipment="${escapeHtml(category)}">${escapeHtml(category)}</button>`).join('')}</div></div>
  <div class="library-filter-block"><small>NÍVEL</small><div class="library-filters">${difficultyOptions.map(level=>`<button class="filter-chip ${libraryDifficulty===level?'selected':''}" type="button" data-library-difficulty="${escapeHtml(level)}">${escapeHtml(level)}</button>`).join('')}</div></div>
- <div class="library-count">${filtered.length} de ${CATALOG.length} exercícios encontrados • 25 novas opções nesta versão</div>
+ <div class="library-count">${filtered.length} de ${CATALOG.length} exercícios encontrados</div>
  <div class="library-grid">${filtered.map(item=>`<article class="library-card"><div class="library-image" aria-hidden="true"><img src="${imagePath(item.image)}" alt="Demonstração de ${escapeHtml(item.name)}" loading="lazy" onerror="this.onerror=null;this.src='assets/exercises/custom.svg'"></div><div class="library-card-body"><span class="library-muscle">${escapeHtml(item.muscle)}</span><h3>${escapeHtml(item.name)}</h3><p>${escapeHtml(item.equipmentGroup)} • ${escapeHtml(item.difficulty)}</p><div class="library-card-actions"><button type="button" data-catalog-detail="${item.id}">Detalhes</button><button type="button" class="add-catalog-btn" data-add-catalog="${item.id}">＋ Adicionar</button></div></div></article>`).join('')}</div>`;
  $('#libraryBack').onclick=goBackInApp;
  $('#librarySearch').oninput=e=>{librarySearch=e.target.value;const cursor=e.target.selectionStart;renderLibrary();const input=$('#librarySearch');input.focus();input.setSelectionRange(cursor,cursor);};

@@ -1,44 +1,51 @@
-MEU TREINO — ATUALIZAÇÃO v1.4.33
+MEU TREINO — ATUALIZAÇÃO v1.4.34
 
-Esta atualização consolida refinamentos de interface e ajustes no gerador de treinos.
+Este pacote consolida refinamentos de interface, organização dos controles e acessibilidade dos popups.
 
 Perfil e preferências:
-- Foto na área de edição do perfil ampliada, mantendo os botões de câmera e galeria ao lado.
-- Botão do Menu Principal e foto de perfil no cabeçalho ampliados, com espaçamento responsivo.
-- Zoom da foto, gênero, tema, cor principal e tamanho dos textos organizados com título e controles na mesma linha e descrição abaixo.
+- Foto de perfil ampliada na área de edição e controles organizados ao lado.
+- Botão do Menu Principal e foto do cabeçalho ampliados.
+- Zoom, gênero, tema, cor principal e tamanho do texto organizados com controles alinhados e explicações abaixo.
+- Escala global de textos de 100% a 150%, equivalente a 125%–175% do tamanho base.
 
 Gerador de treinos:
+- Período do plano no início das configurações e data de início logo abaixo.
 - Cardio leve: 15 minutos em 2 dias.
 - Cardio moderado: 25 minutos em até 3 dias.
 - Cardio avançado: sessões exclusivas de 45 a 55 minutos.
-- Para planos de 5 ou 6 dias com cardio avançado, o usuário escolhe 1 ou 2 dias exclusivos. Para planos de 3 ou 4 dias, é reservado 1 dia automaticamente.
+- Em planos de 5 ou 6 dias, escolha 1 ou 2 dias exclusivos de cardio; em planos de 3 ou 4 dias, é reservado 1 dia automaticamente.
 
 Biblioteca de exercícios:
-- Botão Voltar separado do título e da explicação, que agora aproveitam toda a largura.
-- “Adicionar em” aparece em uma linha e o seletor de treino abaixo, em largura total.
-- Busca com texto auxiliar abaixo do campo em fonte menor.
-- Removido o atalho redundante “Ver detalhes” sobre a imagem; permanece o botão inferior “Detalhes”, além de “Adicionar”.
+- Removida a informação de novas opções da contagem de exercícios.
+- Cabeçalho e explicação aproveitam a largura disponível; campo “Adicionar em” fica abaixo do rótulo e ocupa a largura total.
+- Texto auxiliar da busca aparece abaixo do campo em fonte menor.
+- Removida ação redundante sobre a imagem; permanecem “Detalhes” e “Adicionar”.
+- Ações dos cards alinhadas na parte inferior, mesmo com textos de comprimentos diferentes.
 
-Edição de treinos:
-- Título do treino em uma única linha.
-- Botões “Editar título” e “Editar treino/Concluir edição” lado a lado, abaixo do título e com larguras iguais.
+Treinos e popups:
+- Título do treino em linha própria; botões “Editar título” e “Editar treino” abaixo, com larguras proporcionais.
+- Campos de repetições/duração e carga alinhados na mesma linha; botão “Concluir série” sem símbolo adicional.
+- Popups com altura responsiva e rolagem interna, sem esconder ações atrás das barras do celular.
+- Campo “Tipo / intensidade” ampliado para facilitar a leitura das opções.
 
-Dieta:
-- Botões “Alterar sugestão” e “Restaurar original” alinhados lado a lado, proporcionais e na cor do tema.
-- Removidas as aspas indevidas do botão “Atualizar sugestão de dieta”.
+Dieta e progresso:
+- Botões “Alterar sugestão” e “Restaurar original” proporcionais e na cor do tema.
+- Texto do Comparativo Energético resumido com “Ver mais/Ver menos”.
+- Data do registro no popup de progresso com calendário visual integrado ao tema.
+- Histórico de gasto ativo com data e total de calorias separados.
+- Números do Progresso mensal na cor de destaque do tema.
 
-Comparativo energético:
-- Totalizadores aparecem antes do texto explicativo.
-- Explicação curta exibida inicialmente, com “Ver mais” e “Ver menos” para abrir/recolher os detalhes.
-- Mantidos os critérios de metabolismo basal estimado, calorias ativas registradas, dias sem alimentação registrada e valores aproximados.
+Menu Principal:
+- Texto atualizado para “Os atalhos rápidos podem ser personalizados em Perfil e ajustes.”
 
 Preservações:
-- Escala global de 100% a 150%, equivalente a 125%–175% do tamanho-base, mantida.
 - Rolagem vertical mantida.
 - Ícone monocromático instalado, ícone combinado do cabeçalho e ícone original de treino permanecem independentes.
-- Arquivo de instruções com nome fixo “LEIA-ME.txt”, sem sufixo de versão.
+- Dados locais e histórico são preservados.
+- O arquivo de instruções mantém o nome fixo LEIA-ME.txt.
 
 Instalação:
-1. Extraia o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes.
-2. Preserve a pasta “assets/exercises” e os dados locais do aplicativo.
-3. Após publicar, feche e reabra o PWA para carregar o novo cache.
+- Extraia o conteúdo da pasta patch-v1.4.34 na raiz do GitHub Pages, substituindo os arquivos correspondentes.
+- Preserve a pasta assets/exercises.
+
+Ordem das configurações do plano: Período do plano, Data de início do plano, Preferência de equipamento, Cardio no plano e Dias exclusivos de cardio (quando aplicável).
