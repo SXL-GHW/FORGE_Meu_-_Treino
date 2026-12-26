@@ -315,11 +315,15 @@ let planStartDate=localStorage.getItem('planStartDateV1')||localDateValue();
 if(!localStorage.getItem('planStartDateV1'))localStorage.setItem('planStartDateV1',planStartDate);
 let dietEditMode=false;
 let dietConsumptionLog=safeRead('dietConsumptionLogV1',{});
-const savedFontScale=Number(localStorage.getItem('fontScale')||'1');
-const normalizedSavedFontScale=(Number.isFinite(savedFontScale)&&Math.abs(savedFontScale-1.08)<0.001)?1:savedFontScale;
-let fontScale=Math.round(Math.min(1.5,Math.max(1,Number.isFinite(normalizedSavedFontScale)?normalizedSavedFontScale:1))*20)/20;
+const savedFontScaleRaw=localStorage.getItem('fontScale');
+const savedFontScale=savedFontScaleRaw===null?Number.NaN:Number(savedFontScaleRaw);
+const fontScaleModelV2=localStorage.getItem('fontScaleModelV2')==='true';
+// v1.6.7 stored a control value 100–150% while rendering 125–175%.
+// Convert once so the visible setting now matches the actual rendered scale.
+const migratedFontScale=(!fontScaleModelV2&&Number.isFinite(savedFontScale)&&Math.abs(savedFontScale-1.08)<0.001)?1.25:(fontScaleModelV2?savedFontScale:(Number.isFinite(savedFontScale)?savedFontScale+0.25:1.25));
+let fontScale=Math.round(Math.min(1.75,Math.max(1,migratedFontScale))*20)/20;
 localStorage.setItem('fontScale',String(fontScale));
-localStorage.setItem('fontScale',String(fontScale));
+localStorage.setItem('fontScaleModelV2','true');
 let current=null,timerInt=null,seconds=60,timerPaused=false,workoutEditMode=false;
 let libraryDayId=null,libraryCategory='Todos',libraryEquipment='Todos',libraryDifficulty='Todos',librarySearch='';
 const extraView=$('#extraView');
@@ -381,7 +385,7 @@ function closeGlobalMenu(){
  $('#settingsTopBtn')?.focus();
 }
 
-document.documentElement.style.setProperty('--font-scale',String(Math.min(1.75,Math.round((fontScale+0.25)*100)/100)));
+document.documentElement.style.setProperty('--font-scale',String(fontScale));
 function showAppToast(message,kind='info'){
  let toast=$('#appToast');
  if(!toast){toast=document.createElement('div');toast.id='appToast';toast.className='app-toast';toast.setAttribute('role','status');toast.setAttribute('aria-live','polite');document.body.append(toast);}
@@ -397,7 +401,8 @@ function buildLocalBackup(){
  const storage={};
  for(let i=0;i<localStorage.length;i++){
   const key=localStorage.key(i);
-  if(key!==null)storage[key]=localStorage.getItem(key);
+  const privateDriveSettings=new Set(['googleDriveOAuthClientIdV1','googleDriveBackupFrequencyV1','googleDriveBackupLastAtV1','googleDriveBackupSaltV1','googleDriveRememberKeyV1','googleDriveBackupPendingV1']);
+  if(key!==null&&!privateDriveSettings.has(key))storage[key]=localStorage.getItem(key);
  }
  return {application:'meu-treino',schemaVersion:1,exportedAt:new Date().toISOString(),storage};
 }
@@ -439,6 +444,183 @@ function applyLocalBackupText(text){
  });
 }
 window.receiveNativeBackup=function(text){applyLocalBackupText(text);};
+
+/* Backup criptografado no Google Drive (appDataFolder). O token OAuth fica apenas em memória. */
+const DRIVE_BACKUP_NAME='meu-treino-backup.enc';
+const DRIVE_APPDATA_SCOPE='https://www.googleapis.com/auth/drive.appdata';
+const DRIVE_KEY_DB='meu-treino-drive-crypto-v1';
+const DRIVE_KEY_STORE='keys';
+let driveAccessToken='',driveAccessTokenExpiresAt=0,driveGisPromise=null,driveCachedCryptoKey=null,driveCachedCryptoSalt='';
+function driveClientId(){return String(localStorage.getItem('googleDriveOAuthClientIdV1')||'').trim();}
+function driveFrequency(){return localStorage.getItem('googleDriveBackupFrequencyV1')||'weekly';}
+function driveSetStatus(message,kind='info'){
+ const node=$('#driveBackupStatus');if(node){node.textContent=message;node.dataset.kind=kind;}
+}
+function driveLastBackupLabel(){
+ const value=localStorage.getItem('googleDriveBackupLastAtV1');
+ const pending=localStorage.getItem('googleDriveBackupPendingV1')==='true';
+ if(!value)return pending?'Backup automático pendente. Abra o app com internet e conecte sua conta Google.':'Nenhum backup no Google Drive foi registrado neste aparelho.';
+ const date=new Date(value);const label=Number.isNaN(date.getTime())?'Último backup: data indisponível':`Último backup enviado: ${date.toLocaleString('pt-BR')}`;
+ return pending?`${label}. Há um novo backup aguardando autorização.`:label;
+}
+function loadGoogleIdentityServices(){
+ if(window.google?.accounts?.oauth2)return Promise.resolve();
+ if(driveGisPromise)return driveGisPromise;
+ driveGisPromise=new Promise((resolve,reject)=>{
+  const script=document.createElement('script');script.src='https://accounts.google.com/gsi/client';script.async=true;script.defer=true;
+  script.onload=()=>window.google?.accounts?.oauth2?resolve():reject(new Error('A biblioteca de autenticação do Google não ficou disponível.'));
+  script.onerror=()=>reject(new Error('Não foi possível carregar a autenticação do Google. Verifique sua conexão.'));
+  document.head.append(script);
+ }).catch(error=>{driveGisPromise=null;throw error;});
+ return driveGisPromise;
+}
+async function requestDriveAccessToken({silent=false}={}){
+ if(driveAccessToken&&driveAccessTokenExpiresAt>Date.now()+60000)return driveAccessToken;
+ const clientId=driveClientId();
+ if(!clientId)throw new Error('Informe e salve o ID do cliente OAuth do Google antes de conectar.');
+ if(!window.google?.accounts?.oauth2)await loadGoogleIdentityServices();
+ return new Promise((resolve,reject)=>{
+  const client=window.google.accounts.oauth2.initTokenClient({
+   client_id:clientId,scope:DRIVE_APPDATA_SCOPE,
+   callback:response=>{
+    if(response?.error||!response?.access_token){reject(new Error(response?.error_description||response?.error||'O Google não autorizou o acesso ao backup.'));return;}
+    driveAccessToken=response.access_token;driveAccessTokenExpiresAt=Date.now()+(Number(response.expires_in)||3600)*1000;resolve(driveAccessToken);
+   },
+   error_callback:error=>reject(new Error(error?.message||'A janela de autorização do Google foi bloqueada.'))
+  });
+  try{client.requestAccessToken({prompt:silent?'':'select_account'});}catch(error){reject(error);}
+ });
+}
+async function driveApiFetch(url,options={}){
+ if(!driveAccessToken||driveAccessTokenExpiresAt<=Date.now()+15000)await requestDriveAccessToken();
+ const response=await fetch(url,{...options,headers:{...(options.headers||{}),Authorization:`Bearer ${driveAccessToken}`}});
+ if(response.status===401){driveAccessToken='';driveAccessTokenExpiresAt=0;throw new Error('A autorização do Google expirou. Conecte novamente sua conta.');}
+ if(!response.ok){let detail='';try{const data=await response.json();detail=data.error?.message||'';}catch{}throw new Error(detail||`Falha na comunicação com o Google Drive (${response.status}).`);}
+ return response;
+}
+async function driveFindBackup(){
+ const query=new URLSearchParams({spaces:'appDataFolder',q:`name = '${DRIVE_BACKUP_NAME}' and trashed = false`,fields:'files(id,name,modifiedTime,size)',pageSize:'10'});
+ const response=await driveApiFetch(`https://www.googleapis.com/drive/v3/files?${query.toString()}`);
+ const data=await response.json();return (data.files||[]).sort((a,b)=>new Date(b.modifiedTime||0)-new Date(a.modifiedTime||0))[0]||null;
+}
+async function driveReadEnvelope(file){
+ const response=await driveApiFetch(`https://www.googleapis.com/drive/v3/files/${encodeURIComponent(file.id)}?alt=media`);
+ const envelope=await response.json();
+ if(envelope?.application!=='meu-treino-drive-backup'||envelope?.encryption!=='AES-GCM'||!envelope?.salt||!envelope?.iv||!envelope?.ciphertext)throw new Error('O arquivo encontrado não é um backup criptografado compatível.');
+ return envelope;
+}
+async function driveWriteEnvelope(file,envelope){
+ const body=JSON.stringify(envelope);
+ if(file){
+  const response=await driveApiFetch(`https://www.googleapis.com/upload/drive/v3/files/${encodeURIComponent(file.id)}?uploadType=media&fields=id,name,modifiedTime,size`,{method:'PATCH',headers:{'Content-Type':'application/json'},body});
+  return response.json();
+ }
+ const boundary='-------meutreino'+Math.random().toString(16).slice(2);
+ const metadata={name:DRIVE_BACKUP_NAME,mimeType:'application/json',parents:['appDataFolder']};
+ const multipart=`--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${body}\r\n--${boundary}--`;
+ const response=await driveApiFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name,modifiedTime,size',{method:'POST',headers:{'Content-Type':`multipart/related; boundary=${boundary}`},body:multipart});
+ return response.json();
+}
+function bytesToBase64(bytes){
+ let binary='';for(let offset=0;offset<bytes.length;offset+=0x8000)binary+=String.fromCharCode(...bytes.subarray(offset,offset+0x8000));
+ return btoa(binary);
+}
+function base64ToBytes(value){const binary=atob(String(value||''));const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);return bytes;}
+function randomDriveSalt(){const bytes=window.crypto.getRandomValues(new Uint8Array(16));return bytesToBase64(bytes);}
+function openDriveKeyDatabase(){
+ if(!('indexedDB' in window))return Promise.reject(new Error('Este navegador não permite guardar a chave de criptografia localmente.'));
+ return new Promise((resolve,reject)=>{
+  const request=indexedDB.open(DRIVE_KEY_DB,1);
+  request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(DRIVE_KEY_STORE))db.createObjectStore(DRIVE_KEY_STORE,{keyPath:'id'});};
+  request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error||new Error('Não foi possível abrir o armazenamento seguro.'));
+ });
+}
+async function readStoredDriveKey(salt){
+ if(driveCachedCryptoKey&&driveCachedCryptoSalt===salt)return driveCachedCryptoKey;
+ try{const db=await openDriveKeyDatabase();const record=await new Promise((resolve,reject)=>{const req=db.transaction(DRIVE_KEY_STORE,'readonly').objectStore(DRIVE_KEY_STORE).get('primary');req.onsuccess=()=>resolve(req.result||null);req.onerror=()=>reject(req.error);});db.close();
+  if(record?.salt===salt&&record?.key){driveCachedCryptoKey=record.key;driveCachedCryptoSalt=salt;return record.key;}
+ }catch(error){console.warn('Chave local do backup indisponível.',error);}
+ return null;
+}
+async function storeDriveKey(salt,key){
+ driveCachedCryptoKey=key;driveCachedCryptoSalt=salt;
+ if($('#driveRememberKey')?.checked){
+  try{const db=await openDriveKeyDatabase();await new Promise((resolve,reject)=>{const req=db.transaction(DRIVE_KEY_STORE,'readwrite').objectStore(DRIVE_KEY_STORE).put({id:'primary',salt,key});req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);});db.close();}
+  catch(error){console.warn('A chave não pôde ser mantida para backups automáticos neste aparelho.',error);showAppToast('Backup continuará protegido, mas o backup automático exigirá nova configuração da senha.','info');}
+ }else{
+  try{const db=await openDriveKeyDatabase();await new Promise((resolve,reject)=>{const req=db.transaction(DRIVE_KEY_STORE,'readwrite').objectStore(DRIVE_KEY_STORE).delete('primary');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);});db.close();}catch{}
+ }
+}
+async function getDriveEncryptionKey(salt,{confirmNew=false,automatic=false}={}){
+ const cached=await readStoredDriveKey(salt);if(cached)return cached;
+ if(automatic)throw new Error('Para executar o backup automático, configure a senha e permita guardar a chave neste aparelho.');
+ const passphrase=String($('#driveBackupPassphrase')?.value||'');
+ if(passphrase.length<10)throw new Error('Crie ou informe uma senha de backup com pelo menos 10 caracteres.');
+ if(confirmNew&&passphrase!==String($('#driveBackupPassphraseConfirm')?.value||''))throw new Error('As duas senhas de backup não conferem.');
+ if(!window.crypto?.subtle)throw new Error('A criptografia segura exige um navegador atualizado em HTTPS.');
+ const material=await window.crypto.subtle.importKey('raw',new TextEncoder().encode(passphrase),'PBKDF2',false,['deriveKey']);
+ const key=await window.crypto.subtle.deriveKey({name:'PBKDF2',salt:base64ToBytes(salt),iterations:310000,hash:'SHA-256'},material,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+ await storeDriveKey(salt,key);return key;
+}
+async function encryptDriveBackup(key,salt){
+ const iv=window.crypto.getRandomValues(new Uint8Array(12));
+ const plaintext=new TextEncoder().encode(JSON.stringify(buildLocalBackup()));
+ const cipher=await window.crypto.subtle.encrypt({name:'AES-GCM',iv},key,plaintext);
+ return {application:'meu-treino-drive-backup',encryption:'AES-GCM',version:1,kdf:'PBKDF2-SHA-256',iterations:310000,salt,iv:bytesToBase64(iv),ciphertext:bytesToBase64(new Uint8Array(cipher)),createdAt:new Date().toISOString()};
+}
+async function decryptDriveBackup(envelope,key){
+ const plain=await window.crypto.subtle.decrypt({name:'AES-GCM',iv:base64ToBytes(envelope.iv)},key,base64ToBytes(envelope.ciphertext));
+ return new TextDecoder().decode(plain);
+}
+function driveRecordLastBackup(remote){
+ const stamp=remote?.modifiedTime||new Date().toISOString();localStorage.setItem('googleDriveBackupLastAtV1',stamp);localStorage.removeItem('googleDriveBackupPendingV1');
+}
+async function performDriveBackup({automatic=false}={}){
+ const currentFrequency=driveFrequency();if(automatic&&currentFrequency==='manual')return;
+ const remoteFile=await driveFindBackup();
+ let salt=remoteFile?(await driveReadEnvelope(remoteFile)).salt:(localStorage.getItem('googleDriveBackupSaltV1')||randomDriveSalt());
+ const key=await getDriveEncryptionKey(salt,{confirmNew:!remoteFile&&!localStorage.getItem('googleDriveBackupSaltV1'),automatic});
+ const envelope=await encryptDriveBackup(key,salt);
+ const remote=await driveWriteEnvelope(remoteFile,envelope);
+ localStorage.setItem('googleDriveBackupSaltV1',salt);driveRecordLastBackup(remote);
+ driveSetStatus(`${driveLastBackupLabel()} · arquivo criptografado na área privada.`, 'success');
+ if($('#driveBackupPassphrase'))$('#driveBackupPassphrase').value='';if($('#driveBackupPassphraseConfirm'))$('#driveBackupPassphraseConfirm').value='';
+ if(!automatic)showAppToast('Backup criptografado enviado ao Google Drive.','success');
+}
+async function connectGoogleDrive({silent=false}={}){
+ await requestDriveAccessToken({silent});
+ const file=await driveFindBackup();
+ if(file){driveRecordLastBackup(file);const date=file.modifiedTime?new Date(file.modifiedTime).toLocaleString('pt-BR'):'data não informada';driveSetStatus(`Google Drive conectado. Backup encontrado: ${date}.`,'success');}
+ else driveSetStatus('Google Drive conectado. Ainda não existe um backup salvo.','success');
+ return file;
+}
+async function restoreGoogleDriveBackup(){
+ const file=await driveFindBackup();if(!file)throw new Error('Não há backup do Meu Treino na área privada desta conta Google.');
+ const envelope=await driveReadEnvelope(file);
+ const key=await getDriveEncryptionKey(envelope.salt,{confirmNew:false,automatic:false});
+ let plain;
+ try{plain=await decryptDriveBackup(envelope,key);}catch{throw new Error('Não foi possível descriptografar. Confira a senha usada para criar o backup.');}
+ const parsed=JSON.parse(plain);
+ if(parsed?.application!=='meu-treino'||parsed?.schemaVersion!==1||!parsed?.storage)throw new Error('O conteúdo do backup não é compatível com esta versão do Meu Treino.');
+ localStorage.setItem('googleDriveBackupSaltV1',envelope.salt);driveRecordLastBackup(file);driveSetStatus(`Backup encontrado (${new Date(file.modifiedTime||envelope.createdAt).toLocaleString('pt-BR')}).`,'success');
+ if($('#driveBackupPassphrase'))$('#driveBackupPassphrase').value='';if($('#driveBackupPassphraseConfirm'))$('#driveBackupPassphraseConfirm').value='';
+ // Reuse the existing import-confirmation flow so the user sees a single confirmation.
+ applyLocalBackupText(plain);
+}
+function driveFrequencyDue(lastAt,frequency){
+ if(frequency==='manual')return false;if(!lastAt)return true;
+ const last=new Date(lastAt);if(Number.isNaN(last.getTime()))return true;
+ const now=new Date();if(frequency==='daily')return now-last>=24*60*60*1000;
+ if(frequency==='weekly')return now-last>=7*24*60*60*1000;
+ if(frequency==='monthly')return now-last>=30*24*60*60*1000;
+ return false;
+}
+async function maybeRunScheduledDriveBackup(){
+ const frequency=driveFrequency();if(frequency==='manual'||!driveClientId())return;
+ if(!driveFrequencyDue(localStorage.getItem('googleDriveBackupLastAtV1'),frequency))return;
+ try{await requestDriveAccessToken({silent:true});await performDriveBackup({automatic:true});}
+ catch(error){console.info('Backup automático aguardando ação do usuário:',error?.message||error);localStorage.setItem('googleDriveBackupPendingV1','true');}
+}
 
 function savePrefs(){localStorage.setItem('prefsV4',JSON.stringify(prefs));localStorage.setItem('prefsV3',JSON.stringify(prefs));applyAppearance();renderProfileTopButton();}
 function saveWorkouts(){localStorage.setItem('workoutsV4',JSON.stringify(workouts));}
@@ -1953,7 +2135,7 @@ function renderDiet(){
   const actionButtons=`<div class="diet-meal-actions">${dietEditMode?`<button type="button" class="setting-btn diet-edit-btn" data-diet-edit="${meal.id}">Editar esta alternativa</button>`:`<button type="button" class="setting-btn diet-consumed-btn ${consumed?'is-consumed':''}" data-diet-consumed="${meal.id}" aria-pressed="${consumed}">${consumed?'Consumida hoje':'Marcar como consumida'}</button>`}</div>`;
   return `<article class="diet-meal-card ${dietEditMode&&!visible?'is-meal-hidden':''}" data-diet-meal="${meal.id}"><div class="diet-meal-heading"><div class="diet-meal-heading-copy"><small>REFEIÇÃO ${String(mealIndex+1).padStart(2,'0')}</small><h3>${escapeHtml(meal.label)}</h3>${dietEditMode&&!visible?'<span class="diet-meal-hidden-note">Oculta na dieta</span>':''}</div><div class="diet-meal-heading-actions">${visibilityButton}<strong>${dietRound(totals.kcal)} <small>kcal</small></strong></div></div><div class="diet-option-nav"><button type="button" class="diet-option-arrow" data-diet-step="${meal.id}" data-step="-1" aria-label="Alternativa anterior">‹</button><div class="diet-option-tabs">${meal.options.map((item,index)=>`<button type="button" class="diet-option-tab ${index===(meal.selected||0)?'selected':''}" data-diet-select="${meal.id}" data-option="${index}" aria-pressed="${index===(meal.selected||0)}">Opção ${index+1}</button>`).join('')}</div><button type="button" class="diet-option-arrow" data-diet-step="${meal.id}" data-step="1" aria-label="Próxima alternativa">›</button></div><div class="diet-option-name">${escapeHtml(option.name)}</div><div class="diet-food-list">${ingredients}</div><div class="diet-meal-macros"><span><b>${dietRound(totals.c,1)} g</b> carboidratos</span><span><b>${dietRound(totals.p,1)} g</b> proteínas</span><span><b>${dietRound(totals.f,1)} g</b> gorduras</span></div>${actionButtons}</article>`;
  }).join('');
- const dietTopActions=profileComplete&&(estimate||dietPlan)?`<div class="diet-top-actions ${estimate&&dietPlan?'':'diet-top-actions-single'}">${estimate?`<button type="button" class="workout-generator-shortcut diet-open-generator" id="dietOpenGenerator" aria-label="${dietPlan?'Atualizar sugestão de dieta':'Gerar sugestão de dieta'}"><span class="diet-action-icon" aria-hidden="true">✦</span><span class="diet-action-label">${dietPlan?'Atualizar sugestão':'Gerar sugestão de dieta'}</span></button>`:''}${dietPlan?'<button type="button" class="library-list-shortcut diet-open-catalog" id="dietOpenFoodCatalog" aria-label="Catálogo de alimentos">▦ Catálogo de alimentos</button>':''}</div>`:'';
+ const dietTopActions=profileComplete&&(estimate||dietPlan)?`<div class="diet-top-actions ${estimate&&dietPlan?'':'diet-top-actions-single'}">${estimate?`<button type="button" class="workout-generator-shortcut diet-open-generator" id="dietOpenGenerator" aria-label="${dietPlan?'Atualizar sugestão de dieta':'Gerar sugestão de dieta'}"><span class="diet-action-icon" aria-hidden="true">✦</span><span class="diet-action-label">${dietPlan?'Atualizar sugestão de dieta':'Gerar sugestão de dieta'}</span></button>`:''}${dietPlan?'<button type="button" class="library-list-shortcut diet-open-catalog" id="dietOpenFoodCatalog" aria-label="Catálogo de alimentos">▦ Catálogo de alimentos</button>':''}</div>`:'';
  const assumptionNotes=estimate?`${estimate.genderAssumed?' Gênero não informado; foi usado um coeficiente intermediário para uma estimativa inicial.':''}`:'';
  const summary=estimate?`<div class="diet-target-strip"><div><small>Meta calórica estimada</small><strong>${dietRound(estimate.target)} kcal</strong></div><div><small>Plano selecionado</small><strong>${dietPlan?`${dietRound(daily.kcal)} kcal`:'Aguardando geração'}</strong></div></div><div class="diet-macro-goals"><div><span>Carboidratos</span><b>${dietRound(dietPlan?daily.c:estimate.macros.c)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div><div><span>Proteínas</span><b>${dietRound(dietPlan?daily.p:estimate.macros.p)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div><div><span>Gorduras</span><b>${dietRound(dietPlan?daily.f:estimate.macros.f)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div></div>`:'';
  extraView.innerHTML=`<div class="view-heading diet-view-heading"><small>ALIMENTAÇÃO</small><h2>Minha Dieta</h2></div>${dietTopActions}${profileComplete?`<section class="view-card diet-generate-card"><p class="note">Gere uma sugestão a partir dos seus dados e registre as refeições consumidas ao longo do dia. A sugestão pode ser atualizada sem apagar o histórico de refeições que você marcou como consumidas.</p></section>`:``}${estimate?`<section class="view-card diet-daily-summary"><div class="diet-daily-head"><div><small>RESUMO DO DIA</small><h3>Calorias e macronutrientes</h3></div><span>Estimativa</span></div>${summary}<p class="note">${escapeHtml(assumptionNotes)} A meta usa a equação de Mifflin–St Jeor e um fator de atividade selecionável. Os macros são parâmetros iniciais, não uma prescrição nutricional.</p></section>`:`<section class="view-card diet-incomplete"><strong>Complete seu Perfil para calcular a sugestão.</strong><p>Informe seu nome de preferência, gênero, peso, altura e data de nascimento no Perfil. A foto e as medidas complementares são opcionais. Para esta estimativa, é necessário ter entre 19 e 78 anos.</p><button type="button" class="primary-btn" id="dietGoProfile">Abrir Perfil</button></section>`}${profileComplete&&dietPlan?`<div class="diet-meals-heading"><div><small>SUGESTÃO DE REFEIÇÕES DIÁRIAS</small><h3>Escolha uma alternativa em cada refeição</h3></div><div class="diet-meal-header-actions"><button type="button" class="setting-btn" id="dietEditToggle">${dietEditMode?'Concluir alterações':'Alterar sugestão'}</button><button type="button" class="setting-btn" id="dietRestore">Restaurar original</button></div></div>${!dietEditMode&&!visiblePlanMeals.length?'<div class="diet-hidden-meals-empty">Todas as refeições estão ocultas. Use “Alterar sugestão” para escolher quais deseja exibir.</div>':''}${mealMarkup}<p class="note diet-source-note">Composição por 100 g de parte comestível baseada na Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp, 2011 (<a href="https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf" target="_blank" rel="noopener">consultar a tabela oficial</a>). Valores aproximados para os alimentos e preparações indicados; marcas, receitas e métodos de preparo podem alterar os números.</p>`:''}${renderDietHistorySection()}`;
@@ -2615,6 +2797,7 @@ function settingsSectionIcon(name){
 }
 function settingsPanel(name,title,content){return `<section class="view-card settings-panel"><h3 class="settings-panel-title">${settingsSectionIcon(name)}<span>${title}</span></h3><div class="settings-panel-content">${content}</div></section>`;}
 function renderSettings(){
+ if(driveClientId())loadGoogleIdentityServices().catch(()=>{});
  const bmi=bmiValue();
  const birthDate=String(prefs.birthDate||'');
  const age=profileAge();
@@ -2626,8 +2809,10 @@ function renderSettings(){
  const displayNameEditing=!String(prefs.displayName||'').trim()||localStorage.getItem('displayNameEditingV1')==='true';
  const displayNameContent=`<div class="profile-name-field"><label for="displayNameInput">Como gostaria de ser chamado?</label>${displayNameEditing?`<div class="profile-name-entry"><input id="displayNameInput" type="text" maxlength="32" autocomplete="given-name" value="${escapeHtml(prefs.displayName||'')}" aria-label="Nome de preferência"><button class="primary-btn profile-name-action" id="saveDisplayName" type="button" aria-label="Salvar nome" title="Salvar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 4 4L19 6"/></svg></button></div>`:`<div class="profile-name-entry profile-name-entry-saved"><div class="profile-name-value">${escapeHtml(prefs.displayName)}</div><button class="primary-btn profile-name-action" id="editDisplayName" type="button" aria-label="Editar nome" title="Editar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5 5 5M4 20l4.2-.8L19 8.4 15.6 5 4.8 15.8 4 20Z"/></svg></button></div>`}<p class="note">Esse nome será usado na saudação da tela inicial.</p></div>`;
  const profileIdentityContent=`<div class="profile-row"><div class="profile-avatar">${photoMarkup()}</div><div class="profile-photo-actions"><div class="photo-source-actions"><button type="button" id="takeProfilePhoto" class="setting-btn"><svg class="profile-action-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h3l1.5-2h7l1.5 2h3A1.5 1.5 0 0 1 21.5 9v9a1.5 1.5 0 0 1-1.5 1.5H4A1.5 1.5 0 0 1 2.5 18V9A1.5 1.5 0 0 1 4 7.5Z"/><circle cx="12" cy="13" r="3.5"/></svg> Tirar foto</button><button type="button" id="chooseProfilePhoto" class="setting-btn"><svg class="profile-action-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9" r="1.5"/><path d="m4 18 5-5 3 3 3-4 5 6"/></svg> Galeria</button></div><input id="profileCameraInput" type="file" accept="image/*" capture="user" class="visually-hidden"><input id="profileGalleryInput" type="file" accept="image/*" class="visually-hidden">${prefs.photo?'<button id="removePhoto" type="button" class="danger-btn">Remover foto</button>':''}<p class="note">Use a câmera ou escolha uma imagem da galeria.</p></div></div><div class="setting-row setting-inline-control"><div><strong>Zoom da foto</strong><p>Ajuste em incrementos de 5%.</p></div><div class="setting-actions"><button class="setting-btn" id="photoZoomDown" type="button" aria-label="Diminuir zoom da foto">−</button><strong id="photoZoomValue">${Math.round((Number(prefs.photoZoom)||1.12)*100)}%</strong><button class="setting-btn" id="photoZoomUp" type="button" aria-label="Aumentar zoom da foto">＋</button></div></div><div class="setting-row setting-inline-control"><div><strong>Gênero</strong><p>Usado em estimativas do aplicativo quando aplicável.</p></div><div class="segmented"><button data-gender="masculino" class="${prefs.gender==='masculino'?'selected':''}">Masculino</button><button data-gender="feminino" class="${prefs.gender==='feminino'?'selected':''}">Feminino</button></div></div>`;
- const appearanceContent=`<div class="setting-row setting-inline-control"><div><strong>Tema do aplicativo</strong><p>Escolha entre claro e escuro.</p></div><div class="segmented"><button data-theme-choice="light" class="${prefs.theme==='light'?'selected':''}">Claro</button><button data-theme-choice="dark" class="${prefs.theme==='dark'?'selected':''}">Escuro</button></div></div><div class="setting-row setting-inline-control color-row"><div><strong>Cor principal</strong><p>Cor dos destaques e botões.</p></div><div class="swatches">${Object.entries({blue:'#55a8ff',green:'#35d49a',purple:'#b18aff',orange:'#ff9c53',red:'#ff4655'}).map(([name,color])=>`<button class="swatch ${prefs.accent===name?'selected':''}" data-accent="${name}" style="--swatch:${color}" aria-label="Cor ${name}" title="${name}"></button>`).join('')}</div></div><div class="setting-row setting-inline-control"><div><strong>Tamanho dos textos</strong><p>Ajuste de 100% a 150% (equivalente a 125%–175% do tamanho base), em incrementos de 5%.</p></div><div class="setting-actions"><button class="setting-btn" id="fontDown" type="button" aria-label="Diminuir tamanho do texto" ${fontScale<=1?'disabled':''}>A−</button><strong id="fontScaleValue">${Math.round(fontScale*100)}%</strong><button class="setting-btn" id="fontUp" type="button" aria-label="Aumentar tamanho do texto" ${fontScale>=1.5?'disabled':''}>A＋</button></div></div>`;
- const dataContent=`<div class="setting-row"><div><strong>Redefinir progresso</strong><p>Apaga treinos concluídos, séries, cargas, peso, medidas e histórico de atividades.</p></div><button class="danger-btn" id="resetProgress">Zerar</button></div><div class="backup-actions"><button class="setting-btn" type="button" id="exportLocalBackup">Exportar backup</button><button class="setting-btn" type="button" id="importLocalBackup">Importar backup</button></div><input id="localBackupFile" type="file" accept=".json,application/json" class="visually-hidden"><p class="note">O backup inclui treinos, cargas, preferências, foto e histórico.</p>`;
+ const appearanceContent=`<div class="setting-row setting-inline-control"><div><strong>Tema do aplicativo</strong><p>Escolha entre claro e escuro.</p></div><div class="segmented"><button data-theme-choice="light" class="${prefs.theme==='light'?'selected':''}">Claro</button><button data-theme-choice="dark" class="${prefs.theme==='dark'?'selected':''}">Escuro</button></div></div><div class="setting-row setting-inline-control color-row"><div><strong>Cor principal</strong><p>Cor dos destaques e botões.</p></div><div class="swatches">${Object.entries({blue:'#55a8ff',green:'#35d49a',purple:'#b18aff',orange:'#ff9c53',red:'#ff4655'}).map(([name,color])=>`<button class="swatch ${prefs.accent===name?'selected':''}" data-accent="${name}" style="--swatch:${color}" aria-label="Cor ${name}" title="${name}"></button>`).join('')}</div></div><div class="setting-row setting-inline-control"><div><strong>Tamanho dos textos</strong><p>Ajuste de 100% a 175%, em incrementos de 5%. O padrão inicial é 125% e você pode personalizar.</p></div><div class="setting-actions"><button class="setting-btn" id="fontDown" type="button" aria-label="Diminuir tamanho do texto" ${fontScale<=1?'disabled':''}>A−</button><strong id="fontScaleValue">${Math.round(fontScale*100)}%</strong><button class="setting-btn" id="fontUp" type="button" aria-label="Aumentar tamanho do texto" ${fontScale>=1.75?'disabled':''}>A＋</button></div></div>`;
+ const savedDriveClientId=escapeHtml(driveClientId());
+ const driveFrequencyValue=driveFrequency();
+ const dataContent=`<div class="setting-row"><div><strong>Redefinir progresso</strong><p>Apaga treinos concluídos, séries, cargas, peso, medidas e histórico de atividades.</p></div><button class="danger-btn" id="resetProgress">Zerar</button></div><div class="backup-actions"><button class="setting-btn" type="button" id="exportLocalBackup">Exportar backup</button><button class="setting-btn" type="button" id="importLocalBackup">Importar backup</button></div><input id="localBackupFile" type="file" accept=".json,application/json" class="visually-hidden"><p class="note">O backup local inclui os dados e registros armazenados neste aparelho.</p><div class="drive-backup-box"><div class="drive-backup-heading"><span class="drive-backup-symbol" aria-hidden="true">☁</span><div><strong>Backup privado no Google Drive</strong><p>Uma única cópia atualizada na área privada do aplicativo (não aparece nas pastas comuns do Drive).</p></div></div><label class="drive-config-field"><span>ID do cliente OAuth do Google</span><input id="driveOAuthClientId" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="${savedDriveClientId}" placeholder="000000000000-xxxx.apps.googleusercontent.com"></label><button type="button" class="setting-btn drive-save-client" id="saveDriveOAuthClientId">Salvar configuração do Google</button><label class="drive-config-field"><span>Frequência do backup automático</span><select id="driveBackupFrequency"><option value="manual" ${driveFrequencyValue==='manual'?'selected':''}>Somente manual</option><option value="daily" ${driveFrequencyValue==='daily'?'selected':''}>Diariamente</option><option value="weekly" ${driveFrequencyValue==='weekly'?'selected':''}>Semanalmente</option><option value="monthly" ${driveFrequencyValue==='monthly'?'selected':''}>Mensalmente</option></select></label><label class="drive-config-field"><span>Senha para criptografar o backup</span><input id="driveBackupPassphrase" type="password" autocomplete="new-password" placeholder="Mínimo de 10 caracteres"></label><label class="drive-config-field drive-confirm-pass"><span>Confirme a senha no primeiro backup</span><input id="driveBackupPassphraseConfirm" type="password" autocomplete="new-password" placeholder="Repita a senha"></label><label class="drive-remember-key"><input id="driveRememberKey" type="checkbox" ${localStorage.getItem('googleDriveRememberKeyV1')!=='false'?'checked':''}><span>Guardar a chave criptográfica neste aparelho para permitir backups automáticos. Não salva sua senha.</span></label><p class="note drive-backup-note">A senha não é enviada ao Google. Em outro aparelho, use a mesma senha para restaurar. O backup automático é verificado quando o app é aberto, com internet e autorização Google válida. Para conectar, ative a Drive API no Google Cloud e cadastre o domínio do app como origem JavaScript autorizada no cliente OAuth Web.</p><p id="driveBackupStatus" class="drive-backup-status" role="status">${escapeHtml(driveLastBackupLabel())}</p><div class="drive-backup-actions"><button type="button" class="setting-btn" id="connectGoogleDrive">Conectar Google Drive</button><button type="button" class="primary-btn" id="driveBackupNow">Fazer backup agora</button><button type="button" class="setting-btn" id="driveRestoreNow">Restaurar backup</button></div></div>`;
  const footerOrder=[...footerMenus,...FOOTER_MODULES.map(item=>item.view).filter(view=>!footerMenus.includes(view))];
  const footerNavigationContent=`<p class="note">Escolha quais módulos aparecem nos atalhos rápidos. Use as setas para definir a ordem de exibição. Os demais continuam disponíveis no Menu Principal.</p><div class="footer-menu-options">${footerOrder.map(view=>{const item=FOOTER_MODULES.find(entry=>entry.view===view);const selectedIndex=footerMenus.indexOf(view);return `<div class="footer-menu-row"><label class="footer-menu-option"><input type="checkbox" data-footer-view="${item.view}" ${selectedIndex>=0?'checked':''}><span>${item.label}</span></label><div class="footer-menu-reorder"><button type="button" data-footer-move="${item.view}" data-delta="-1" ${selectedIndex<=0?'disabled':''} aria-label="Mover ${item.label} para cima" title="Mover para cima">↑</button><button type="button" data-footer-move="${item.view}" data-delta="1" ${selectedIndex<0||selectedIndex===footerMenus.length-1?'disabled':''} aria-label="Mover ${item.label} para baixo" title="Mover para baixo">↓</button></div></div>`;}).join('')}</div><p class="note">A foto do cabeçalho permanece como acesso direto ao Perfil.</p>`;
  extraView.innerHTML=`<div class="view-heading"><small>PREFERÊNCIAS</small><h2>Perfil e ajustes</h2><p>Seus dados, preferências e atalhos rápidos.</p></div>${settingsPanel('profile','Perfil',displayNameContent+profileIdentityContent+'<div class="profile-body-section"><h3>Dados corporais</h3>'+ (bodyProfileEditing?bodyEditForm:bodySummary) + '</div>')}${settingsPanel('navigation','Atalhos rápidos',footerNavigationContent)}${settingsPanel('appearance','Aparência',appearanceContent)}${settingsPanel('data','Dados e backup',dataContent)}`;
@@ -2670,11 +2855,22 @@ function renderSettings(){
  bindProfileClick('#exportLocalBackup',exportLocalBackup);
  bindProfileClick('#importLocalBackup',()=>{if(window.NativeBridge&&typeof window.NativeBridge.importBackup==='function')window.NativeBridge.importBackup();else $('#localBackupFile')?.click();});
  const backupInput=$('#localBackupFile');if(backupInput)backupInput.onchange=event=>{const file=event.target.files?.[0];if(!file)return;if(file.size>25*1024*1024){showAppToast('O arquivo de backup excede 25 MB.','error');event.target.value='';return;}const reader=new FileReader();reader.onload=()=>applyLocalBackupText(String(reader.result||''));reader.onerror=()=>showAppToast('Não foi possível ler o arquivo de backup.','error');reader.readAsText(file);event.target.value='';};
+ bindProfileClick('#saveDriveOAuthClientId',()=>{
+  const value=String($('#driveOAuthClientId')?.value||'').trim();
+  if(value&&!value.endsWith('.apps.googleusercontent.com')){showAppToast('Confira o ID do cliente OAuth fornecido pelo Google.','error');return;}
+  if(value)localStorage.setItem('googleDriveOAuthClientIdV1',value);else localStorage.removeItem('googleDriveOAuthClientIdV1');
+  driveAccessToken='';driveAccessTokenExpiresAt=0;renderSettings();showAppToast(value?'Configuração do Google salva neste aparelho.':'ID do Google removido.','success');
+ });
+ const frequencySelect=$('#driveBackupFrequency');if(frequencySelect)frequencySelect.onchange=()=>{localStorage.setItem('googleDriveBackupFrequencyV1',frequencySelect.value);showAppToast(frequencySelect.value==='manual'?'Backup automático desativado.':'Frequência do backup atualizada.','success');};
+ const rememberKey=$('#driveRememberKey');if(rememberKey)rememberKey.onchange=()=>{localStorage.setItem('googleDriveRememberKeyV1',rememberKey.checked?'true':'false');if(!rememberKey.checked){driveCachedCryptoKey=null;driveCachedCryptoSalt='';openDriveKeyDatabase().then(db=>new Promise((resolve,reject)=>{const req=db.transaction(DRIVE_KEY_STORE,'readwrite').objectStore(DRIVE_KEY_STORE).delete('primary');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);}).finally(()=>db.close())).catch(()=>{});}};
+ bindProfileClick('#connectGoogleDrive',async()=>{try{driveSetStatus('Conectando à sua conta Google…');const file=await connectGoogleDrive();showAppToast(file?'Google Drive conectado. Backup encontrado.':'Google Drive conectado. Faça seu primeiro backup.','success');}catch(error){driveSetStatus(error.message,'error');showAppToast(error.message,'error');}});
+ bindProfileClick('#driveBackupNow',async()=>{try{driveSetStatus('Preparando e criptografando seus dados…');await requestDriveAccessToken();await performDriveBackup();}catch(error){driveSetStatus(error.message,'error');showAppToast(error.message,'error');}});
+ bindProfileClick('#driveRestoreNow',async()=>{try{driveSetStatus('Buscando a cópia privada…');await requestDriveAccessToken();await restoreGoogleDriveBackup();}catch(error){driveSetStatus(error.message,'error');showAppToast(error.message,'error');}});
  bindProfileClick('#resetProgress',()=>showAppDialog({title:'Apagar dados de progresso?',message:'Esta ação remove treinos concluídos, registros individuais das séries, cargas, peso, medidas e dados corporais salvos neste aparelho. Essa operação não pode ser desfeita.',confirmLabel:'Apagar dados',cancelLabel:'Cancelar',onConfirm:()=>{completed=[];checks={};exerciseLoads={};setDetails={};weightLog=[];measureLog=[];activityLog=[];runLog=[];freeActivityLog=[];dietConsumptionLog={};bodyProfile={height:0,weight:0};bodyMeasures={};bodyProfileEditing=true;localStorage.setItem('bodyProfileEditV1','true');localStorage.removeItem('initialBodyBaselineV1');localStorage.removeItem('dietConsumptionLogV1');localStorage.removeItem('bodyMeasuresV1');localStorage.removeItem('doneDays');localStorage.removeItem('sets');localStorage.removeItem('exerciseLoadsV3');localStorage.removeItem('measureLogV1');localStorage.removeItem('setDetailsV1');saveChecks();saveLoads();saveSetDetails();saveBody();localStorage.setItem('weightLogV3','[]');localStorage.setItem('activityLogV1','[]');localStorage.setItem('runLogV1','[]');localStorage.setItem('freeActivityLogV1','[]');renderSettings();showAppToast('Dados de progresso apagados.','success');}}));
  enhanceNativeSelects(extraView);
 }
 
-function setFontScale(value){fontScale=Math.round(Math.min(1.5,Math.max(1,Number(value)||1))*20)/20;localStorage.setItem('fontScale',String(fontScale));document.documentElement.style.setProperty('--font-scale',String(Math.min(1.75,Math.round((fontScale+0.25)*100)/100)));renderSettings();}
+function setFontScale(value){fontScale=Math.round(Math.min(1.75,Math.max(1,Number(value)||1.25))*20)/20;localStorage.setItem('fontScale',String(fontScale));document.documentElement.style.setProperty('--font-scale',String(fontScale));renderSettings();}
 function changeFont(delta){setFontScale(fontScale+delta);}
 function changePhotoZoom(delta){prefs.photoZoom=Math.min(2,Math.max(1,Math.round(((Number(prefs.photoZoom)||1.12)+delta)*100)/100));savePrefs();renderSettings();}
 function handleProfilePhoto(event){
@@ -3041,6 +3237,7 @@ $('#installBtn').onclick=async()=>{if(deferredPrompt){deferredPrompt.prompt();aw
 observeNativeSelects();applyAppearance();applyFooterNavigation();renderProfileTopButton();const profileTopBtn=$('#profileTopBtn');if(profileTopBtn)profileTopBtn.onclick=()=>showMain('ajustes');const settingsTopBtn=$('#settingsTopBtn');if(settingsTopBtn)settingsTopBtn.onclick=openGlobalMenu;
 const globalMenu=$('#globalMenu');if(globalMenu){globalMenu.addEventListener('click',event=>{if(event.target===globalMenu)closeGlobalMenu();});$('#closeGlobalMenu')?.addEventListener('click',closeGlobalMenu);$('#globalMenuItems')?.addEventListener('click',event=>{const button=event.target.closest('[data-menu-route]');if(!button)return;const route=button.dataset.menuRoute;closeGlobalMenu();showMain(route);});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!globalMenu.classList.contains('hidden'))closeGlobalMenu();});}
 renderDays();showMain('inicio');
+setTimeout(()=>maybeRunScheduledDriveBackup(),1800);
 history.replaceState({myTreinoBase:true},'',location.href);history.pushState({myTreinoExitGuard:true},'',location.href);appHistoryReady=true;
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js'));
 

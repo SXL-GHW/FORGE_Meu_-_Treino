@@ -4032,3 +4032,52 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
 .diet-catalog-heading small{display:block!important;}
 .diet-catalog-heading h2{overflow-wrap:anywhere!important;}
 @media(max-width:380px){.library-heading,.diet-catalog-heading{gap:8px!important}.library-heading .heading-back-tile,.diet-catalog-heading .heading-back-tile{flex-basis:78px!important;width:78px!important;min-width:78px!important;height:92px!important;min-height:92px!important;border-radius:12px!important}.heading-back-tile span{font-size:23px!important}.library-heading h2{font-size:calc(21px * var(--font-scale,1))!important}.diet-catalog-heading h2{font-size:calc(20px * var(--font-scale,1))!important}}
+
+
+/* v1.6.8 — Botão Voltar mais compacto para liberar o texto introdutório. */
+.library-heading .heading-back-tile,.diet-catalog-heading .heading-back-tile{
+ flex:0 0 66px!important;width:66px!important;min-width:66px!important;
+ height:70px!important;min-height:70px!important;padding:6px 4px!important;
+ gap:4px!important;border-radius:12px!important;font-size:calc(10px * var(--font-scale,1))!important;
+}
+.heading-back-tile span{font-size:20px!important;line-height:1!important;}
+.heading-back-tile b{font-size:inherit!important;line-height:1.1!important;}
+@media(max-width:380px){
+ .library-heading,.diet-catalog-heading{gap:7px!important;}
+ .library-heading .heading-back-tile,.diet-catalog-heading .heading-back-tile{
+  flex-basis:60px!important;width:60px!important;min-width:60px!important;
+  height:64px!important;min-height:64px!important;padding:5px 3px!important;
+ }
+ .heading-back-tile span{font-size:18px!important;}
+}
+
+/* v1.6.8 — Controles do backup privado no Drive. */
+.drive-backup-box{
+ margin-top:17px;padding:14px;border:1px solid var(--line);border-radius:15px;
+ background:var(--panel2);display:grid;gap:11px;min-width:0;
+}
+.drive-backup-heading{display:flex;align-items:flex-start;gap:10px;min-width:0;}
+.drive-backup-heading>div{min-width:0;}
+.drive-backup-heading strong{display:block;color:var(--txt);font-size:calc(14px * var(--font-scale,1));font-weight:900;}
+.drive-backup-heading p{margin:4px 0 0;color:var(--muted);font-size:calc(11px * var(--font-scale,1));line-height:1.4;}
+.drive-backup-symbol{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:11px;background:var(--accent-soft);color:var(--accent);font-size:25px;line-height:1;}
+.drive-config-field{display:grid;gap:5px;min-width:0;color:var(--txt);font-size:calc(11px * var(--font-scale,1));font-weight:850;}
+.drive-config-field input,.drive-config-field select{
+ width:100%;min-width:0;min-height:42px;padding:9px 11px;border:1px solid var(--line);border-radius:10px;
+ background:var(--panel);color:var(--txt);font:inherit;font-size:calc(12px * var(--font-scale,1));
+}
+.drive-save-client{width:100%;min-height:40px;}
+.drive-remember-key{display:flex;align-items:flex-start;gap:8px;color:var(--muted);font-size:calc(10px * var(--font-scale,1));line-height:1.4;}
+.drive-remember-key input{flex:0 0 auto;width:17px;height:17px;margin:1px 0 0;accent-color:var(--accent);}
+.drive-backup-note{margin:0!important;font-size:calc(10px * var(--font-scale,1))!important;}
+.drive-backup-status{margin:0;padding:9px 10px;border-radius:9px;background:var(--panel);color:var(--muted);font-size:calc(10px * var(--font-scale,1));line-height:1.4;overflow-wrap:anywhere;}
+.drive-backup-status[data-kind="success"]{color:#35b875;}
+.drive-backup-status[data-kind="error"]{color:#ef6b72;}
+.drive-backup-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+.drive-backup-actions button{width:100%;min-width:0;min-height:42px;padding:9px 7px;font-size:calc(10px * var(--font-scale,1));line-height:1.2;}
+.drive-backup-actions #driveRestoreNow{grid-column:1/-1;}
+@media(max-width:360px){
+ .drive-backup-box{padding:11px;}
+ .drive-backup-actions{grid-template-columns:minmax(0,1fr);}
+ .drive-backup-actions #driveRestoreNow{grid-column:auto;}
+}

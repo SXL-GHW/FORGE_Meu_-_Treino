@@ -1,15 +1,53 @@
-MEU TREINO — PATCH INCREMENTAL v1.6.7
-Base de desenvolvimento: v1.6.6
+MEU TREINO — PATCH INCREMENTAL v1.6.8
+Base de desenvolvimento: v1.6.7
 
 RESUMO DA ATUALIZAÇÃO
-Este patch parte diretamente dos arquivos incrementais da v1.6.6 e preserva os ajustes anteriores.
 
 1. BOTÃO VOLTAR — CATÁLOGO DE ALIMENTOS E BIBLIOTECA DE EXERCÍCIOS
-- Reposicionado no canto superior direito do cabeçalho, alinhado ao início do título e do texto introdutório.
-- A seta fica na parte superior e o rótulo “Voltar” abaixo, centralizados dentro da mesma caixa.
-- Aplicado o mesmo padrão visual nas duas telas.
-- Ajustadas dimensões e espaçamentos em telas estreitas para reduzir o risco de sobreposição com o título e a descrição.
-- A ação de retorno existente foi preservada.
+- Reduzidas a largura e a altura do botão no canto superior direito.
+- Mantida a seta acima do texto “Voltar”, centralizados na mesma caixa.
+- Ajuste responsivo para telas estreitas, liberando mais espaço para o título e o texto introdutório.
+
+2. GOOGLE DRIVE — BACKUP PRIVADO E RESTAURAÇÃO
+- Adicionada seção “Backup privado no Google Drive” em Perfil e ajustes > Dados e backup.
+- Utiliza o espaço privado appDataFolder, sem criar uma pasta visível nas pastas comuns do usuário.
+- Permite conectar à conta Google, enviar backup e restaurar a cópia mais recente.
+- Mantém um único arquivo remoto atualizado, evitando acumular cópias antigas.
+- Inclui frequência configurável: somente manual, diariamente, semanalmente ou mensalmente.
+- Verifica a frequência ao abrir o aplicativo. O agendamento no PWA depende do app ser aberto, conexão com a internet e autorização Google válida; não executa tarefas enquanto o navegador/app está totalmente fechado.
+- O token OAuth permanece apenas em memória e não é salvo no armazenamento local.
+- O conteúdo do backup é criptografado no dispositivo com AES-GCM 256 bits; a chave é derivada de uma senha escolhida pelo usuário usando PBKDF2-SHA-256 (310.000 iterações).
+- A senha não é enviada ao Google. O usuário precisa guardá-la para restaurar em outro aparelho.
+- Opcionalmente, o app pode guardar uma chave criptográfica não exportável no IndexedDB deste aparelho para viabilizar backups automáticos sem salvar a senha.
+- Exportação/importação local em JSON permanece disponível como alternativa.
+- Preferências específicas de conexão OAuth e agendamento não são incluídas no arquivo de backup; devem ser configuradas em cada aparelho.
+
+CONFIGURAÇÃO OBRIGATÓRIA DO GOOGLE (ANTES DO PRIMEIRO USO)
+A integração requer credenciais do proprietário do app. O ZIP não contém nem inventa um Client ID OAuth.
+1. No Google Cloud Console, crie/selecione um projeto e habilite a Google Drive API.
+2. Configure a tela de consentimento OAuth para o app.
+3. Crie uma credencial OAuth 2.0 do tipo “Aplicativo da Web”.
+4. Em “Origens JavaScript autorizadas”, cadastre a origem HTTPS exata do GitHub Pages (somente esquema + domínio; sem o caminho do repositório). Cadastre também o domínio personalizado, se houver.
+5. Copie o Client ID gerado (termina em .apps.googleusercontent.com).
+6. No Meu Treino, acesse Perfil e ajustes > Dados e backup, cole o Client ID e toque em “Salvar configuração do Google”.
+7. Conecte a conta Google, defina uma senha de backup com pelo menos 10 caracteres, confirme-a no primeiro backup e toque em “Fazer backup agora”.
+8. Guarde a senha em local seguro. Para restaurar em outro aparelho, use o mesmo Client ID e a mesma senha.
+
+IMPORTANTE SOBRE O BACKUP AUTOMÁTICO
+- A frequência escolhida é verificada quando o app inicia; o PWA não pode executar o backup com o app fechado ou sem internet.
+- Para automatizar sem intervenção frequente, deixe marcada a opção de guardar a chave criptográfica neste aparelho. A senha continua não sendo salva.
+- A autorização Google pode exigir nova interação quando expirar ou for revogada. Se isso ocorrer, abra Perfil e ajustes, conecte novamente e execute o backup manualmente.
+- Esta integração usa OAuth direto no navegador e não cria refresh token em servidor. Backup totalmente independente do navegador fechado exigiria backend próprio ou implementação nativa Android.
+- O appDataFolder é oculto na interface normal do Drive e só pode ser acessado pelo aplicativo autorizado. Mantenha também um backup local/exportado periódico como redundância.
+
+3. AJUSTE DO TAMANHO DOS TEXTOS
+- O padrão passa a ser 125% visíveis na configuração.
+- O intervalo passa a mostrar diretamente 100% a 175%, com passos de 5%.
+- Usuários existentes são migrados preservando o tamanho visual que tinham antes da atualização.
+
+4. TELA MINHA DIETA
+- O botão passa a se chamar “Atualizar sugestão de dieta”.
+- Mantido o ícone alinhado ao texto no padrão dos atalhos de catálogo.
 
 ARQUIVOS INCLUÍDOS
 - app.js
@@ -17,25 +55,28 @@ ARQUIVOS INCLUÍDOS
 - index.html
 - manifest.webmanifest
 - sw.js
+- assets/ (os seis ícones já aprovados; não inclui assets/exercises)
 
 INSTALAÇÃO
-1. Faça backup do repositório e dos dados locais do aplicativo.
-2. Extraia a pasta patch-v1.6.7 deste ZIP.
-3. Copie e substitua na raiz do repositório os cinco arquivos incluídos.
-4. Mescle a pasta assets incluída com a pasta assets do repositório e substitua somente os seis arquivos de ícone com os mesmos nomes. Não apague nem substitua assets/exercises.
+1. Faça backup do repositório e exporte um backup local dos dados do aplicativo.
+2. Extraia a pasta patch-v1.6.8 deste ZIP.
+3. Copie e substitua na raiz do repositório os cinco arquivos: app.js, styles.css, index.html, manifest.webmanifest e sw.js.
+4. Mescle a pasta assets e substitua somente os seis arquivos de ícone de mesmo nome. Não apague nem substitua assets/exercises.
 5. Publique no GitHub Pages e reabra o PWA para ativar o novo cache.
+6. Configure o OAuth conforme a seção acima antes de testar a integração com o Google Drive.
 
 PRESERVAÇÃO
-- Base incremental: v1.6.6.
-- Mantém as regras de perfil, dieta, catálogo alimentar, biblioteca de exercícios e ícone instalado da v1.6.6.
-- Mantém as chaves de armazenamento local; não altera dados de usuário.
-- Inclui os seis arquivos de ícone já aprovados, preservados da v1.6.6; não inclui a biblioteca assets/exercises.
-- Nova chave de cache: forge-treino-v1-6-7.
+- Base incremental: v1.6.7.
+- Mantém as funcionalidades, dados locais, catálogo de alimentos, biblioteca de exercícios, dietas e histórico existentes.
+- Não altera nem remove chaves de armazenamento dos dados do usuário.
+- Mantém o armazenamento atual como fonte principal; Google Drive é uma cópia de segurança.
+- Nova chave de cache: forge-treino-v1-6-8.
 
-VALIDAÇÃO EXECUTADA
+VALIDAÇÃO EXECUTADA NESTA SESSÃO
 - Sintaxe JavaScript validada com Node.js.
 - JSON do manifesto validado.
 - Referências de versão e cache conferidas.
-- Estrutura do ZIP e arquivos do patch conferidos.
-- Verificações estáticas confirmaram os dois cabeçalhos com botão à direita, seta acima do texto e IDs/ações de retorno preservados.
-- Não foi executado teste visual em navegador ou dispositivo Android nesta sessão; validar a renderização após publicar.
+- Estrutura e integridade do ZIP conferidas.
+- Verificações estáticas confirmaram os seletores do botão compacto e os controles de backup.
+- Não foi possível executar um teste ponta a ponta com a API Google Drive, pois ainda é necessário o Client ID OAuth do proprietário e uma conta Google autorizada.
+- Não foi executado teste visual em navegador ou dispositivo Android nesta sessão; validar os dois cabeçalhos no aparelho após publicar.
