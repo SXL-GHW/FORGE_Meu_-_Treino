@@ -1,69 +1,50 @@
-MEU TREINO — PATCH INCREMENTAL v1.6.4
-Base de desenvolvimento: v1.6.3
+MEU TREINO — PATCH INCREMENTAL v1.6.5
+Base de desenvolvimento: v1.6.4
 
 RESUMO DA ATUALIZAÇÃO
-Esta atualização reúne os refinamentos pendentes registrados após a versão 1.6.3. O patch é incremental: substitui os arquivos correspondentes na raiz do repositório existente e preserva a pasta assets e os dados locais do usuário.
+Este patch parte diretamente dos arquivos da v1.6.4 e preserva as funcionalidades, dados e correções anteriores. Ele corrige os quatro pontos visuais observados nas capturas de 26/12/2026 e mantém a estrutura incremental do projeto.
 
-1. NAVEGAÇÃO DOS DETALHAMENTOS DA TELA INICIAL
-- O atalho “Ver detalhes” do Resumo semanal abre uma tela dedicada ao resumo semanal e retorna à tela inicial pelo botão “Voltar ao início”.
-- O atalho “Ver detalhes” do Progresso do mês abre seu detalhamento mensal dedicado e retorna à tela inicial.
-- O Comparativo Energético mantém uma tela de detalhes própria, com retorno à tela inicial.
-- O menu Progresso continua reunindo os gráficos e históricos completos.
-- As telas dedicadas e o menu Progresso reutilizam as mesmas fontes de registros de treinos, atividades, peso, medidas e alimentação, sem manter cópias independentes dos dados.
+1. PERFIL — ESPAÇAMENTO DOS RÓTULOS E CAMPOS
+- Removida a altura mínima artificial de 2,55em que continuava reservada nos rótulos de Peso, Altura, Data de nascimento e medidas corporais.
+- Aproximado cada campo de seu respectivo rótulo, com espaçamento uniforme.
+- Reduzida também a margem entre o rótulo do nome de preferência e seu campo.
+- Mantidos o layout em duas colunas de Peso/Altura e das medidas, e a Data de nascimento na linha seguinte ocupando a largura disponível.
 
-2. CALORIAS INGERIDAS E COMPARATIVO ENERGÉTICO
-- Adicionado o histórico de calorias ingeridas, separado por data e refeição.
-- A ingestão é contabilizada somente quando a refeição é marcada como consumida.
-- Ao registrar o consumo, é salvo um retrato dos alimentos, quantidades, calorias e macronutrientes daquela refeição, para que alterações futuras na dieta não mudem o histórico passado.
-- O Comparativo Energético apresenta históricos de calorias ingeridas e de calorias ativas gastas.
-- Adicionado ao menu Progresso o card “Calorias ingeridas”, com total acumulado, número de refeições e dias registrados, macronutrientes, gráfico diário e histórico detalhado.
-- Registros antigos que possuem apenas calorias continuam sendo lidos; os campos nutricionais ausentes aparecem sem valores inventados.
+2. MINHA DIETA — BOTÃO CATÁLOGO DE ALIMENTOS
+- O botão agora usa a mesma estrutura visual do botão “Biblioteca de exercícios” da tela Meus Treinos.
+- Removida a composição com ícone e rótulo em elementos separados, que causava deslocamento do texto.
+- Mantidos o símbolo ▦, o texto “Catálogo de alimentos”, a disposição em duas colunas e o comportamento responsivo.
 
-3. MINHA DIETA
-- O botão “Catálogo de alimentos” continua aparecendo somente depois que existe uma dieta gerada.
-- O conjunto de ícone e texto do botão Catálogo fica centralizado, seguindo o alinhamento dos botões da tela de Treinos.
-- No modo normal, refeições não consumidas mostram “Marcar como consumida”; depois do registro, mostram “Consumida hoje”.
-- No modo “Alterar sugestão”, o controle de consumo é substituído por “Editar esta alternativa”. Ao sair da edição, o botão reflete novamente o estado real de consumo.
-- Adicionado o “Histórico da dieta”, organizado por data, com refeições, alimentos, quantidades, calorias e macronutrientes dos registros efetivamente consumidos.
-- O histórico permanece separado da sugestão atual e não é apagado ao atualizar/restaurar a dieta.
-- A biblioteca de alimentos, a edição em lista, a pesquisa no catálogo/API, o cadastro pessoal e os incrementos de 5/25/50 g foram preservados.
-- Os controles de visibilidade das seis refeições continuam disponíveis durante a edição; refeições ocultas permanecem salvas e podem ser reativadas.
-- O gerador automático, suas seis refeições e três alternativas não foram reestruturados por este patch.
+3. HISTÓRICO DA DIETA
+- O cabeçalho passou a reutilizar a mesma estrutura do cabeçalho “Histórico de treinos”.
+- “REGISTROS ALIMENTARES” permanece em uma linha; título e contador seguem o mesmo alinhamento e hierarquia visual do histórico de treinos.
+- O estado vazio continua usando a mesma estrutura centralizada de “Seu histórico começará aqui” e texto explicativo do histórico de treinos.
+- Mantidos os dados, o contador de refeições, o histórico por data e os snapshots de alimentos e nutrientes.
 
-4. GERAR TREINO
-- Reordenados os campos na sequência: Período; Data de início; Objetivo; Nível; Dias por semana; Tempo disponível; Equipamentos disponíveis; Preferência de equipamento; Cardio no plano; Dias exclusivos de cardio.
-- “Padrões dos exercícios” aparece depois das preferências do plano.
-- Os botões Gerar e Cancelar ficam no final da janela.
-- A alteração é de ordem visual; os valores e a lógica dos controles foram preservados.
-
-5. PERFIL E TELA INICIAL
-- Na seção Dados corporais, Peso e Altura permanecem lado a lado; Data de nascimento ocupa a linha seguinte e a largura disponível.
-- Reduzido o espaçamento excessivo entre rótulos e campos.
-- O seletor “Medida exibida” do card de evolução das medidas na tela inicial passa a aproveitar toda a largura horizontal disponível.
+4. CALORIAS DAS REFEIÇÕES
+- O valor numérico de calorias no cabeçalho de cada refeição passa a usar dinamicamente a cor de destaque do tema selecionado.
+- A unidade “kcal” mantém a cor secundária, sem alterar o tamanho e a posição geral do componente.
 
 INSTALAÇÃO
 1. Faça backup do repositório e dos dados locais do aplicativo antes de atualizar.
-2. Extraia a pasta patch-v1.6.4 deste ZIP.
+2. Extraia a pasta patch-v1.6.5 deste ZIP.
 3. Copie os arquivos index.html, app.js, styles.css, manifest.webmanifest e sw.js para a raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
 4. Preserve a pasta assets e os demais recursos existentes do repositório.
 5. Publique a atualização e feche/reabra o PWA para permitir a ativação do novo cache.
 
-DADOS LOCAIS
-- Os registros alimentares continuam na chave dietConsumptionLogV1.
-- Novos registros de consumo guardam um snapshot de alimentos e nutrientes no momento em que a refeição é marcada como consumida.
-- O patch não apaga o catálogo pessoal dietFoodCatalogV1, o plano dietPlanV1 nem o backup local.
-- Os registros históricos antigos são mantidos e lidos em formato compatível.
+DADOS LOCAIS E COMPATIBILIDADE
+- O patch é incremental e não inclui nem substitui a pasta assets.
+- Não altera as chaves de armazenamento local, os dados de perfil, treinos, catálogo de alimentos, plano alimentar, registros de refeições ou backups.
+- O identificador de instalação do PWA foi preservado para não criar uma instalação independente.
+- O service worker recebe uma nova chave de cache v1.6.5 e atualiza os parâmetros de versão dos arquivos principais.
 
 VALIDAÇÃO REALIZADA NESTA ENTREGA
-- Sintaxe de app.js validada com Node.js.
+- Sintaxe JavaScript validada com Node.js.
 - JSON do manifest validado.
-- Chaves/versão de cache do service worker conferidas para v1.6.4.
-- Chaves de CSS balanceadas.
-- Verificações estáticas confirmaram a ordem dos campos do gerador, os destinos dos atalhos, a presença do histórico alimentar, do card de ingestão, da alternância de botões por modo e os ajustes de layout.
-- Integridade do ZIP validada após a criação.
-
-TESTES AINDA PENDENTES
-O carregamento visual em navegador/Android e os fluxos completos de uso precisam ser conferidos no dispositivo: consumo e histórico da dieta, gráficos, retorno das telas de detalhes, seleção de medidas e geração de treino. As verificações estáticas não substituem esses testes práticos.
+- Integridade e conteúdo do ZIP conferidos.
+- Referências de versão e chave de cache do service worker conferidas.
+- Verificações estáticas confirmaram: remoção da altura mínima dos rótulos; estrutura do botão do catálogo igual à estrutura-base da Biblioteca; cabeçalho do histórico alimentar usando as classes do histórico de treinos; estado vazio reaproveitando workout-history-empty; valor de calorias associado a var(--accent).
+- Não foi executado teste visual em navegador ou dispositivo Android nesta sessão. A conferência final de renderização e interação deve ser feita após publicar o patch no GitHub Pages.
 
 HISTÓRICO
-As versões anteriores e seus respectivos recursos foram preservados na base de código v1.6.3 usada para esta atualização. Este arquivo documenta o conteúdo específico do patch v1.6.4.
+A base utilizada foi o pacote incremental v1.6.4, o artefato mais recente disponível no momento da preparação. Nenhuma versão anterior foi usada como base para este patch.
