@@ -401,7 +401,7 @@ function buildLocalBackup(){
  const storage={};
  for(let i=0;i<localStorage.length;i++){
   const key=localStorage.key(i);
-  const privateDriveSettings=new Set(['googleDriveOAuthClientIdV1','googleDriveBackupFrequencyV1','googleDriveBackupLastAtV1','googleDriveBackupSaltV1','googleDriveRememberKeyV1','googleDriveBackupPendingV1']);
+  const privateDriveSettings=new Set(['googleDriveOAuthClientIdV1','googleDriveBackupFrequencyV1','googleDriveBackupLastAtV1','googleDriveBackupSaltV1','googleDriveRememberKeyV1','googleDriveBackupPendingV1','googleDriveAccountEmailV1','googleDriveAccountSubV1']);
   if(key!==null&&!privateDriveSettings.has(key))storage[key]=localStorage.getItem(key);
  }
  return {application:'meu-treino',schemaVersion:1,exportedAt:new Date().toISOString(),storage};
@@ -448,11 +448,42 @@ window.receiveNativeBackup=function(text){applyLocalBackupText(text);};
 /* Backup criptografado no Google Drive (appDataFolder). O token OAuth fica apenas em memória. */
 const DRIVE_BACKUP_NAME='meu-treino-backup.enc';
 const DRIVE_APPDATA_SCOPE='https://www.googleapis.com/auth/drive.appdata';
+const DRIVE_AUTH_SCOPES=`${DRIVE_APPDATA_SCOPE} openid https://www.googleapis.com/auth/userinfo.email`;
+const DRIVE_USERINFO_URL='https://openidconnect.googleapis.com/v1/userinfo';
 const DRIVE_KEY_DB='meu-treino-drive-crypto-v1';
 const DRIVE_KEY_STORE='keys';
 let driveAccessToken='',driveAccessTokenExpiresAt=0,driveGisPromise=null,driveCachedCryptoKey=null,driveCachedCryptoSalt='';
 function driveClientId(){return String(localStorage.getItem('googleDriveOAuthClientIdV1')||'').trim();}
+function driveAccountEmail(){return String(localStorage.getItem('googleDriveAccountEmailV1')||'').trim();}
 function driveFrequency(){return localStorage.getItem('googleDriveBackupFrequencyV1')||'weekly';}
+function updateDriveAccountUI(){
+ const email=driveAccountEmail();
+ const emailNode=$('#driveAccountEmail');if(emailNode)emailNode.textContent=email||'Nenhuma conta conectada neste aparelho';
+ const stateNode=$('#driveAccountState');if(stateNode)stateNode.textContent=email?'Conta vinculada':'Não conectada';
+ const connectButton=$('#connectGoogleDrive');if(connectButton)connectButton.textContent=email?'Trocar conta Google':'Conectar conta Google';
+ const disconnectButton=$('#disconnectGoogleDrive');if(disconnectButton)disconnectButton.hidden=!email;
+ const panel=$('#driveAccountPanel');if(panel)panel.dataset.connected=email?'true':'false';
+}
+async function updateDriveAccountIdentity(token){
+ const response=await fetch(DRIVE_USERINFO_URL,{headers:{Authorization:`Bearer ${token}`}});
+ if(!response.ok)throw new Error('Não foi possível confirmar a conta Google autorizada. Verifique a permissão de e-mail e tente conectar novamente.');
+ const account=await response.json();
+ if(!account?.email)throw new Error('O Google não retornou o e-mail da conta autorizada.');
+ const previousEmail=driveAccountEmail();
+ const previousSub=String(localStorage.getItem('googleDriveAccountSubV1')||'');
+ const nextSub=String(account.sub||'');
+ const changed=(previousSub&&nextSub&&previousSub!==nextSub)||(!previousSub&&previousEmail&&previousEmail.toLowerCase()!==String(account.email).toLowerCase());
+ if(changed){
+  localStorage.removeItem('googleDriveBackupLastAtV1');
+  localStorage.removeItem('googleDriveBackupPendingV1');
+  localStorage.removeItem('googleDriveBackupSaltV1');
+  driveCachedCryptoKey=null;driveCachedCryptoSalt='';
+ }
+ localStorage.setItem('googleDriveAccountEmailV1',String(account.email));
+ if(nextSub)localStorage.setItem('googleDriveAccountSubV1',nextSub);else localStorage.removeItem('googleDriveAccountSubV1');
+ updateDriveAccountUI();
+ return account;
+}
 function driveSetStatus(message,kind='info'){
  const node=$('#driveBackupStatus');if(node){node.textContent=message;node.dataset.kind=kind;}
 }
@@ -474,21 +505,23 @@ function loadGoogleIdentityServices(){
  }).catch(error=>{driveGisPromise=null;throw error;});
  return driveGisPromise;
 }
-async function requestDriveAccessToken({silent=false}={}){
- if(driveAccessToken&&driveAccessTokenExpiresAt>Date.now()+60000)return driveAccessToken;
+async function requestDriveAccessToken({silent=false,forceSelectAccount=false}={}){
+ if(!forceSelectAccount&&driveAccessToken&&driveAccessTokenExpiresAt>Date.now()+60000)return driveAccessToken;
  const clientId=driveClientId();
  if(!clientId)throw new Error('Informe e salve o ID do cliente OAuth do Google antes de conectar.');
  if(!window.google?.accounts?.oauth2)await loadGoogleIdentityServices();
  return new Promise((resolve,reject)=>{
   const client=window.google.accounts.oauth2.initTokenClient({
-   client_id:clientId,scope:DRIVE_APPDATA_SCOPE,
-   callback:response=>{
+   client_id:clientId,scope:DRIVE_AUTH_SCOPES,include_granted_scopes:true,
+   callback:async response=>{
     if(response?.error||!response?.access_token){reject(new Error(response?.error_description||response?.error||'O Google não autorizou o acesso ao backup.'));return;}
-    driveAccessToken=response.access_token;driveAccessTokenExpiresAt=Date.now()+(Number(response.expires_in)||3600)*1000;resolve(driveAccessToken);
+    driveAccessToken=response.access_token;driveAccessTokenExpiresAt=Date.now()+(Number(response.expires_in)||3600)*1000;
+    try{await updateDriveAccountIdentity(driveAccessToken);resolve(driveAccessToken);}
+    catch(error){driveAccessToken='';driveAccessTokenExpiresAt=0;reject(error);}
    },
    error_callback:error=>reject(new Error(error?.message||'A janela de autorização do Google foi bloqueada.'))
   });
-  try{client.requestAccessToken({prompt:silent?'':'select_account'});}catch(error){reject(error);}
+  try{client.requestAccessToken({prompt:forceSelectAccount?'select_account':(silent?'none':'')});}catch(error){reject(error);}
  });
 }
 async function driveApiFetch(url,options={}){
@@ -587,12 +620,35 @@ async function performDriveBackup({automatic=false}={}){
  if($('#driveBackupPassphrase'))$('#driveBackupPassphrase').value='';if($('#driveBackupPassphraseConfirm'))$('#driveBackupPassphraseConfirm').value='';
  if(!automatic)showAppToast('Backup criptografado enviado ao Google Drive.','success');
 }
-async function connectGoogleDrive({silent=false}={}){
- await requestDriveAccessToken({silent});
+async function connectGoogleDrive({silent=false,forceSelectAccount=false}={}){
+ await requestDriveAccessToken({silent,forceSelectAccount});
  const file=await driveFindBackup();
  if(file){driveRecordLastBackup(file);const date=file.modifiedTime?new Date(file.modifiedTime).toLocaleString('pt-BR'):'data não informada';driveSetStatus(`Google Drive conectado. Backup encontrado: ${date}.`,'success');}
- else driveSetStatus('Google Drive conectado. Ainda não existe um backup salvo.','success');
+ else driveSetStatus('Google Drive conectado. Ainda não existe um backup salvo nesta conta.','success');
+ updateDriveAccountUI();
  return file;
+}
+async function disconnectGoogleDrive(){
+ const token=driveAccessToken;
+ const canRevoke=Boolean(token&&driveAccessTokenExpiresAt>Date.now()&&window.google?.accounts?.oauth2?.revoke);
+ let revoked=false;
+ if(canRevoke){
+  await new Promise(resolve=>{
+   let settled=false;const finish=()=>{if(settled)return;settled=true;clearTimeout(fallback);resolve();};
+   const fallback=setTimeout(finish,7000);
+   try{window.google.accounts.oauth2.revoke(token,result=>{revoked=result?.successful===true||result?.error==='invalid_token';finish();});}
+   catch{finish();}
+  });
+ }
+ driveAccessToken='';driveAccessTokenExpiresAt=0;
+ localStorage.removeItem('googleDriveAccountEmailV1');
+ localStorage.removeItem('googleDriveAccountSubV1');
+ localStorage.removeItem('googleDriveBackupLastAtV1');
+ localStorage.removeItem('googleDriveBackupPendingV1');
+ localStorage.removeItem('googleDriveBackupSaltV1');
+ updateDriveAccountUI();
+ driveSetStatus(revoked?'Conta Google desconectada e permissão revogada.':'Conta desvinculada deste aparelho. Não havia token ativo para revogar a permissão Google.','info');
+ return {revoked};
 }
 async function restoreGoogleDriveBackup(){
  const file=await driveFindBackup();if(!file)throw new Error('Não há backup do Meu Treino na área privada desta conta Google.');
@@ -2812,10 +2868,12 @@ function renderSettings(){
  const appearanceContent=`<div class="setting-row setting-inline-control"><div><strong>Tema do aplicativo</strong><p>Escolha entre claro e escuro.</p></div><div class="segmented"><button data-theme-choice="light" class="${prefs.theme==='light'?'selected':''}">Claro</button><button data-theme-choice="dark" class="${prefs.theme==='dark'?'selected':''}">Escuro</button></div></div><div class="setting-row setting-inline-control color-row"><div><strong>Cor principal</strong><p>Cor dos destaques e botões.</p></div><div class="swatches">${Object.entries({blue:'#55a8ff',green:'#35d49a',purple:'#b18aff',orange:'#ff9c53',red:'#ff4655'}).map(([name,color])=>`<button class="swatch ${prefs.accent===name?'selected':''}" data-accent="${name}" style="--swatch:${color}" aria-label="Cor ${name}" title="${name}"></button>`).join('')}</div></div><div class="setting-row setting-inline-control"><div><strong>Tamanho dos textos</strong><p>Ajuste de 100% a 175%, em incrementos de 5%. O padrão inicial é 125% e você pode personalizar.</p></div><div class="setting-actions"><button class="setting-btn" id="fontDown" type="button" aria-label="Diminuir tamanho do texto" ${fontScale<=1?'disabled':''}>A−</button><strong id="fontScaleValue">${Math.round(fontScale*100)}%</strong><button class="setting-btn" id="fontUp" type="button" aria-label="Aumentar tamanho do texto" ${fontScale>=1.75?'disabled':''}>A＋</button></div></div>`;
  const savedDriveClientId=escapeHtml(driveClientId());
  const driveFrequencyValue=driveFrequency();
- const dataContent=`<div class="setting-row"><div><strong>Redefinir progresso</strong><p>Apaga treinos concluídos, séries, cargas, peso, medidas e histórico de atividades.</p></div><button class="danger-btn" id="resetProgress">Zerar</button></div><div class="backup-actions"><button class="setting-btn" type="button" id="exportLocalBackup">Exportar backup</button><button class="setting-btn" type="button" id="importLocalBackup">Importar backup</button></div><input id="localBackupFile" type="file" accept=".json,application/json" class="visually-hidden"><p class="note">O backup local inclui os dados e registros armazenados neste aparelho.</p><div class="drive-backup-box"><div class="drive-backup-heading"><span class="drive-backup-symbol" aria-hidden="true">☁</span><div><strong>Backup privado no Google Drive</strong><p>Uma única cópia atualizada na área privada do aplicativo (não aparece nas pastas comuns do Drive).</p></div></div><label class="drive-config-field"><span>ID do cliente OAuth do Google</span><input id="driveOAuthClientId" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="${savedDriveClientId}" placeholder="000000000000-xxxx.apps.googleusercontent.com"></label><button type="button" class="setting-btn drive-save-client" id="saveDriveOAuthClientId">Salvar configuração do Google</button><label class="drive-config-field"><span>Frequência do backup automático</span><select id="driveBackupFrequency"><option value="manual" ${driveFrequencyValue==='manual'?'selected':''}>Somente manual</option><option value="daily" ${driveFrequencyValue==='daily'?'selected':''}>Diariamente</option><option value="weekly" ${driveFrequencyValue==='weekly'?'selected':''}>Semanalmente</option><option value="monthly" ${driveFrequencyValue==='monthly'?'selected':''}>Mensalmente</option></select></label><label class="drive-config-field"><span>Senha para criptografar o backup</span><input id="driveBackupPassphrase" type="password" autocomplete="new-password" placeholder="Mínimo de 10 caracteres"></label><label class="drive-config-field drive-confirm-pass"><span>Confirme a senha no primeiro backup</span><input id="driveBackupPassphraseConfirm" type="password" autocomplete="new-password" placeholder="Repita a senha"></label><label class="drive-remember-key"><input id="driveRememberKey" type="checkbox" ${localStorage.getItem('googleDriveRememberKeyV1')!=='false'?'checked':''}><span>Guardar a chave criptográfica neste aparelho para permitir backups automáticos. Não salva sua senha.</span></label><p class="note drive-backup-note">A senha não é enviada ao Google. Em outro aparelho, use a mesma senha para restaurar. O backup automático é verificado quando o app é aberto, com internet e autorização Google válida. Para conectar, ative a Drive API no Google Cloud e cadastre o domínio do app como origem JavaScript autorizada no cliente OAuth Web.</p><p id="driveBackupStatus" class="drive-backup-status" role="status">${escapeHtml(driveLastBackupLabel())}</p><div class="drive-backup-actions"><button type="button" class="setting-btn" id="connectGoogleDrive">Conectar Google Drive</button><button type="button" class="primary-btn" id="driveBackupNow">Fazer backup agora</button><button type="button" class="setting-btn" id="driveRestoreNow">Restaurar backup</button></div></div>`;
+ const savedDriveAccountEmail=driveAccountEmail();
+ const dataContent=`<div class="setting-row"><div><strong>Redefinir progresso</strong><p>Apaga treinos concluídos, séries, cargas, peso, medidas e histórico de atividades.</p></div><button class="danger-btn" id="resetProgress">Zerar</button></div><div class="backup-actions"><button class="setting-btn" type="button" id="exportLocalBackup">Exportar backup</button><button class="setting-btn" type="button" id="importLocalBackup">Importar backup</button></div><input id="localBackupFile" type="file" accept=".json,application/json" class="visually-hidden"><p class="note">O backup local inclui os dados e registros armazenados neste aparelho.</p><div class="drive-backup-box"><div class="drive-backup-heading"><span class="drive-backup-symbol" aria-hidden="true">☁</span><div><strong>Backup privado no Google Drive</strong><p>Uma única cópia atualizada na área privada do aplicativo (não aparece nas pastas comuns do Drive).</p></div></div><label class="drive-config-field"><span>ID do cliente OAuth do Google</span><input id="driveOAuthClientId" type="text" inputmode="url" autocomplete="off" spellcheck="false" value="${savedDriveClientId}" placeholder="000000000000-xxxx.apps.googleusercontent.com"></label><button type="button" class="setting-btn drive-save-client" id="saveDriveOAuthClientId">Salvar configuração do Google</button><div class="drive-account-panel" id="driveAccountPanel" data-connected="${savedDriveAccountEmail?'true':'false'}"><div><span>Conta Google usada no backup</span><strong id="driveAccountEmail">${escapeHtml(savedDriveAccountEmail||'Nenhuma conta conectada neste aparelho')}</strong></div><span class="drive-account-state" id="driveAccountState">${savedDriveAccountEmail?'Conta vinculada':'Não conectada'}</span></div><p class="note drive-account-note">Você pode trocar de conta a qualquer momento. Desconectar não apaga a cópia que já está guardada no Google Drive.</p><label class="drive-config-field"><span>Frequência do backup automático</span><select id="driveBackupFrequency"><option value="manual" ${driveFrequencyValue==='manual'?'selected':''}>Somente manual</option><option value="daily" ${driveFrequencyValue==='daily'?'selected':''}>Diariamente</option><option value="weekly" ${driveFrequencyValue==='weekly'?'selected':''}>Semanalmente</option><option value="monthly" ${driveFrequencyValue==='monthly'?'selected':''}>Mensalmente</option></select></label><label class="drive-config-field"><span>Senha para criptografar o backup</span><input id="driveBackupPassphrase" type="password" autocomplete="new-password" placeholder="Mínimo de 10 caracteres"></label><label class="drive-config-field drive-confirm-pass"><span>Confirme a senha no primeiro backup</span><input id="driveBackupPassphraseConfirm" type="password" autocomplete="new-password" placeholder="Repita a senha"></label><label class="drive-remember-key"><input id="driveRememberKey" type="checkbox" ${localStorage.getItem('googleDriveRememberKeyV1')!=='false'?'checked':''}><span>Guardar a chave criptográfica neste aparelho para permitir backups automáticos. Não salva sua senha.</span></label><p class="note drive-backup-note">A senha não é enviada ao Google. Em outro aparelho, use a mesma senha para restaurar. O backup automático é verificado quando o app é aberto, com internet e autorização Google válida. A conexão solicita acesso à área privada do Meu Treino no Drive e ao e-mail da conta para identificar qual conta está vinculada; não acessa seus outros arquivos. Para conectar, ative a Drive API no Google Cloud e cadastre o domínio do app como origem JavaScript autorizada no cliente OAuth Web.</p><p id="driveBackupStatus" class="drive-backup-status" role="status">${escapeHtml(driveLastBackupLabel())}</p><div class="drive-backup-actions"><button type="button" class="setting-btn" id="connectGoogleDrive">${savedDriveAccountEmail?'Trocar conta Google':'Conectar conta Google'}</button><button type="button" class="setting-btn" id="disconnectGoogleDrive" ${savedDriveAccountEmail?'':'hidden'}>Desconectar conta</button><button type="button" class="primary-btn" id="driveBackupNow">Fazer backup agora</button><button type="button" class="setting-btn" id="driveRestoreNow">Restaurar backup</button></div></div>`;
  const footerOrder=[...footerMenus,...FOOTER_MODULES.map(item=>item.view).filter(view=>!footerMenus.includes(view))];
  const footerNavigationContent=`<p class="note">Escolha quais módulos aparecem nos atalhos rápidos. Use as setas para definir a ordem de exibição. Os demais continuam disponíveis no Menu Principal.</p><div class="footer-menu-options">${footerOrder.map(view=>{const item=FOOTER_MODULES.find(entry=>entry.view===view);const selectedIndex=footerMenus.indexOf(view);return `<div class="footer-menu-row"><label class="footer-menu-option"><input type="checkbox" data-footer-view="${item.view}" ${selectedIndex>=0?'checked':''}><span>${item.label}</span></label><div class="footer-menu-reorder"><button type="button" data-footer-move="${item.view}" data-delta="-1" ${selectedIndex<=0?'disabled':''} aria-label="Mover ${item.label} para cima" title="Mover para cima">↑</button><button type="button" data-footer-move="${item.view}" data-delta="1" ${selectedIndex<0||selectedIndex===footerMenus.length-1?'disabled':''} aria-label="Mover ${item.label} para baixo" title="Mover para baixo">↓</button></div></div>`;}).join('')}</div><p class="note">A foto do cabeçalho permanece como acesso direto ao Perfil.</p>`;
  extraView.innerHTML=`<div class="view-heading"><small>PREFERÊNCIAS</small><h2>Perfil e ajustes</h2><p>Seus dados, preferências e atalhos rápidos.</p></div>${settingsPanel('profile','Perfil',displayNameContent+profileIdentityContent+'<div class="profile-body-section"><h3>Dados corporais</h3>'+ (bodyProfileEditing?bodyEditForm:bodySummary) + '</div>')}${settingsPanel('navigation','Atalhos rápidos',footerNavigationContent)}${settingsPanel('appearance','Aparência',appearanceContent)}${settingsPanel('data','Dados e backup',dataContent)}`;
+ updateDriveAccountUI();
  bindAppSelects();
  document.querySelectorAll('[data-footer-view]').forEach(input=>input.addEventListener('change',()=>{
   const view=input.dataset.footerView;const next=new Set(footerMenus);
@@ -2859,11 +2917,15 @@ function renderSettings(){
   const value=String($('#driveOAuthClientId')?.value||'').trim();
   if(value&&!value.endsWith('.apps.googleusercontent.com')){showAppToast('Confira o ID do cliente OAuth fornecido pelo Google.','error');return;}
   if(value)localStorage.setItem('googleDriveOAuthClientIdV1',value);else localStorage.removeItem('googleDriveOAuthClientIdV1');
-  driveAccessToken='';driveAccessTokenExpiresAt=0;renderSettings();showAppToast(value?'Configuração do Google salva neste aparelho.':'ID do Google removido.','success');
+  driveAccessToken='';driveAccessTokenExpiresAt=0;
+  localStorage.removeItem('googleDriveAccountEmailV1');localStorage.removeItem('googleDriveAccountSubV1');
+  localStorage.removeItem('googleDriveBackupLastAtV1');localStorage.removeItem('googleDriveBackupPendingV1');localStorage.removeItem('googleDriveBackupSaltV1');
+  updateDriveAccountUI();renderSettings();showAppToast(value?'Configuração do Google salva neste aparelho.':'ID do Google removido.','success');
  });
  const frequencySelect=$('#driveBackupFrequency');if(frequencySelect)frequencySelect.onchange=()=>{localStorage.setItem('googleDriveBackupFrequencyV1',frequencySelect.value);showAppToast(frequencySelect.value==='manual'?'Backup automático desativado.':'Frequência do backup atualizada.','success');};
  const rememberKey=$('#driveRememberKey');if(rememberKey)rememberKey.onchange=()=>{localStorage.setItem('googleDriveRememberKeyV1',rememberKey.checked?'true':'false');if(!rememberKey.checked){driveCachedCryptoKey=null;driveCachedCryptoSalt='';openDriveKeyDatabase().then(db=>new Promise((resolve,reject)=>{const req=db.transaction(DRIVE_KEY_STORE,'readwrite').objectStore(DRIVE_KEY_STORE).delete('primary');req.onsuccess=()=>resolve();req.onerror=()=>reject(req.error);}).finally(()=>db.close())).catch(()=>{});}};
- bindProfileClick('#connectGoogleDrive',async()=>{try{driveSetStatus('Conectando à sua conta Google…');const file=await connectGoogleDrive();showAppToast(file?'Google Drive conectado. Backup encontrado.':'Google Drive conectado. Faça seu primeiro backup.','success');}catch(error){driveSetStatus(error.message,'error');showAppToast(error.message,'error');}});
+ bindProfileClick('#connectGoogleDrive',async()=>{try{const switching=Boolean(driveAccountEmail());driveSetStatus(switching?'Escolha a conta Google que deseja usar…':'Escolha a conta Google para conectar…');const file=await connectGoogleDrive({forceSelectAccount:true});renderSettings();showAppToast(file?'Google Drive conectado. Backup encontrado.':'Google Drive conectado. Faça seu primeiro backup.','success');}catch(error){driveSetStatus(error.message,'error');showAppToast(error.message,'error');}});
+ bindProfileClick('#disconnectGoogleDrive',()=>showAppDialog({title:'Desconectar conta Google?',message:'A conta será desvinculada deste aparelho e, quando houver um token ativo, a permissão do aplicativo será revogada. A cópia privada já armazenada no Google Drive não será apagada.',confirmLabel:'Desconectar',cancelLabel:'Cancelar',onConfirm:async()=>{try{const result=await disconnectGoogleDrive();renderSettings();showAppToast(result.revoked?'Conta desconectada e permissão revogada.':'Conta desvinculada neste aparelho. Para confirmar a revogação, remova o Meu Treino em Segurança > Conexões de terceiros. ',result.revoked?'success':'info');}catch(error){driveSetStatus(error.message,'error');showAppToast(error.message,'error');}}}));
  bindProfileClick('#driveBackupNow',async()=>{try{driveSetStatus('Preparando e criptografando seus dados…');await requestDriveAccessToken();await performDriveBackup();}catch(error){driveSetStatus(error.message,'error');showAppToast(error.message,'error');}});
  bindProfileClick('#driveRestoreNow',async()=>{try{driveSetStatus('Buscando a cópia privada…');await requestDriveAccessToken();await restoreGoogleDriveBackup();}catch(error){driveSetStatus(error.message,'error');showAppToast(error.message,'error');}});
  bindProfileClick('#resetProgress',()=>showAppDialog({title:'Apagar dados de progresso?',message:'Esta ação remove treinos concluídos, registros individuais das séries, cargas, peso, medidas e dados corporais salvos neste aparelho. Essa operação não pode ser desfeita.',confirmLabel:'Apagar dados',cancelLabel:'Cancelar',onConfirm:()=>{completed=[];checks={};exerciseLoads={};setDetails={};weightLog=[];measureLog=[];activityLog=[];runLog=[];freeActivityLog=[];dietConsumptionLog={};bodyProfile={height:0,weight:0};bodyMeasures={};bodyProfileEditing=true;localStorage.setItem('bodyProfileEditV1','true');localStorage.removeItem('initialBodyBaselineV1');localStorage.removeItem('dietConsumptionLogV1');localStorage.removeItem('bodyMeasuresV1');localStorage.removeItem('doneDays');localStorage.removeItem('sets');localStorage.removeItem('exerciseLoadsV3');localStorage.removeItem('measureLogV1');localStorage.removeItem('setDetailsV1');saveChecks();saveLoads();saveSetDetails();saveBody();localStorage.setItem('weightLogV3','[]');localStorage.setItem('activityLogV1','[]');localStorage.setItem('runLogV1','[]');localStorage.setItem('freeActivityLogV1','[]');renderSettings();showAppToast('Dados de progresso apagados.','success');}}));

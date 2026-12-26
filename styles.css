@@ -4081,3 +4081,100 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
  .drive-backup-actions{grid-template-columns:minmax(0,1fr);}
  .drive-backup-actions #driveRestoreNow{grid-column:auto;}
 }
+
+
+/* v1.7.0 — Identificação e gerenciamento da conta Google do backup. */
+.drive-account-panel{
+ display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0;
+ padding:10px 11px;border:1px solid var(--line);border-radius:11px;background:var(--panel);
+}
+.drive-account-panel>div{display:grid;gap:4px;min-width:0;}
+.drive-account-panel>div>span{color:var(--muted);font-size:calc(10px * var(--font-scale,1));font-weight:750;}
+.drive-account-panel strong{color:var(--txt);font-size:calc(12px * var(--font-scale,1));font-weight:850;overflow-wrap:anywhere;}
+.drive-account-state{flex:0 0 auto;padding:5px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:calc(9px * var(--font-scale,1));font-weight:850;}
+.drive-account-panel[data-connected="false"] .drive-account-state{background:var(--panel2);color:var(--muted);}
+.drive-account-note{margin:0!important;font-size:calc(10px * var(--font-scale,1))!important;}
+.drive-backup-actions #disconnectGoogleDrive[hidden]{display:none!important;}
+@media(max-width:360px){.drive-account-panel{align-items:flex-start;flex-direction:column;}}
+
+
+/* v1.7.1 — Cabeçalhos compactos nas telas Biblioteca e Catálogo de alimentos. */
+.library-heading,
+.diet-catalog-heading{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 58px!important;
+ grid-template-areas:
+  "eyebrow eyebrow"
+  "title back"
+  "description description";
+ align-items:start!important;
+ justify-content:initial!important;
+ column-gap:12px!important;
+ row-gap:0!important;
+ margin:8px 0 17px!important;
+}
+.library-heading-copy,
+.diet-catalog-heading-copy{
+ display:contents!important;
+}
+.library-heading-copy .eyebrow,
+.diet-catalog-heading-copy>small{
+ grid-area:eyebrow!important;
+ display:block!important;
+ min-width:0!important;
+ margin:0 0 4px!important;
+}
+.library-heading-copy h2,
+.diet-catalog-heading-copy h2{
+ grid-area:title!important;
+ min-width:0!important;
+ margin:0 0 8px!important;
+ overflow-wrap:anywhere!important;
+}
+.library-heading-copy p,
+.diet-catalog-heading-copy p{
+ grid-area:description!important;
+ min-width:0!important;
+ width:100%!important;
+ max-width:none!important;
+ margin:0!important;
+}
+.library-heading .heading-back-tile,
+.diet-catalog-heading .heading-back-tile{
+ grid-area:back!important;
+ justify-self:end!important;
+ align-self:start!important;
+ display:flex!important;
+ flex:0 0 58px!important;
+ width:58px!important;
+ min-width:58px!important;
+ height:54px!important;
+ min-height:54px!important;
+ margin:0!important;
+ padding:3px 3px!important;
+ gap:2px!important;
+ border-radius:10px!important;
+ font-size:calc(9px * var(--font-scale,1))!important;
+ line-height:1.05!important;
+}
+.library-heading .heading-back-tile span,
+.diet-catalog-heading .heading-back-tile span{
+ font-size:17px!important;
+ line-height:1!important;
+}
+.library-heading .heading-back-tile b,
+.diet-catalog-heading .heading-back-tile b{
+ font-size:inherit!important;
+ line-height:1.05!important;
+}
+@media(max-width:380px){
+ .library-heading,
+ .diet-catalog-heading{grid-template-columns:minmax(0,1fr) 54px!important;column-gap:8px!important;}
+ .library-heading .heading-back-tile,
+ .diet-catalog-heading .heading-back-tile{
+  flex-basis:54px!important;width:54px!important;min-width:54px!important;
+  height:52px!important;min-height:52px!important;padding:3px 2px!important;
+ }
+ .library-heading .heading-back-tile span,
+ .diet-catalog-heading .heading-back-tile span{font-size:16px!important;}
+}
