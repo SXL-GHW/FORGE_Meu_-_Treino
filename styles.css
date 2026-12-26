@@ -3765,3 +3765,39 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
 @media(max-width:390px){.diet-top-actions{gap:7px;}.diet-top-actions .workout-generator-shortcut{font-size:calc(10px * var(--font-scale,1))!important;padding:8px 5px!important;}.diet-editor-food-controls{grid-template-columns:minmax(0,1fr) 82px;gap:7px;}.diet-picker-result{align-items:flex-start;}.diet-picker-result>button{padding:7px 8px;}}
 
 .diet-top-actions-single{grid-template-columns:minmax(0,1fr);}
+
+
+/* v1.6.2 — Dieta: alinhamento dos atalhos no padrão de Treinos e visibilidade por refeição. */
+.diet-top-actions .workout-generator-shortcut{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;gap:7px!important;
+ text-align:left!important;white-space:normal!important;overflow-wrap:normal!important;
+}
+.diet-top-actions .workout-generator-shortcut .diet-action-icon{
+ display:inline-flex!important;align-items:center!important;justify-content:center!important;
+ flex:0 0 18px!important;width:18px!important;height:18px!important;margin:0!important;
+ font-size:16px!important;line-height:1!important;text-align:center!important;
+}
+.diet-top-actions .workout-generator-shortcut .diet-action-label{
+ display:inline-block!important;flex:0 1 auto!important;min-width:0!important;
+ font-size:inherit!important;line-height:1.2!important;text-align:left!important;
+}
+.diet-meal-heading-copy{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0;}
+.diet-meal-heading-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex:0 0 auto;min-width:0;}
+.diet-visibility-toggle{
+ display:inline-grid;place-items:center;flex:0 0 36px;width:36px;height:36px;min-width:36px;min-height:36px;
+ padding:0;border:1px solid var(--line);border-radius:10px;background:var(--panel2);color:var(--muted);cursor:pointer;
+}
+.diet-visibility-toggle svg{display:block;width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;}
+.diet-visibility-toggle.is-visible{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink);}
+.diet-visibility-toggle.is-hidden{border-color:var(--line);background:var(--panel2);color:var(--muted);}
+.diet-meal-card.is-meal-hidden{border-style:dashed;border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--panel) 88%,var(--muted));}
+.diet-meal-hidden-note{display:inline-flex;margin-top:3px;padding:3px 7px;border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:calc(9px * var(--font-scale,1));font-weight:800;line-height:1.2;}
+.diet-hidden-meals-empty{margin:12px 0;padding:14px;border:1px dashed var(--line);border-radius:12px;color:var(--muted);font-size:calc(12px * var(--font-scale,1));line-height:1.5;text-align:center;}
+@media(max-width:390px){
+ .diet-top-actions .workout-generator-shortcut{gap:5px!important;padding-left:5px!important;padding-right:5px!important;}
+ .diet-top-actions .workout-generator-shortcut .diet-action-icon{flex-basis:16px!important;width:16px!important;height:16px!important;font-size:15px!important;}
+ .diet-top-actions .workout-generator-shortcut .diet-action-label{font-size:calc(10px * var(--font-scale,1))!important;}
+ .diet-meal-heading-actions{gap:6px;}
+ .diet-visibility-toggle{width:34px;height:34px;min-width:34px;min-height:34px;flex-basis:34px;}
+ .diet-meal-heading>strong{font-size:calc(19px * var(--font-scale,1));}
+}

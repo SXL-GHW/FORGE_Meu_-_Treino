@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO v1.6.1
+MEU TREINO — ATUALIZAÇÃO v1.6.2
 
 NOVA BIBLIOTECA DE ALIMENTOS
 - Adicionado acesso independente “Catálogo de alimentos” na tela Minha Dieta.
@@ -24,7 +24,7 @@ MapaNutri (dados TACO/NEPA-UNICAMP), licença CC BY 4.0. A aplicação exibe a a
 URL consultada: https://mapanutri.com.br/dados/
 
 INSTALAÇÃO
-- Extraia o conteúdo da pasta patch-v1.6.1 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
+- Extraia o conteúdo da pasta patch-v1.6.2 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
 - Preserve a pasta assets e os dados locais do aplicativo.
 - O pacote é incremental e não remove imagens ou outros recursos do repositório.
 - Após publicar, feche e reabra o PWA para carregar a nova versão.
@@ -55,3 +55,24 @@ VALIDAÇÃO ADICIONAL
 - Conferido que a visibilidade do Catálogo depende da existência de dietPlan.
 - Conferido que o fluxo da geração automática permanece no mesmo bloco de funções.
 - Teste de interface real no Android ainda necessário.
+
+
+REFINAMENTOS DE DIETA — v1.6.2
+- A edição da dieta agora apresenta um controle de visibilidade em cada card de refeição, com olho aberto para visível e olho fechado para oculto.
+- Todas as refeições continuam disponíveis durante a edição, inclusive as ocultas.
+- Ao concluir a edição, somente as refeições marcadas como visíveis aparecem na tela normal da dieta.
+- A visibilidade é armazenada no próprio plano e mantida ao atualizar a sugestão quando os IDs das refeições permanecem iguais.
+- Restaurar a sugestão original restaura o conteúdo das receitas, mas preserva as preferências de visibilidade definidas pelo usuário.
+- Totais e macronutrientes do plano consideram apenas as refeições visíveis. O histórico de consumo existente não é apagado.
+- Quando todas as refeições estiverem ocultas, a tela orienta o usuário a reativá-las pela edição.
+- Ícones dos botões Atualizar sugestão e Catálogo agora ficam antes do texto, centralizados em um conjunto com dimensões e alinhamento iguais, seguindo o padrão de atalhos da tela Meus Treinos.
+
+VALIDAÇÃO ADICIONAL
+- Migração de planos antigos: refeições sem propriedade de visibilidade são inicializadas como visíveis, sem descartar itens ou nutrientes.
+- Verificado no código: editor mostra todas as refeições; visualização normal filtra refeições ocultas.
+- Verificado no código: salvar, atualizar sugestão e restaurar original preservam as preferências de visibilidade conforme descrito.
+- Verificado no código: botões de topo utilizam a mesma estrutura icon-before-label e alinhamento central dos atalhos de Treinos.
+- Sintaxe JavaScript verificada com Node.js.
+- JSON do manifest validado.
+- Integridade do ZIP validada.
+- Teste visual em navegador/Android continua necessário.
