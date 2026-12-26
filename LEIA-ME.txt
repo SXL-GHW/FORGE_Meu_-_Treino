@@ -1,78 +1,69 @@
-MEU TREINO — ATUALIZAÇÃO v1.6.2
+MEU TREINO — PATCH INCREMENTAL v1.6.4
+Base de desenvolvimento: v1.6.3
 
-NOVA BIBLIOTECA DE ALIMENTOS
-- Adicionado acesso independente “Catálogo de alimentos” na tela Minha Dieta.
-- Catálogo lista os alimentos já disponíveis no aplicativo e os itens adicionados pelo usuário.
-- Pesquisa de novos alimentos integrada à base aberta MapaNutri (dados TACO/NEPA-UNICAMP).
-- A base é consultada sob demanda, armazenada localmente por até 30 dias e usada para pesquisa no próprio aparelho.
-- Importação dos valores por 100 g: calorias, proteínas, carboidratos e gorduras.
-- Possibilidade de cadastro manual quando o alimento não estiver na base.
-- Alimentos importados e manuais são salvos no catálogo local do usuário.
-- O catálogo é separado do gerador automático: não altera as seis refeições, suas alternativas ou as receitas-base.
-- Alimentos do catálogo ficam disponíveis na seleção de alimentos ao editar uma alternativa da dieta.
-- Quantidade continua editável manualmente e ganha controles −/+ configuráveis em passos de 5, 25 ou 50 g.
-- A escolha do passo é salva por item da refeição.
-- Dados nutricionais por 100 g; atribuição da fonte apresentada no catálogo.
+RESUMO DA ATUALIZAÇÃO
+Esta atualização reúne os refinamentos pendentes registrados após a versão 1.6.3. O patch é incremental: substitui os arquivos correspondentes na raiz do repositório existente e preserva a pasta assets e os dados locais do usuário.
 
-PRESERVAÇÃO DE DADOS
-- Os alimentos adicionados são armazenados em dietFoodCatalogV1, sem sobrescrever dietPlanV1, dietPlanOriginalV1 ou dietConsumptionLogV1.
-- A geração automática mantém as mesmas refeições e alternativas predefinidas.
-- Os alimentos já cadastrados e os planos alimentares existentes continuam com seus IDs anteriores.
+1. NAVEGAÇÃO DOS DETALHAMENTOS DA TELA INICIAL
+- O atalho “Ver detalhes” do Resumo semanal abre uma tela dedicada ao resumo semanal e retorna à tela inicial pelo botão “Voltar ao início”.
+- O atalho “Ver detalhes” do Progresso do mês abre seu detalhamento mensal dedicado e retorna à tela inicial.
+- O Comparativo Energético mantém uma tela de detalhes própria, com retorno à tela inicial.
+- O menu Progresso continua reunindo os gráficos e históricos completos.
+- As telas dedicadas e o menu Progresso reutilizam as mesmas fontes de registros de treinos, atividades, peso, medidas e alimentação, sem manter cópias independentes dos dados.
 
-FONTE DE DADOS
-MapaNutri (dados TACO/NEPA-UNICAMP), licença CC BY 4.0. A aplicação exibe a atribuição e link à fonte.
-URL consultada: https://mapanutri.com.br/dados/
+2. CALORIAS INGERIDAS E COMPARATIVO ENERGÉTICO
+- Adicionado o histórico de calorias ingeridas, separado por data e refeição.
+- A ingestão é contabilizada somente quando a refeição é marcada como consumida.
+- Ao registrar o consumo, é salvo um retrato dos alimentos, quantidades, calorias e macronutrientes daquela refeição, para que alterações futuras na dieta não mudem o histórico passado.
+- O Comparativo Energético apresenta históricos de calorias ingeridas e de calorias ativas gastas.
+- Adicionado ao menu Progresso o card “Calorias ingeridas”, com total acumulado, número de refeições e dias registrados, macronutrientes, gráfico diário e histórico detalhado.
+- Registros antigos que possuem apenas calorias continuam sendo lidos; os campos nutricionais ausentes aparecem sem valores inventados.
+
+3. MINHA DIETA
+- O botão “Catálogo de alimentos” continua aparecendo somente depois que existe uma dieta gerada.
+- O conjunto de ícone e texto do botão Catálogo fica centralizado, seguindo o alinhamento dos botões da tela de Treinos.
+- No modo normal, refeições não consumidas mostram “Marcar como consumida”; depois do registro, mostram “Consumida hoje”.
+- No modo “Alterar sugestão”, o controle de consumo é substituído por “Editar esta alternativa”. Ao sair da edição, o botão reflete novamente o estado real de consumo.
+- Adicionado o “Histórico da dieta”, organizado por data, com refeições, alimentos, quantidades, calorias e macronutrientes dos registros efetivamente consumidos.
+- O histórico permanece separado da sugestão atual e não é apagado ao atualizar/restaurar a dieta.
+- A biblioteca de alimentos, a edição em lista, a pesquisa no catálogo/API, o cadastro pessoal e os incrementos de 5/25/50 g foram preservados.
+- Os controles de visibilidade das seis refeições continuam disponíveis durante a edição; refeições ocultas permanecem salvas e podem ser reativadas.
+- O gerador automático, suas seis refeições e três alternativas não foram reestruturados por este patch.
+
+4. GERAR TREINO
+- Reordenados os campos na sequência: Período; Data de início; Objetivo; Nível; Dias por semana; Tempo disponível; Equipamentos disponíveis; Preferência de equipamento; Cardio no plano; Dias exclusivos de cardio.
+- “Padrões dos exercícios” aparece depois das preferências do plano.
+- Os botões Gerar e Cancelar ficam no final da janela.
+- A alteração é de ordem visual; os valores e a lógica dos controles foram preservados.
+
+5. PERFIL E TELA INICIAL
+- Na seção Dados corporais, Peso e Altura permanecem lado a lado; Data de nascimento ocupa a linha seguinte e a largura disponível.
+- Reduzido o espaçamento excessivo entre rótulos e campos.
+- O seletor “Medida exibida” do card de evolução das medidas na tela inicial passa a aproveitar toda a largura horizontal disponível.
 
 INSTALAÇÃO
-- Extraia o conteúdo da pasta patch-v1.6.2 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
-- Preserve a pasta assets e os dados locais do aplicativo.
-- O pacote é incremental e não remove imagens ou outros recursos do repositório.
-- Após publicar, feche e reabra o PWA para carregar a nova versão.
+1. Faça backup do repositório e dos dados locais do aplicativo antes de atualizar.
+2. Extraia a pasta patch-v1.6.4 deste ZIP.
+3. Copie os arquivos index.html, app.js, styles.css, manifest.webmanifest e sw.js para a raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
+4. Preserve a pasta assets e os demais recursos existentes do repositório.
+5. Publique a atualização e feche/reabra o PWA para permitir a ativação do novo cache.
 
-VALIDAÇÃO EXECUTADA
-- Sintaxe JavaScript verificada com Node.js.
+DADOS LOCAIS
+- Os registros alimentares continuam na chave dietConsumptionLogV1.
+- Novos registros de consumo guardam um snapshot de alimentos e nutrientes no momento em que a refeição é marcada como consumida.
+- O patch não apaga o catálogo pessoal dietFoodCatalogV1, o plano dietPlanV1 nem o backup local.
+- Os registros históricos antigos são mantidos e lidos em formato compatível.
+
+VALIDAÇÃO REALIZADA NESTA ENTREGA
+- Sintaxe de app.js validada com Node.js.
 - JSON do manifest validado.
-- Integridade do ZIP verificada.
-- Fluxo de geração automática preservado no código; a biblioteca atua apenas como fonte adicional no editor de alternativas.
-- A consulta externa requer conexão; alimentos já adicionados permanecem disponíveis offline.
-- Ainda é necessário testar a consulta real, a rolagem dos modais e a edição das refeições em navegador e aparelho Android.
+- Chaves/versão de cache do service worker conferidas para v1.6.4.
+- Chaves de CSS balanceadas.
+- Verificações estáticas confirmaram a ordem dos campos do gerador, os destinos dos atalhos, a presença do histórico alimentar, do card de ingestão, da alternância de botões por modo e os ajustes de layout.
+- Integridade do ZIP validada após a criação.
 
+TESTES AINDA PENDENTES
+O carregamento visual em navegador/Android e os fluxos completos de uso precisam ser conferidos no dispositivo: consumo e histórico da dieta, gráficos, retorno das telas de detalhes, seleção de medidas e geração de treino. As verificações estáticas não substituem esses testes práticos.
 
-REFINAMENTOS DA DIETA — v1.6.1
-- O botão Catálogo de alimentos só aparece depois que uma sugestão de dieta foi gerada.
-- Os botões Atualizar/Gerar sugestão e Catálogo ficam lado a lado, com dimensões proporcionais e responsivas.
-- A edição de alternativas agora exibe os alimentos em uma lista; cada item possui ação própria para remover.
-- O seletor suspenso de alimentos foi removido do editor.
-- O botão Adicionar alimento abre uma pesquisa: primeiro procura no catálogo local; somente quando não há correspondência, consulta a base MapaNutri/TACO.
-- Ao selecionar um alimento da API, ele é salvo automaticamente no catálogo pessoal e incluído na alternativa.
-- Alimentos cadastrados manualmente também podem ser adicionados diretamente à alternativa.
-- Mantidos quantidade manual, botões de incremento, opções 5/25/50 g e recálculo nutricional ao salvar.
-- O gerador automático de dieta, suas seis refeições, três alternativas e receitas originais não foram alterados.
-
-VALIDAÇÃO ADICIONAL
-- Sintaxe JavaScript validada com Node.js.
-- Manifest JSON validado.
-- Conferido que a visibilidade do Catálogo depende da existência de dietPlan.
-- Conferido que o fluxo da geração automática permanece no mesmo bloco de funções.
-- Teste de interface real no Android ainda necessário.
-
-
-REFINAMENTOS DE DIETA — v1.6.2
-- A edição da dieta agora apresenta um controle de visibilidade em cada card de refeição, com olho aberto para visível e olho fechado para oculto.
-- Todas as refeições continuam disponíveis durante a edição, inclusive as ocultas.
-- Ao concluir a edição, somente as refeições marcadas como visíveis aparecem na tela normal da dieta.
-- A visibilidade é armazenada no próprio plano e mantida ao atualizar a sugestão quando os IDs das refeições permanecem iguais.
-- Restaurar a sugestão original restaura o conteúdo das receitas, mas preserva as preferências de visibilidade definidas pelo usuário.
-- Totais e macronutrientes do plano consideram apenas as refeições visíveis. O histórico de consumo existente não é apagado.
-- Quando todas as refeições estiverem ocultas, a tela orienta o usuário a reativá-las pela edição.
-- Ícones dos botões Atualizar sugestão e Catálogo agora ficam antes do texto, centralizados em um conjunto com dimensões e alinhamento iguais, seguindo o padrão de atalhos da tela Meus Treinos.
-
-VALIDAÇÃO ADICIONAL
-- Migração de planos antigos: refeições sem propriedade de visibilidade são inicializadas como visíveis, sem descartar itens ou nutrientes.
-- Verificado no código: editor mostra todas as refeições; visualização normal filtra refeições ocultas.
-- Verificado no código: salvar, atualizar sugestão e restaurar original preservam as preferências de visibilidade conforme descrito.
-- Verificado no código: botões de topo utilizam a mesma estrutura icon-before-label e alinhamento central dos atalhos de Treinos.
-- Sintaxe JavaScript verificada com Node.js.
-- JSON do manifest validado.
-- Integridade do ZIP validada.
-- Teste visual em navegador/Android continua necessário.
+HISTÓRICO
+As versões anteriores e seus respectivos recursos foram preservados na base de código v1.6.3 usada para esta atualização. Este arquivo documenta o conteúdo específico do patch v1.6.4.

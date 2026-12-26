@@ -3801,3 +3801,100 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
  .diet-visibility-toggle{width:34px;height:34px;min-width:34px;min-height:34px;flex-basis:34px;}
  .diet-meal-heading>strong{font-size:calc(19px * var(--font-scale,1));}
 }
+
+
+/* v1.6.3 — padronização definitiva da tipografia dos atalhos rápidos.
+   Todos os rótulos usam a mesma escala e peso, independentemente do módulo ou estado ativo. */
+.bottom-nav .nav-item[data-view="inicio"] small,
+.bottom-nav .nav-item[data-view="treinos"] small,
+.bottom-nav .nav-item[data-view="atividades"] small,
+.bottom-nav .nav-item[data-view="progresso"] small,
+.bottom-nav .nav-item[data-view="dieta"] small{
+  display:block!important;
+  margin:0!important;
+  font-family:inherit!important;
+  font-size:calc(10px * var(--font-scale,1))!important;
+  font-weight:800!important;
+  line-height:1.1!important;
+  letter-spacing:0!important;
+  text-transform:none!important;
+  white-space:nowrap!important;
+}
+
+/* v1.6.4 — consolidação dos detalhes de progresso, histórico alimentar e refinamentos de layout. */
+.home-measure-select-block .app-select-field{
+ width:100%!important;max-width:none!important;min-width:0!important;
+}
+.home-measure-select-block .app-select,
+.home-measure-select-block .app-select-trigger{
+ width:100%!important;max-width:none!important;min-width:0!important;
+}
+.profile-body-edit-form .form-grid{
+ row-gap:8px!important;column-gap:12px!important;align-items:start!important;
+}
+.profile-body-edit-form .form-grid>label,
+.profile-body-edit-form .form-grid .profile-birth-date-field{
+ gap:3px!important;min-width:0!important;
+}
+.profile-body-edit-form .form-grid .profile-birth-date-field{
+ grid-column:1/-1!important;width:100%!important;
+}
+.profile-body-edit-form .form-grid>label>span,
+.profile-body-edit-form .form-grid .profile-birth-date-field>span{
+ margin:0!important;line-height:1.2!important;
+}
+.generator-modal-fields .generator-period-grid{
+ grid-template-columns:minmax(0,1fr)!important;margin-top:10px!important;
+}
+.generator-modal-fields .generator-plan-start{
+ margin:10px 0 12px!important;
+}
+.generator-modal-fields>.generator-grid:not(.generator-period-grid){
+ margin-top:10px!important;
+}
+.diet-top-actions .workout-generator-shortcut{
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ text-align:center!important;gap:7px!important;
+}
+.diet-top-actions .workout-generator-shortcut .diet-action-label{
+ display:block!important;flex:0 1 auto!important;min-width:0!important;
+ text-align:center!important;line-height:1.2!important;
+}
+.diet-history-card{margin-top:18px!important;}
+.diet-history-heading,.progress-intake-heading{
+ display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;min-width:0;
+}
+.diet-history-heading h3,.progress-intake-heading h3{margin:3px 0 0;}
+.diet-history-heading>span{flex:0 0 auto;color:var(--muted);font-size:calc(10px * var(--font-scale,1));font-weight:750;}
+.diet-intake-history{display:grid;gap:12px;}
+.diet-intake-day{padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--panel2);}
+.diet-intake-day-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-bottom:9px;margin-bottom:4px;border-bottom:1px solid var(--line);}
+.diet-intake-day-head strong{font-size:calc(12px * var(--font-scale,1));text-transform:capitalize;}
+.diet-intake-day-head>b{flex:0 0 auto;color:var(--accent);font-size:calc(13px * var(--font-scale,1));white-space:nowrap;}
+.diet-intake-meal{padding:9px 0;border-bottom:1px solid var(--line);}
+.diet-intake-meal:last-child{border-bottom:0;padding-bottom:2px;}
+.diet-intake-meal>div{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
+.diet-intake-meal>div>span{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.diet-intake-meal>div strong{font-size:calc(12px * var(--font-scale,1));}
+.diet-intake-meal>div small,.diet-intake-meal>p,.diet-intake-meal>.diet-intake-macros{color:var(--muted);font-size:calc(10px * var(--font-scale,1));line-height:1.4;}
+.diet-intake-meal>div>b{flex:0 0 auto;color:var(--accent);font-size:calc(11px * var(--font-scale,1));white-space:nowrap;}
+.diet-intake-meal>p{margin:5px 0 2px;overflow-wrap:anywhere;}
+.diet-intake-meal>.diet-intake-macros{display:block;font-weight:700;}
+.diet-intake-chart{display:block;width:100%;height:auto;max-height:175px;margin:12px 0 6px;overflow:visible;}
+.diet-intake-chart line{stroke:var(--line);stroke-width:1.2;}
+.diet-intake-chart .diet-intake-bar{fill:var(--accent);opacity:.82;}
+.diet-intake-chart text{fill:var(--muted);font-size:8px;font-family:inherit;}
+.diet-intake-macro-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0;padding:10px;border-radius:12px;background:var(--panel2);}
+.diet-intake-macro-summary span{display:flex;flex-direction:column;gap:4px;color:var(--muted);font-size:calc(9px * var(--font-scale,1));min-width:0;}
+.diet-intake-macro-summary b{color:var(--txt);font-size:calc(12px * var(--font-scale,1));}
+.diet-intake-progress-history{margin-top:12px;}
+.diet-intake-progress-history>h4{margin:8px 0;color:var(--txt);font-size:calc(13px * var(--font-scale,1));}
+.progress-intake-icon{display:grid;place-items:center;flex:0 0 38px;width:38px;height:38px;border-radius:12px;background:var(--accent-soft);color:var(--accent);font-size:20px;}
+.progress-energy-detail-link{width:100%;margin-top:12px;}
+@media(max-width:390px){
+ .profile-body-edit-form .form-grid{column-gap:8px!important;row-gap:7px!important;}
+ .diet-intake-macro-summary{gap:5px;padding:8px;}
+ .diet-intake-macro-summary span{font-size:calc(8px * var(--font-scale,1));}
+ .diet-intake-macro-summary b{font-size:calc(10px * var(--font-scale,1));}
+ .diet-history-heading h3,.progress-intake-heading h3{font-size:calc(16px * var(--font-scale,1));}
+}
