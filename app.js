@@ -776,6 +776,7 @@ function pushAppRoute(route){
  appRoutes.push(route);history.pushState({myTreinoRoute:true},'',location.href);
 }
 function renderMainView(view,focusId=null){
+ if(view==='alimentos'&&!isDietProfileComplete())view='dieta';
  if(view!=='biblioteca'&&current)syncWorkoutStateToWatchInactive();
  if(view!=='biblioteca')current=null;
  $('#workout').classList.add('hidden');homeView.classList.add('hidden');$('#days').classList.add('hidden');$('#workoutListHead').classList.add('hidden');$('#workoutHistory')?.classList.add('hidden');extraView.classList.add('hidden');
@@ -1742,6 +1743,18 @@ document.querySelectorAll('[data-go]').forEach(btn=>btn.onclick=()=>showMain(btn
 function bmiValue(){return bodyProfile.height>0&&bodyProfile.weight>0?bodyProfile.weight/((bodyProfile.height/100)**2):null;}
 function ageFromBirthDate(value){if(!/^\d{4}-\d{2}-\d{2}$/.test(String(value||'')))return null;const [year,month,day]=String(value).split('-').map(Number);const birth=new Date(year,month-1,day);if(birth.getFullYear()!==year||birth.getMonth()!==month-1||birth.getDate()!==day)return null;const today=new Date();let age=today.getFullYear()-year;if(today.getMonth()<month-1||(today.getMonth()===month-1&&today.getDate()<day))age--;return age>=0&&age<=120?age:null;}
 function profileAge(){return prefs.birthDate?ageFromBirthDate(prefs.birthDate):Number(prefs.age)||null;}
+// A dieta só é liberada após o preenchimento e salvamento dos dados essenciais do perfil.
+// Foto e medidas opcionais não bloqueiam o acesso.
+function isDietProfileComplete(){
+ const weight=Number(bodyProfile?.weight),height=Number(bodyProfile?.height);
+ const age=prefs.birthDate?ageFromBirthDate(prefs.birthDate):null;
+ return !bodyProfileEditing
+  &&String(prefs.displayName||'').trim().length>0
+  &&['masculino','feminino'].includes(String(prefs.gender||''))
+  &&weight>=20&&weight<=350
+  &&height>=80&&height<=250
+  &&Number.isInteger(age)&&age>=19&&age<=78;
+}
 function workoutDisplayName(workout){let name=String(workout?.name||'Treino');name=name.replace(/^\s*(?:treino\s*)?dia\s*\d+\s*(?:[—–:-]\s*)?/i,'').replace(/\s*(?:[-–—(]\s*)?dia\s*\d+\s*\)?\s*$/i,'').trim();return name||String(workout?.name||'Treino');}
 function workoutWeekday(workoutId){const index=weekSchedule.findIndex(id=>String(id)===String(workoutId));return index>=0?WEEKDAY_NAMES[index]:'';}
 function bmiLabel(value){if(value===null)return 'Informe altura e peso';if(value<18.5)return 'Abaixo do peso';if(value<25)return 'Faixa adequada';if(value<30)return 'Sobrepeso';if(value<35)return 'Obesidade grau I';if(value<40)return 'Obesidade grau II';return 'Obesidade grau III';}
@@ -1895,6 +1908,7 @@ function createDietPlan(){
 function saveDietPlan(){localStorage.setItem('dietPlanV1',JSON.stringify(dietPlan));}
 function saveDietPreferences(){localStorage.setItem('dietPreferencesV1',JSON.stringify(dietPreferences));}
 function openDietGeneratorModal(){
+ if(!isDietProfileComplete()){showAppToast('Complete e salve os dados essenciais do Perfil para liberar a dieta.','info');return;}
  const goal=dietPreferences.goal||({emagrecimento:'loss',hipertrofia:'gain'}[prefs.goal]||'maintenance');
  const goalOptions=[{value:'loss',label:'Emagrecimento'},{value:'maintenance',label:'Manutenção'},{value:'gain',label:'Ganho de massa'}];
  const factorOptions=[{value:'1.2',label:'Baixo · pouca atividade fora dos treinos'},{value:'1.375',label:'Leve · 1 a 3 dias por semana'},{value:'1.55',label:'Moderado · 3 a 5 dias por semana'},{value:'1.725',label:'Alto · 6 a 7 dias por semana'}];
@@ -1921,10 +1935,11 @@ function openDietGeneratorModal(){
  };
 }
 function renderDiet(){
- const estimate=dietEstimate();
+ const profileComplete=isDietProfileComplete();
+ const estimate=profileComplete?dietEstimate():null;
  const goal=dietPreferences.goal||({emagrecimento:'loss',hipertrofia:'gain'}[prefs.goal]||'maintenance');
  const incomplete=!estimate;
- const planMeals=dietPlan?.meals||[];
+ const planMeals=profileComplete?(dietPlan?.meals||[]):[];
  const visiblePlanMeals=planMeals.filter(meal=>meal.visible!==false);
  const daily=dietPlan?visiblePlanMeals.reduce((sum,meal)=>{const option=meal.options[meal.selected||0]||meal.options[0];const totals=dietFoodTotals(option?.items);sum.kcal+=totals.kcal;sum.p+=totals.p;sum.c+=totals.c;sum.f+=totals.f;return sum;},{kcal:0,p:0,c:0,f:0}):{kcal:0,p:0,c:0,f:0};
  const today=localDateValue(),todayMeals=dietConsumptionLog?.[today]||{};
@@ -1938,10 +1953,10 @@ function renderDiet(){
   const actionButtons=`<div class="diet-meal-actions">${dietEditMode?`<button type="button" class="setting-btn diet-edit-btn" data-diet-edit="${meal.id}">Editar esta alternativa</button>`:`<button type="button" class="setting-btn diet-consumed-btn ${consumed?'is-consumed':''}" data-diet-consumed="${meal.id}" aria-pressed="${consumed}">${consumed?'Consumida hoje':'Marcar como consumida'}</button>`}</div>`;
   return `<article class="diet-meal-card ${dietEditMode&&!visible?'is-meal-hidden':''}" data-diet-meal="${meal.id}"><div class="diet-meal-heading"><div class="diet-meal-heading-copy"><small>REFEIÇÃO ${String(mealIndex+1).padStart(2,'0')}</small><h3>${escapeHtml(meal.label)}</h3>${dietEditMode&&!visible?'<span class="diet-meal-hidden-note">Oculta na dieta</span>':''}</div><div class="diet-meal-heading-actions">${visibilityButton}<strong>${dietRound(totals.kcal)} <small>kcal</small></strong></div></div><div class="diet-option-nav"><button type="button" class="diet-option-arrow" data-diet-step="${meal.id}" data-step="-1" aria-label="Alternativa anterior">‹</button><div class="diet-option-tabs">${meal.options.map((item,index)=>`<button type="button" class="diet-option-tab ${index===(meal.selected||0)?'selected':''}" data-diet-select="${meal.id}" data-option="${index}" aria-pressed="${index===(meal.selected||0)}">Opção ${index+1}</button>`).join('')}</div><button type="button" class="diet-option-arrow" data-diet-step="${meal.id}" data-step="1" aria-label="Próxima alternativa">›</button></div><div class="diet-option-name">${escapeHtml(option.name)}</div><div class="diet-food-list">${ingredients}</div><div class="diet-meal-macros"><span><b>${dietRound(totals.c,1)} g</b> carboidratos</span><span><b>${dietRound(totals.p,1)} g</b> proteínas</span><span><b>${dietRound(totals.f,1)} g</b> gorduras</span></div>${actionButtons}</article>`;
  }).join('');
- const dietTopActions=(estimate||dietPlan)?`<div class="diet-top-actions ${estimate&&dietPlan?'':'diet-top-actions-single'}">${estimate?`<button type="button" class="workout-generator-shortcut diet-open-generator" id="dietOpenGenerator" aria-label="${dietPlan?'Atualizar sugestão de dieta':'Gerar sugestão de dieta'}"><span class="diet-action-icon" aria-hidden="true">✦</span><span class="diet-action-label">${dietPlan?'Atualizar sugestão':'Gerar sugestão de dieta'}</span></button>`:''}${dietPlan?'<button type="button" class="library-list-shortcut diet-open-catalog" id="dietOpenFoodCatalog" aria-label="Catálogo de alimentos">▦ Catálogo de alimentos</button>':''}</div>`:'';
+ const dietTopActions=profileComplete&&(estimate||dietPlan)?`<div class="diet-top-actions ${estimate&&dietPlan?'':'diet-top-actions-single'}">${estimate?`<button type="button" class="workout-generator-shortcut diet-open-generator" id="dietOpenGenerator" aria-label="${dietPlan?'Atualizar sugestão de dieta':'Gerar sugestão de dieta'}"><span class="diet-action-icon" aria-hidden="true">✦</span><span class="diet-action-label">${dietPlan?'Atualizar sugestão':'Gerar sugestão de dieta'}</span></button>`:''}${dietPlan?'<button type="button" class="library-list-shortcut diet-open-catalog" id="dietOpenFoodCatalog" aria-label="Catálogo de alimentos">▦ Catálogo de alimentos</button>':''}</div>`:'';
  const assumptionNotes=estimate?`${estimate.genderAssumed?' Gênero não informado; foi usado um coeficiente intermediário para uma estimativa inicial.':''}`:'';
  const summary=estimate?`<div class="diet-target-strip"><div><small>Meta calórica estimada</small><strong>${dietRound(estimate.target)} kcal</strong></div><div><small>Plano selecionado</small><strong>${dietPlan?`${dietRound(daily.kcal)} kcal`:'Aguardando geração'}</strong></div></div><div class="diet-macro-goals"><div><span>Carboidratos</span><b>${dietRound(dietPlan?daily.c:estimate.macros.c)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div><div><span>Proteínas</span><b>${dietRound(dietPlan?daily.p:estimate.macros.p)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div><div><span>Gorduras</span><b>${dietRound(dietPlan?daily.f:estimate.macros.f)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div></div>`:'';
- extraView.innerHTML=`<div class="view-heading diet-view-heading"><small>ALIMENTAÇÃO</small><h2>Minha Dieta</h2></div>${dietTopActions}<section class="view-card diet-generate-card"><p class="note">Gere uma sugestão a partir dos seus dados e registre as refeições consumidas ao longo do dia. A sugestão pode ser atualizada sem apagar o histórico de refeições que você marcou como consumidas.</p></section>${estimate?`<section class="view-card diet-daily-summary"><div class="diet-daily-head"><div><small>RESUMO DO DIA</small><h3>Calorias e macronutrientes</h3></div><span>Estimativa</span></div>${summary}<p class="note">${escapeHtml(assumptionNotes)} A meta usa a equação de Mifflin–St Jeor e um fator de atividade selecionável. Os macros são parâmetros iniciais, não uma prescrição nutricional.</p></section>`:`<section class="view-card diet-incomplete"><strong>Complete seu Perfil para calcular a sugestão.</strong><p>Informe peso, altura e data de nascimento no Perfil. A estimativa automática é limitada à faixa etária estudada para a equação utilizada.</p><button type="button" class="primary-btn" id="dietGoProfile">Abrir Perfil</button></section>`}${dietPlan?`<div class="diet-meals-heading"><div><small>SUGESTÃO DE REFEIÇÕES DIÁRIAS</small><h3>Escolha uma alternativa em cada refeição</h3></div><div class="diet-meal-header-actions"><button type="button" class="setting-btn" id="dietEditToggle">${dietEditMode?'Concluir alterações':'Alterar sugestão'}</button><button type="button" class="setting-btn" id="dietRestore">Restaurar original</button></div></div>${!dietEditMode&&!visiblePlanMeals.length?'<div class="diet-hidden-meals-empty">Todas as refeições estão ocultas. Use “Alterar sugestão” para escolher quais deseja exibir.</div>':''}${mealMarkup}<p class="note diet-source-note">Composição por 100 g de parte comestível baseada na Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp, 2011 (<a href="https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf" target="_blank" rel="noopener">consultar a tabela oficial</a>). Valores aproximados para os alimentos e preparações indicados; marcas, receitas e métodos de preparo podem alterar os números.</p>`:''}${renderDietHistorySection()}`;
+ extraView.innerHTML=`<div class="view-heading diet-view-heading"><small>ALIMENTAÇÃO</small><h2>Minha Dieta</h2></div>${dietTopActions}${profileComplete?`<section class="view-card diet-generate-card"><p class="note">Gere uma sugestão a partir dos seus dados e registre as refeições consumidas ao longo do dia. A sugestão pode ser atualizada sem apagar o histórico de refeições que você marcou como consumidas.</p></section>`:``}${estimate?`<section class="view-card diet-daily-summary"><div class="diet-daily-head"><div><small>RESUMO DO DIA</small><h3>Calorias e macronutrientes</h3></div><span>Estimativa</span></div>${summary}<p class="note">${escapeHtml(assumptionNotes)} A meta usa a equação de Mifflin–St Jeor e um fator de atividade selecionável. Os macros são parâmetros iniciais, não uma prescrição nutricional.</p></section>`:`<section class="view-card diet-incomplete"><strong>Complete seu Perfil para calcular a sugestão.</strong><p>Informe seu nome de preferência, gênero, peso, altura e data de nascimento no Perfil. A foto e as medidas complementares são opcionais. Para esta estimativa, é necessário ter entre 19 e 78 anos.</p><button type="button" class="primary-btn" id="dietGoProfile">Abrir Perfil</button></section>`}${profileComplete&&dietPlan?`<div class="diet-meals-heading"><div><small>SUGESTÃO DE REFEIÇÕES DIÁRIAS</small><h3>Escolha uma alternativa em cada refeição</h3></div><div class="diet-meal-header-actions"><button type="button" class="setting-btn" id="dietEditToggle">${dietEditMode?'Concluir alterações':'Alterar sugestão'}</button><button type="button" class="setting-btn" id="dietRestore">Restaurar original</button></div></div>${!dietEditMode&&!visiblePlanMeals.length?'<div class="diet-hidden-meals-empty">Todas as refeições estão ocultas. Use “Alterar sugestão” para escolher quais deseja exibir.</div>':''}${mealMarkup}<p class="note diet-source-note">Composição por 100 g de parte comestível baseada na Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp, 2011 (<a href="https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf" target="_blank" rel="noopener">consultar a tabela oficial</a>). Valores aproximados para os alimentos e preparações indicados; marcas, receitas e métodos de preparo podem alterar os números.</p>`:''}${renderDietHistorySection()}`;
  const openGenerator=$('#dietOpenGenerator');if(openGenerator)openGenerator.onclick=openDietGeneratorModal;
  const openFoodCatalog=$('#dietOpenFoodCatalog');if(openFoodCatalog)openFoodCatalog.onclick=()=>showMain('alimentos');
  const profileBtn=$('#dietGoProfile');if(profileBtn)profileBtn.onclick=()=>showMain('ajustes');
@@ -1983,6 +1998,7 @@ async function loadDietFoodDatabase(){
  return dietFoodDatabasePromise;
 }
 function renderDietFoodCatalog(){
+ if(!isDietProfileComplete()){renderDiet();return;}
  const query=dietNormalizeText(dietCatalogSearch);
  const foods=DIET_FOODS.filter(food=>!query||dietNormalizeText(`${food.name} ${food.category||''}`).includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
  extraView.innerHTML=`<div class="diet-catalog-heading"><button type="button" class="setting-btn library-back-btn" id="dietFoodCatalogBack">← Voltar à dieta</button><div><small>ALIMENTAÇÃO • BIBLIOTECA</small><h2>Catálogo de alimentos</h2><p>Alimentos disponíveis para personalizar suas refeições. Adicionar itens aqui não altera a sugestão automática nem o gerador de dietas.</p></div></div>
@@ -2639,7 +2655,7 @@ function renderSettings(){
   if(dob&&(!Number.isInteger(derivedAge)||derivedAge<13||derivedAge>110)){showAppToast('Confira a data de nascimento. A idade deve estar entre 13 e 110 anos.','error');return;}
   const updatedMeasures={...bodyMeasures};
   for(const [key,label] of PROFILE_MEASURE_KEYS){const input=$(`[data-profile-measure="${key}"]`);const raw=input?.value.trim()||'';if(!raw)continue;const value=parsePtNumber(raw);if(!Number.isFinite(value)||value<10||value>250){showAppToast(`Informe um valor válido para ${label}, entre 10 e 250 cm.`,'error');return;}updatedMeasures[key]=value;}
-  bodyProfile={...bodyProfile,height,weight};bodyMeasures=updatedMeasures;prefs.birthDate=dob;if(derivedAge!==null)prefs.age=derivedAge;
+  bodyProfile={...bodyProfile,height,weight};bodyMeasures=updatedMeasures;prefs.birthDate=dob;if(derivedAge!==null)prefs.age=derivedAge;else delete prefs.age;
   bodyProfileEditing=false;localStorage.setItem('bodyProfileEditV1','false');savePrefs();saveBody();saveBodyMeasures();saveInitialProgressBaseline();renderSettings();renderHome();showAppToast('Dados iniciais salvos e registrados na semana 1.','success');
  };
  const editBody=$('#editBodyProfile');if(editBody)editBody.onclick=()=>{bodyProfileEditing=true;localStorage.setItem('bodyProfileEditV1','true');renderSettings();};

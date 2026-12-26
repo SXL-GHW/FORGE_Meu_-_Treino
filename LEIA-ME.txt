@@ -1,50 +1,54 @@
-MEU TREINO — PATCH INCREMENTAL v1.6.5
-Base de desenvolvimento: v1.6.4
+MEU TREINO — PATCH INCREMENTAL v1.6.6
+Base de desenvolvimento: v1.6.5
 
 RESUMO DA ATUALIZAÇÃO
-Este patch parte diretamente dos arquivos da v1.6.4 e preserva as funcionalidades, dados e correções anteriores. Ele corrige os quatro pontos visuais observados nas capturas de 26/12/2026 e mantém a estrutura incremental do projeto.
+Este patch parte diretamente dos arquivos incrementais da v1.6.5, preservando as correções e funcionalidades já existentes. A atualização reúne os ajustes anotados após a entrega da v1.6.5.
 
-1. PERFIL — ESPAÇAMENTO DOS RÓTULOS E CAMPOS
-- Removida a altura mínima artificial de 2,55em que continuava reservada nos rótulos de Peso, Altura, Data de nascimento e medidas corporais.
-- Aproximado cada campo de seu respectivo rótulo, com espaçamento uniforme.
-- Reduzida também a margem entre o rótulo do nome de preferência e seu campo.
-- Mantidos o layout em duas colunas de Peso/Altura e das medidas, e a Data de nascimento na linha seguinte ocupando a largura disponível.
+1. MINHA DIETA — CONTROLES DE QUANTIDADE E INCREMENTO
+- Reequilibradas as larguras de “Quantidade (g)” e “Incremento”.
+- Alinhados os campos e padronizadas as alturas dos controles.
+- Ajustadas as larguras dos botões de diminuir/aumentar e do seletor para evitar cortes e desalinhamentos em telas menores.
 
-2. MINHA DIETA — BOTÃO CATÁLOGO DE ALIMENTOS
-- O botão agora usa a mesma estrutura visual do botão “Biblioteca de exercícios” da tela Meus Treinos.
-- Removida a composição com ícone e rótulo em elementos separados, que causava deslocamento do texto.
-- Mantidos o símbolo ▦, o texto “Catálogo de alimentos”, a disposição em duas colunas e o comportamento responsivo.
+2. MINHA DIETA — BOTÃO ATUALIZAR SUGESTÃO
+- Aumentado discretamente o tamanho da fonte de “Atualizar sugestão”.
+- “Catálogo de alimentos” permanece visualmente inalterado, conforme aprovado.
 
-3. HISTÓRICO DA DIETA
-- O cabeçalho passou a reutilizar a mesma estrutura do cabeçalho “Histórico de treinos”.
-- “REGISTROS ALIMENTARES” permanece em uma linha; título e contador seguem o mesmo alinhamento e hierarquia visual do histórico de treinos.
-- O estado vazio continua usando a mesma estrutura centralizada de “Seu histórico começará aqui” e texto explicativo do histórico de treinos.
-- Mantidos os dados, o contador de refeições, o histórico por data e os snapshots de alimentos e nutrientes.
+3. MINHA DIETA — LIBERAÇÃO APÓS COMPLETAR O PERFIL
+- Os botões “Atualizar sugestão” e “Catálogo de alimentos” só são exibidos quando os dados essenciais do perfil estiverem preenchidos e salvos.
+- A dieta, suas refeições e alternativas também ficam ocultas enquanto o perfil estiver incompleto.
+- Acesso direto ao catálogo é bloqueado enquanto o perfil não estiver completo.
+- Para liberar a dieta, são exigidos: nome de preferência, gênero, peso, altura e data de nascimento válida, com idade entre 19 e 78 anos (faixa usada pela estimativa atual).
+- Foto e medidas corporais complementares continuam opcionais.
+- Se a data de nascimento for apagada ao corrigir o perfil, uma idade antiga em cache deixa de ser usada como substituta.
+- O plano e o histórico alimentar já existentes são preservados; apenas a exibição e o acesso ficam condicionados ao perfil completo.
 
-4. CALORIAS DAS REFEIÇÕES
-- O valor numérico de calorias no cabeçalho de cada refeição passa a usar dinamicamente a cor de destaque do tema selecionado.
-- A unidade “kcal” mantém a cor secundária, sem alterar o tamanho e a posição geral do componente.
+4. ÍCONE DO APLICATIVO INSTALADO
+- Aplicado o ícone monocromático aprovado: símbolo branco de halteres integrado ao traçado de ECG, com fundo grafite mais claro e iluminação fria discreta nas bordas.
+- Atualizados os ícones PNG de 180, 192 e 512 px, além das versões maskable e monochrome.
+- Atualizado também o favicon SVG para manter a mesma identidade visual.
+- O ícone do cabeçalho dentro do aplicativo foi mantido como está; a troca é somente do ícone do aplicativo instalado.
 
 INSTALAÇÃO
-1. Faça backup do repositório e dos dados locais do aplicativo antes de atualizar.
-2. Extraia a pasta patch-v1.6.5 deste ZIP.
-3. Copie os arquivos index.html, app.js, styles.css, manifest.webmanifest e sw.js para a raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
-4. Preserve a pasta assets e os demais recursos existentes do repositório.
-5. Publique a atualização e feche/reabra o PWA para permitir a ativação do novo cache.
+1. Faça backup do repositório e dos dados locais do aplicativo.
+2. Extraia a pasta patch-v1.6.6 deste ZIP.
+3. Copie e substitua na raiz do repositório os arquivos index.html, app.js, styles.css, manifest.webmanifest e sw.js.
+4. Copie os seis arquivos da pasta assets incluída no patch para a pasta assets já existente no repositório, substituindo somente os arquivos com os mesmos nomes. Não apague a pasta assets nem a pasta assets/exercises.
+5. Publique a atualização no GitHub Pages. Feche e reabra o PWA para permitir a ativação do novo cache.
 
-DADOS LOCAIS E COMPATIBILIDADE
-- O patch é incremental e não inclui nem substitui a pasta assets.
-- Não altera as chaves de armazenamento local, os dados de perfil, treinos, catálogo de alimentos, plano alimentar, registros de refeições ou backups.
-- O identificador de instalação do PWA foi preservado para não criar uma instalação independente.
-- O service worker recebe uma nova chave de cache v1.6.5 e atualiza os parâmetros de versão dos arquivos principais.
+COMPATIBILIDADE E PRESERVAÇÃO DE DADOS
+- Patch incremental; não inclui nem substitui a biblioteca assets/exercises.
+- Mantém as chaves de armazenamento local, perfil, treinos, catálogo, plano alimentar e histórico de refeições.
+- Mantém o identificador de instalação do PWA para atualizar a instalação existente, sem criar outro aplicativo.
+- O service worker passa a usar a chave de cache forge-treino-v1-6-6.
 
-VALIDAÇÃO REALIZADA NESTA ENTREGA
+VALIDAÇÃO DESTA ENTREGA
 - Sintaxe JavaScript validada com Node.js.
-- JSON do manifest validado.
-- Integridade e conteúdo do ZIP conferidos.
-- Referências de versão e chave de cache do service worker conferidas.
-- Verificações estáticas confirmaram: remoção da altura mínima dos rótulos; estrutura do botão do catálogo igual à estrutura-base da Biblioteca; cabeçalho do histórico alimentar usando as classes do histórico de treinos; estado vazio reaproveitando workout-history-empty; valor de calorias associado a var(--accent).
+- JSON do manifesto validado.
+- Referências de versão e cache conferidas.
+- Integridade do ZIP e dimensões/formatos dos ícones conferidos.
+- Verificações estáticas confirmaram: regra de perfil completo na tela Minha Dieta e no acesso ao catálogo; ocultação das refeições enquanto incompleto; ajuste responsivo dos campos Quantidade/Incremento; aumento de fonte apenas em “Atualizar sugestão”; ícone de cabeçalho preservado.
 - Não foi executado teste visual em navegador ou dispositivo Android nesta sessão. A conferência final de renderização e interação deve ser feita após publicar o patch no GitHub Pages.
 
 HISTÓRICO
-A base utilizada foi o pacote incremental v1.6.4, o artefato mais recente disponível no momento da preparação. Nenhuma versão anterior foi usada como base para este patch.
+- Base utilizada: v1.6.5, último pacote incremental disponível.
+- Nova versão: v1.6.6 (correções incrementais).
