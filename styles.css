@@ -3636,3 +3636,43 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
 @media(max-width:390px){.workout-title .workout-name-actions{gap:8px!important}.workout-title .workout-name-actions .edit-title-btn,.workout-title .workout-name-actions .workout-mode-toggle{font-size:calc(11px * var(--font-scale,1))!important;padding:7px 5px!important;}}
 /* A unidade km acompanha a cor de destaque do tema no resumo semanal. */
 .home-week-metric>strong small{color:var(--accent)!important;}
+
+
+/* v1.5.2 — restauração de refinamentos preservados da v1.4.34. */
+
+/* Biblioteca de exercícios: ações alinhadas no rodapé de todos os cards. */
+.library-grid{align-items:stretch!important;}
+.library-card{display:flex!important;flex-direction:column!important;height:100%!important;min-height:100%!important;}
+.library-card-body{display:flex!important;flex:1 1 auto!important;flex-direction:column!important;min-height:0!important;}
+.library-card-body>p{margin-bottom:10px!important;}
+.library-card-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important;width:100%!important;margin-top:auto!important;padding-top:10px!important;}
+.library-card-actions button{min-height:46px!important;height:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;text-align:center!important;line-height:1.15!important;padding:8px 6px!important;}
+
+/* Registro de série: rótulos e campos mantêm largura, altura e alinhamento consistentes. */
+.set-entry-fields{grid-template-columns:repeat(2,minmax(0,1fr))!important;align-items:start!important;gap:10px!important;}
+.set-entry-fields label{display:flex!important;flex-direction:column!important;justify-content:flex-start!important;gap:7px!important;min-width:0!important;min-height:0!important;font-size:calc(10px * var(--font-scale,1))!important;line-height:1.2!important;white-space:nowrap!important;}
+.set-entry-fields label input{height:50px!important;min-height:50px!important;max-height:50px!important;box-sizing:border-box!important;}
+.set-entry-fields label:nth-child(2){letter-spacing:-.15px;}
+
+/* Popups: preservar o cabeçalho durante a rolagem; ações seguem após os campos. */
+.app-modal>.modal-sheet>.modal-head{position:sticky!important;top:-16px!important;z-index:5!important;background:var(--panel)!important;padding-top:4px!important;padding-bottom:8px!important;}
+:root[data-theme="light"] .app-modal>.modal-sheet>.modal-head{background:#fff!important;}
+.app-modal .modal-close{z-index:6!important;}
+.exercise-detail-sheet .modal-head{margin-bottom:10px!important;}
+
+/* Histórico energético: separar os dias e manter cada total diário distinguível. */
+.energy-day-item{padding:12px 0!important;border-bottom:1px solid var(--line)!important;}
+.energy-day-item:last-child{border-bottom:0!important;}
+.energy-day-item .activity-log-item{margin-top:5px!important;}
+.energy-day-head{min-width:0!important;width:100%!important;}
+.energy-day-head>strong{min-width:0!important;overflow-wrap:anywhere!important;}
+.energy-day-head>b{flex:0 0 auto!important;color:var(--accent)!important;white-space:nowrap!important;text-align:right!important;}
+
+/* Seletor de data do registro semanal: manter o componente visual do aplicativo. */
+.progress-combined-date-label{display:flex!important;flex-direction:column!important;gap:7px!important;min-width:0!important;margin-top:12px!important;color:var(--muted)!important;font-size:calc(12px * var(--font-scale,1))!important;font-weight:850!important;}
+.progress-combined-date-label input[type="hidden"]{display:none!important;width:0!important;height:0!important;min-height:0!important;padding:0!important;border:0!important;}
+.progress-combined-date-label .app-date-trigger{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:10px!important;text-align:left!important;height:48px!important;min-height:48px!important;width:100%!important;border:1px solid var(--line)!important;border-radius:11px!important;background:var(--panel2)!important;color:var(--txt)!important;outline:none!important;box-shadow:none!important;font:inherit!important;font-size:calc(14px * var(--font-scale,1))!important;}
+.progress-combined-date-label .app-date-trigger span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;}
+.progress-combined-date-label .app-date-trigger svg{width:19px!important;height:19px!important;flex:0 0 19px!important;stroke:var(--accent)!important;fill:none!important;}
+.progress-date-picker-modal{z-index:65!important;}
+.progress-date-picker-modal>.modal-sheet{max-width:440px!important;}

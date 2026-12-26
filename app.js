@@ -1938,6 +1938,41 @@ function openProgressRecordModal(kind){
  };
 }
 
+function showProgressRecordDatePicker(ownerModal){
+ const input=ownerModal?.querySelector('#progressCombinedDate');
+ const trigger=ownerModal?.querySelector('#progressCombinedDateTrigger');
+ if(!input||!trigger)return;
+ const selected=input.value?new Date(`${input.value}T12:00:00`):new Date();
+ let shownMonth=new Date(selected.getFullYear(),selected.getMonth(),1);
+ const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay progress-date-picker-modal';
+ modal.innerHTML=`<section class="modal-sheet app-dialog-sheet calendar-sheet" role="dialog" aria-modal="true" aria-label="Selecionar data do registro"><div class="modal-head"><div><small>MEU PROGRESSO</small><h2>Data do registro</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><div class="calendar-month-head plan-calendar-month-head"><button type="button" data-progress-date-shift="-12" aria-label="Ano anterior">«</button><button type="button" data-progress-date-shift="-1" aria-label="Mês anterior">‹</button><strong id="progressCalendarMonthLabel"></strong><button type="button" data-progress-date-shift="1" aria-label="Próximo mês">›</button><button type="button" data-progress-date-shift="12" aria-label="Ano seguinte">»</button></div><div class="calendar-weekdays"><span>SEG</span><span>TER</span><span>QUA</span><span>QUI</span><span>SEX</span><span>SÁB</span><span>DOM</span></div><div class="calendar-days" id="progressCalendarDays"></div><div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="setting-btn" id="progressCalendarToday">Hoje</button></div></section>`;
+ document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
+ const close=()=>closeAppDialog(modal);
+ modal.querySelector('.modal-close').onclick=close;
+ modal.querySelector('.app-dialog-cancel').onclick=close;
+ modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ const shiftMonth=delta=>{shownMonth=new Date(shownMonth.getFullYear(),shownMonth.getMonth()+delta,1);render();};
+ const render=()=>{
+  const year=shownMonth.getFullYear(),month=shownMonth.getMonth();
+  modal.querySelector('#progressCalendarMonthLabel').textContent=monthYearLabel(shownMonth);
+  const first=new Date(year,month,1),offset=(first.getDay()+6)%7,daysInMonth=new Date(year,month+1,0).getDate(),prevDays=new Date(year,month,0).getDate(),cells=[];
+  for(let i=0;i<42;i++){
+   let dayDate,other=false;
+   if(i<offset){dayDate=new Date(year,month-1,prevDays-offset+i+1);other=true;}
+   else if(i>=offset+daysInMonth){dayDate=new Date(year,month+1,i-offset-daysInMonth+1);other=true;}
+   else dayDate=new Date(year,month,i-offset+1);
+   const value=localDateValue(dayDate),isSelected=value===input.value,isToday=value===localDateValue();
+   cells.push(`<button type="button" class="calendar-day ${other?'outside-month':''} ${isSelected?'selected':''} ${isToday?'today':''}" data-progress-date="${value}" aria-pressed="${isSelected}">${dayDate.getDate()}</button>`);
+  }
+  modal.querySelector('#progressCalendarDays').innerHTML=cells.join('');
+  modal.querySelectorAll('[data-progress-date]').forEach(button=>button.onclick=()=>{input.value=button.dataset.progressDate;trigger.querySelector('span').textContent=dateLabel(input.value);close();trigger.focus();});
+ };
+ modal.querySelectorAll('[data-progress-date-shift]').forEach(button=>button.onclick=()=>shiftMonth(Number(button.dataset.progressDateShift)));
+ modal.querySelector('#progressCalendarToday').onclick=()=>{input.value=localDateValue();trigger.querySelector('span').textContent=dateLabel(input.value);close();trigger.focus();};
+ render();
+}
+
+
 function openProgressRegistrationModal(){
  const existingWeeks=[...weightLog,...measureLog].map(row=>Number(row.week)||0).filter(Boolean);
  const week=Math.max(1,...existingWeeks)+1;
@@ -1950,7 +1985,7 @@ function openProgressRegistrationModal(){
   <div class="progress-combined-weight"><label for="progressCombinedWeight">Peso desta semana</label><input id="progressCombinedWeight" type="text" inputmode="decimal" placeholder="Ex.: 90,5"></div>
   <h3 class="progress-combined-section-title">Medidas corporais (cm)</h3>
   <div class="measurement-form progress-popup-measurements">${metrics.map(([key,label])=>`<label>${label}<input type="text" inputmode="decimal" data-progress-combined-measure="${key}" placeholder="Ex.: 90,0"></label>`).join('')}</div>
-  <label class="progress-combined-date-label">Data do registro<input type="date" id="progressCombinedDate" value="${date}"></label>
+  <div class="progress-combined-date-label"><span>Data do registro</span><input type="hidden" id="progressCombinedDate" value="${date}"><button type="button" id="progressCombinedDateTrigger" class="app-date-trigger"><span>${dateLabel(date)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M7.5 13h2M12 13h2M16.5 13h.1M7.5 16.5h2M12 16.5h2"/></svg></button></div>
   <div class="app-dialog-actions progress-combined-actions"><button type="button" class="primary-btn" id="saveCombinedProgress">Salvar progresso</button><button type="button" class="app-dialog-cancel">Cancelar</button></div>
  </section>`;
  document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
@@ -1958,6 +1993,7 @@ function openProgressRegistrationModal(){
  modal.querySelector('.modal-close').onclick=close;
  modal.querySelector('.app-dialog-cancel').onclick=close;
  modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ modal.querySelector('#progressCombinedDateTrigger').onclick=()=>showProgressRecordDatePicker(modal);
  modal.querySelector('#saveCombinedProgress').onclick=()=>{
   const weightRaw=modal.querySelector('#progressCombinedWeight').value.trim();
   const weight=weightRaw?parsePtNumber(weightRaw):null;
