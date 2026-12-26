@@ -1,84 +1,49 @@
-MEU TREINO — PATCH INCREMENTAL v1.7.1
-Base de desenvolvimento: v1.7.0
+MEU TREINO — PATCH DE MELHORIA v1.8.0
+Base de desenvolvimento: v1.7.1
 
-CORREÇÃO VISUAL
-- Aplicada nas telas “Biblioteca de exercícios” e “Catálogo de alimentos”.
-- O botão “Voltar” ficou mais compacto (58 × 54 px; em telas estreitas, 54 × 52 px).
-- O botão agora ocupa a mesma linha do título, alinhado ao topo do título, mantendo a seta acima do texto.
-- O texto introdutório passa para uma linha de grade abaixo do título e ocupa toda a largura disponível.
-- Mantidos os textos, cores, ações e demais componentes das duas telas.
+MELHORIA — ÍCONE DO APLICATIVO (ANDROID / PWA)
+- Atualizada a identidade do ícone instalado para o acabamento 3D grafite e prata aprovado.
+- O símbolo combina halteres e traçado de ECG em acabamento metálico com relevo, sombras e reflexos.
+- O arquivo maskable é quadrado, opaco e sem moldura arredondada desenhada nas bordas externas. O Android/Chrome aplica a máscara nativa do launcher apenas uma vez.
+- O símbolo foi reduzido e centralizado para caber na zona segura do ícone maskable: círculo central com 80% do diâmetro do arquivo.
+- O nome “Meu Treino” não foi incluído na imagem; o Android exibe o nome do aplicativo separadamente.
+- Atualizados também os ícones de 180, 192 e 512 px e o favicon, mantendo o ícone do cabeçalho e os símbolos dos módulos do aplicativo sem alterações.
+- O ícone monocromático para temas do sistema foi preservado.
 
-Base de desenvolvimento: v1.6.8
-
-RESUMO DA ATUALIZAÇÃO
-
-1. CONTA GOOGLE — IDENTIFICAÇÃO, TROCA E DESCONEXÃO
-- A área “Backup privado no Google Drive” agora mostra o e-mail da conta Google usada no backup.
-- Ao conectar, o aplicativo consulta o endpoint oficial OpenID UserInfo para identificar o e-mail da conta autorizada.
-- “Conectar conta Google” abre o seletor de contas. Depois de vinculado, o botão passa a se chamar “Trocar conta Google” e permite escolher outra conta.
-- Ao detectar uma conta diferente, o aplicativo limpa somente os metadados locais específicos do backup anterior (data, pendência e salt). Em seguida, consulta o espaço privado da nova conta. A cópia da conta anterior não é apagada nem modificada.
-- Foi adicionado o botão “Desconectar conta”. Quando existe um token ativo, o aplicativo usa o método oficial de revogação do Google. Se não houver token ativo, remove o vínculo local e orienta como remover a permissão nas configurações da Conta Google.
-- Desconectar não apaga o arquivo de backup já armazenado no Google Drive.
-- O e-mail e o identificador da conta ficam apenas no armazenamento local deste aparelho e não são incluídos nos backups portáteis.
-
-2. PERMISSÕES E PRIVACIDADE
-- O aplicativo solicita o escopo drive.appdata para acessar somente a área privada de dados do Meu Treino no Drive.
-- Para mostrar qual conta está vinculada, solicita também openid e https://www.googleapis.com/auth/userinfo.email. Esses escopos permitem identificar a conta e ler seu endereço de e-mail; não dão acesso aos demais arquivos do Drive.
-- O fluxo usa o modelo de token do Google Identity Services, adequado para um PWA estático que chama APIs Google diretamente pelo navegador. O token continua somente em memória e não é gravado no localStorage.
-- Para a troca explícita de conta, o seletor do Google é forçado. Na verificação automática, o app não abre telas de autenticação (prompt=none).
-- Como o token é temporário, o Google pode solicitar nova autorização após recarregar o app ou quando o token expirar ou for revogado.
-- O fluxo de código de autorização é destinado a uma arquitetura com backend para receber o código e fazer a troca por tokens. Esta versão PWA não introduz backend nem guarda refresh tokens.
-
-3. PRESERVAÇÃO DO BACKUP
-- Mantidos o backup criptografado AES-GCM, derivação da chave PBKDF2, senha definida pelo usuário, restauração, botão “Fazer backup agora” e frequência configurável (manual, diária, semanal ou mensal).
-- Mantida a limitação do PWA: a frequência automática é verificada quando o aplicativo é aberto, com internet e autorização válida; não executa enquanto o app está totalmente fechado.
-- A chave criptográfica local, quando o usuário opta por guardá-la, continua independente do vínculo da conta Google.
-- Os dados locais do Meu Treino continuam como fonte principal. O Drive permanece como cópia de segurança.
-
-CONFIGURAÇÃO DO GOOGLE
-A integração depende das credenciais OAuth do proprietário do aplicativo. O ZIP não contém nem inventa um Client ID.
-1. No Google Cloud Console, habilite a Google Drive API no projeto usado pelo aplicativo.
-2. Configure a tela de consentimento OAuth e, quando aplicável, inclua os escopos solicitados pelo app: drive.appdata, openid e https://www.googleapis.com/auth/userinfo.email.
-3. Use uma credencial OAuth 2.0 do tipo Aplicativo da Web.
-4. Em “Origens JavaScript autorizadas”, cadastre a origem HTTPS exata do GitHub Pages (somente esquema e domínio, sem o caminho do repositório). Cadastre também o domínio personalizado, se houver.
-5. No Meu Treino, acesse Perfil e ajustes > Dados e backup, informe o Client ID que termina em .apps.googleusercontent.com e toque em “Salvar configuração do Google”.
-6. Toque em “Conectar conta Google” e aprove as permissões solicitadas. O e-mail da conta selecionada será mostrado nessa área.
-7. Defina a senha de criptografia e execute “Fazer backup agora”. Guarde a senha em local seguro; ela será necessária para restaurar em outro aparelho.
-
-OBSERVAÇÕES
-- Se já havia uma configuração OAuth ativa, a nova permissão de leitura do e-mail será solicitada na próxima autorização.
-- Para mudar de conta, toque em “Trocar conta Google” e escolha a nova conta na janela do Google.
-- “Desconectar conta” não exclui o backup remoto. Caso o token já tenha expirado, o app desvincula a conta localmente; para revogar a permissão Google por completo, remova o Meu Treino em Conta Google > Segurança > Conexões de terceiros.
-- Mantenha também um backup local/exportado periódico como redundância.
+PRESERVAÇÃO
+- Base incremental: v1.7.1.
+- Não foram alterados app.js, styles.css ou as rotinas de armazenamento, backup, restauração e Google Drive.
+- Não foram alterados os dados locais, exercícios, catálogo de alimentos, biblioteca, treinos, dieta, atividades ou progresso.
+- O identificador estável do PWA foi preservado para evitar que a atualização seja instalada como um aplicativo diferente.
+- Nova chave de cache: forge-treino-v1-8-0.
 
 ARQUIVOS INCLUÍDOS
-- app.js
-- styles.css
 - index.html
 - manifest.webmanifest
 - sw.js
-- assets/ com os seis ícones já aprovados
+- LEIA-ME.txt
+- assets/icon.svg
+- assets/icon-180.png
+- assets/icon-192.png
+- assets/icon-512.png
+- assets/icon-maskable-512.png
+- assets/icon-monochrome-512.png (mantido)
 
 INSTALAÇÃO
 1. Faça backup do repositório e exporte um backup local dos dados do aplicativo.
-2. Extraia a pasta patch-v1.7.1 deste ZIP.
-3. Copie e substitua na raiz do repositório os cinco arquivos: app.js, styles.css, index.html, manifest.webmanifest e sw.js.
+2. Extraia a pasta patch-v1.8.0 deste ZIP.
+3. Copie e substitua na raiz do repositório: index.html, manifest.webmanifest e sw.js.
 4. Mescle a pasta assets e substitua somente os seis arquivos de ícone de mesmo nome. Não apague nem substitua assets/exercises.
-5. Publique no GitHub Pages e reabra o PWA para ativar o novo cache.
-6. Confirme a configuração OAuth e teste conexão, troca de conta, backup e restauração com contas Google autorizadas.
+5. Publique no GitHub Pages e abra o PWA conectado à internet para ativar o novo cache.
+6. Em alguns aparelhos Android, o launcher mantém o ícone antigo em cache. Se isso acontecer, feche o app, atualize/limpe somente o cache do launcher ou remova e instale novamente o atalho PWA. Não limpe os dados do Meu Treino.
 
-PRESERVAÇÃO
-- Base incremental: v1.6.8.
-- Preserva os módulos, dados locais, catálogo de alimentos, biblioteca de exercícios, dieta, histórico, atividades e configurações existentes.
-- Mantém as chaves de armazenamento do Meu Treino; acrescenta somente chaves locais para e-mail e identificador da conta Google vinculada.
-- A identidade Google e as preferências privadas de conexão não são exportadas nos backups portáteis.
-- Nova chave de cache: forge-treino-v1-7-1.
-- O pacote não inclui nem substitui assets/exercises.
+OBSERVAÇÃO SOBRE ANDROID
+Este é um PWA. Para PWA no Android, o manifesto fornece um PNG maskable de camada única (fundo opaco + símbolo em área segura); o Android aplica a máscara do launcher. Os dois PNGs separados de foreground/background usados por um APK Android nativo não fazem parte deste patch.
 
 VALIDAÇÃO EXECUTADA NESTA SESSÃO
-- Sintaxe JavaScript validada com Node.js.
 - JSON do manifesto validado.
-- Verificações estáticas confirmaram escopos, endpoint UserInfo, seletor de conta, revogação, botões, status e atualização do cache.
-- Testes isolados com respostas simuladas confirmaram: identificação do e-mail, troca de conta com limpeza dos metadados locais da conta anterior, exclusão dos dados de identidade nos backups portáteis e desconexão com revogação de token ativo.
-- Teste ponta a ponta com Google não executado: ainda depende do Client ID OAuth do proprietário, da configuração do Google Cloud e de uma conta autorizada.
-- Teste visual em navegador/Android não concluído: o navegador de teste deste ambiente bloqueou a abertura local do app. Validar a aparência da nova área no aparelho após publicar.
+- Sintaxe do service worker validada.
+- Todas as imagens de ícone verificadas quanto a dimensões e leitura PNG.
+- Ícone maskable gerado com fundo opaco e conteúdo principal dentro da zona segura circular de 80%.
+- Preservação do identificador PWA e das rotinas do aplicativo conferida por comparação com a base v1.7.1.
+- Teste visual no launcher Samsung/Android real não executado neste ambiente; validar após publicar no aparelho.
