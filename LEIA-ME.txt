@@ -1,38 +1,22 @@
-MEU TREINO — ATUALIZAÇÃO v1.5.2
+MEU TREINO — ATUALIZAÇÃO v1.5.3
 
-BASE E CONTINUIDADE
-- Base de trabalho: pacote v1.5.1, comparado arquivo a arquivo com a v1.4.34.
-- Preservadas as melhorias introduzidas na série 1.5.x.
-- Restaurados refinamentos existentes na v1.4.34 que haviam desaparecido nas versões 1.5.0/1.5.1.
-
-CORREÇÕES RESTAURADAS DA v1.4.34
-- Cards da Biblioteca de Exercícios voltam a ter altura flexível e ações (Detalhes/Adicionar) alinhadas no rodapé do card.
-- Seletor personalizado de data no popup Registrar progresso da semana, em vez de depender do input nativo do navegador.
-- Cabeçalho dos popups permanece acessível durante a rolagem.
-- Regras de alinhamento e altura dos campos de registro de série restauradas.
-- Separação visual entre dias no Histórico de gasto ativo restaurada.
-
-MELHORIAS DA SÉRIE 1.5.x PRESERVADAS
-- Ordem dos campos no gerador: Equipamentos disponíveis, Preferência de equipamento e Cardio no plano.
-- Popups responsivos com rolagem interna; botões de ação permanecem no fluxo do conteúdo, após os campos (não fixos sobre os formulários).
-- Botão Voltar do Android fecha primeiro o popup/menu aberto.
-- Estimativa automática de calorias na finalização do treino usando duração, MET e peso do perfil.
-- Campos do perfil na ordem Peso, Altura e Data de nascimento; rótulos de medidas sem unidade redundante.
-- Resumo mensal com valores e descrições em linhas separadas e unidade km na cor do tema.
-- Histórico energético com total diário e detalhamento de cada atividade.
-- Tela Atividades Livres com rótulo compacto “kcal registradas/estimadas” e unidades sem repetição.
-- Botões de ação sem os símbolos decorativos de check/setas solicitados.
-- Ajustes do cabeçalho móvel e do botão Editar treino preservados.
+AJUSTES DE NAVEGAÇÃO DOS RESUMOS DA TELA INICIAL
+- O botão “Ver detalhes” do Resumo semanal agora abre Meu Progresso e posiciona a tela diretamente no card “Resumo semanal”.
+- O botão “Ver detalhes” do Progresso do mês agora abre Meu Progresso e posiciona a tela diretamente no card “Progresso mensal”.
+- Os dois atalhos reutilizam os mesmos cards, cálculos, listas e informações renderizados na tela Meu Progresso. Isso evita divergência entre telas de detalhe separadas e impede que o resumo semanal abra Atividades Livres.
+- A navegação interna mantém o destino da seção ao restaurar o histórico da página. O botão Voltar do Android/navegação retorna à tela anterior normalmente.
+- Os atalhos para Peso e Medidas na tela inicial continuam abrindo os respectivos registros, sem alteração.
 
 INSTALAÇÃO
-- Extraia o conteúdo da pasta patch-v1.5.2 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
+- Extraia o conteúdo da pasta patch-v1.5.3 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
 - Preserve a pasta assets e os dados locais do aplicativo.
-- O pacote é incremental: não remove imagens ou outros recursos já existentes no repositório.
-- Após a publicação, feche e reabra o PWA para obter os arquivos da nova versão.
+- O pacote é incremental e não remove imagens ou outros recursos existentes no repositório.
+- Após publicar, feche e reabra o PWA para carregar os arquivos da versão 1.5.3.
 
-VALIDAÇÃO EXECUTADA NESTE PACOTE
+VALIDAÇÃO EXECUTADA
 - Sintaxe JavaScript verificada.
 - JSON do manifest validado.
 - Integridade do ZIP verificada.
-- Presença dos refinamentos restaurados verificada no CSS/JS.
-- Ainda é necessário testar a interface visual e as ações no aparelho Android real.
+- Verificado no código que o Resumo semanal navega para #progress-weekly-card e o Progresso do mês para #progress-monthly-card.
+- Verificado que ambos reutilizam a renderização de Meu Progresso e não chamam renderActivities().
+- Ainda é necessário confirmar o comportamento visual e de rolagem em aparelho Android real.

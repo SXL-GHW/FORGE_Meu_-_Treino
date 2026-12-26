@@ -758,13 +758,13 @@ function renderDays(){
 }
 function setActiveNav(view){navItems.forEach(btn=>{const active=btn.dataset.view===view;btn.classList.toggle('active',active);btn.setAttribute('aria-current',active?'page':'false');});}
 let appRoutes=[{view:'inicio'}],appHistoryReady=false,restoringHistory=false,lastExitBack=0;
-function routeKey(route){return `${route.view}|${route.id||''}|${route.workoutId||''}`;}
+function routeKey(route){return `${route.view}|${route.id||''}|${route.workoutId||''}|${route.focusId||''}`;}
 function pushAppRoute(route){
  if(!appHistoryReady||restoringHistory)return;
  if(routeKey(appRoutes[appRoutes.length-1])===routeKey(route))return;
  appRoutes.push(route);history.pushState({myTreinoRoute:true},'',location.href);
 }
-function renderMainView(view){
+function renderMainView(view,focusId=null){
  if(view!=='biblioteca'&&current)syncWorkoutStateToWatchInactive();
  if(view!=='biblioteca')current=null;
  $('#workout').classList.add('hidden');homeView.classList.add('hidden');$('#days').classList.add('hidden');$('#workoutListHead').classList.add('hidden');$('#workoutHistory')?.classList.add('hidden');extraView.classList.add('hidden');
@@ -778,11 +778,16 @@ function renderMainView(view){
   extraView.classList.remove('hidden');setActiveNav(view==='biblioteca'?'treinos':view==='corridas'?'atividades':(view==='mensal'||view==='energia'||view==='semanal'?'progresso':view));
   if(view==='progresso')renderProgress();if(view==='ajustes')renderSettings();if(view==='biblioteca')renderLibrary();if(view==='corridas'||view==='atividades')renderActivities();if(view==='dieta')renderDiet();if(view==='mensal')renderMonthlyDetail();if(view==='energia')renderEnergyDetail();if(view==='semanal')renderWeeklyDetail();
  }
- window.scrollTo({top:0,behavior:'smooth'});
+ if(view==='progresso'&&focusId){
+  requestAnimationFrame(()=>{
+   const target=document.getElementById(focusId);
+   if(target)target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+ }else window.scrollTo({top:0,behavior:'smooth'});
 }
-function showMain(view){
- const route={view,workoutId:view==='biblioteca'?(current?.id||null):null};
- pushAppRoute(route);renderMainView(view);
+function showMain(view,focusId=null){
+ const route={view,workoutId:view==='biblioteca'?(current?.id||null):null,focusId};
+ pushAppRoute(route);renderMainView(view,focusId);
 }
 function renderAppRoute(route){
  if(route.view==='workout'){
@@ -790,7 +795,7 @@ function renderAppRoute(route){
   homeView.classList.add('hidden');$('#days').classList.add('hidden');$('#workoutListHead').classList.add('hidden');$('#workoutHistory')?.classList.add('hidden');extraView.classList.add('hidden');$('#workout').classList.remove('hidden');setActiveNav('treinos');renderWorkout();window.scrollTo(0,0);return;
  }
  if(route.view==='biblioteca'&&route.workoutId)current=getWorkout(route.workoutId);
- renderMainView(route.view);
+ renderMainView(route.view,route.focusId||null);
 }
 function goBackInApp(){
  if(appRoutes.length>1){history.back();return;}
@@ -1159,17 +1164,21 @@ function renderHome(){
     <div class="home-week-metric"><span class="home-metric-icon">${flagSvg}</span><strong>${weekActivities.length}</strong><small>Atividades</small></div>
     <div class="home-week-metric"><span class="home-metric-icon">⌁</span><strong>${weekDistance.toLocaleString('pt-BR',{minimumFractionDigits:weekDistance%1?1:0,maximumFractionDigits:1})} <small>km</small></strong><small>Distância</small></div>
    </div>
-   <div class="home-week-foot"><span>${weekMinutes?`${Math.floor(weekMinutes/60)}h ${Math.round(weekMinutes%60)}min de atividade`:'Suas atividades dos últimos sete dias aparecerão aqui.'}</span><button type="button" data-home-route="atividades">Ver detalhes →</button></div>
+   <div class="home-week-foot"><span>${weekMinutes?`${Math.floor(weekMinutes/60)}h ${Math.round(weekMinutes%60)}min de atividade`:'Suas atividades dos últimos sete dias aparecerão aqui.'}</span><button type="button" data-home-summary-target="weekly">Ver detalhes →</button></div>
   </section>
   <section class="home-section home-month-card">
    <div class="home-section-head"><div><span class="eyebrow">VISÃO GERAL</span><h2>Progresso do mês</h2></div></div>
    <div class="home-month-layout"><div class="home-month-ring" style="--month-progress:${monthPercent}%"><strong>${monthPercent}%</strong><small>da meta</small></div><div class="home-month-stats"><div class="home-month-stat"><span class="home-month-stat-icon">${tileIcon.treino}</span><strong>${monthWorkouts.length} / ${monthGoal}</strong><span class="home-month-stat-label">Treinos realizados</span></div><div class="home-month-stat"><span class="home-month-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.2 6.9 6.9 2.3-6.9 2.2-2.2 6.9-2.3-6.9L2.8 12l6.9-2.3z"/></svg></span><strong>${monthCalories?Math.round(monthCalories).toLocaleString('pt-BR')+' kcal':'—'}</strong><span class="home-month-stat-label">Calorias ativas</span></div><div class="home-month-stat"><span class="home-month-stat-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h5l3-6 4 12 3-6h3"/></svg></span><strong>${monthDistance.toLocaleString('pt-BR',{maximumFractionDigits:1})} km</strong><span class="home-month-stat-label">Distância registrada/estimada</span></div></div></div>
-   <p class="note">Meta mensal estimada a partir dos ${prefs.days||4} dias de treino por semana configurados.</p><div class="home-card-footer home-card-footer-single"><button type="button" data-home-route="mensal">Ver detalhes →</button></div>
+   <p class="note">Meta mensal estimada a partir dos ${prefs.days||4} dias de treino por semana configurados.</p><div class="home-card-footer home-card-footer-single"><button type="button" data-home-summary-target="monthly">Ver detalhes →</button></div>
   </section>
   <section class="home-section home-evolution-card"><div class="home-section-head"><div><span class="eyebrow">EVOLUÇÃO CORPORAL</span><h2>Seu peso ao longo do plano</h2></div></div><div class="home-evolution-summary"><div><span>Último registro</span><strong>${lastWeight?fmtKg(lastWeight):'—'}</strong></div><div><span>Variação total</span><strong>${weightLog.length>1?(weightDelta>0?'+':'')+weightDelta.toFixed(1).replace('.',',')+' kg':'—'}</strong></div></div>${trendChart(weightPoints,'home-weight-chart','Registre seu peso semanal para visualizar o gráfico de evolução.')}<div class="home-card-footer home-card-footer-single"><button type="button" data-home-progress-target="weight">Registrar →</button></div></section>
   <section class="home-section home-evolution-card"><div class="home-section-head"><div><span class="eyebrow">MEDIDAS CORPORAIS</span><h2>Evolução das medidas</h2></div></div><div class="home-measure-select-block">${appSelectMarkup('homeMeasureMetric','Medida exibida',selectedMeasure,measureOptions.map(([value,label])=>({value,label})))}</div><div class="home-evolution-summary" id="homeMeasureSummary"><div><span>Último registro</span><strong>${lastMeasure?lastMeasure.toLocaleString('pt-BR',{maximumFractionDigits:1})+' cm':'—'}</strong></div><div><span>Variação total</span><strong>${measurePoints.length>1?(measureDelta>0?'+':'')+measureDelta.toFixed(1).replace('.',',')+' cm':'—'}</strong></div></div><div id="homeMeasureChart">${trendChart(measurePoints,'home-measure-chart',`Registre ${measureOptions.find(([key])=>key===selectedMeasure)?.[1].toLowerCase()||'medidas'} em semanas diferentes para visualizar a evolução.`)}</div><div class="home-card-footer home-card-footer-single"><button type="button" data-home-progress-target="measures">Registrar →</button></div></section>`;
  document.querySelectorAll('[data-home-start]').forEach(btn=>btn.onclick=()=>todayWorkout?openWorkout(todayWorkout.id):todayIsRest||planContext.finished||!planContext.started?showMain('treinos'):openGeneratorFromHome);
  document.querySelectorAll('[data-home-route]').forEach(btn=>btn.onclick=()=>showMain(btn.dataset.homeRoute));
+ document.querySelectorAll('[data-home-summary-target]').forEach(btn=>btn.onclick=()=>{
+  const targetId=btn.dataset.homeSummaryTarget==='weekly'?'progress-weekly-card':'progress-monthly-card';
+  showMain('progresso',targetId);
+ });
  document.querySelectorAll('[data-home-progress-target]').forEach(btn=>btn.onclick=()=>openProgressRecordModal(btn.dataset.homeProgressTarget));
  document.querySelectorAll('[data-generate-plan]').forEach(btn=>btn.onclick=openGeneratorFromHome);
  bindAppSelects();
