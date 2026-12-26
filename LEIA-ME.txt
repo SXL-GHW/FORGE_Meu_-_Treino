@@ -1,4 +1,4 @@
-MEU TREINO — ATUALIZAÇÃO v1.6.0
+MEU TREINO — ATUALIZAÇÃO v1.6.1
 
 NOVA BIBLIOTECA DE ALIMENTOS
 - Adicionado acesso independente “Catálogo de alimentos” na tela Minha Dieta.
@@ -24,7 +24,7 @@ MapaNutri (dados TACO/NEPA-UNICAMP), licença CC BY 4.0. A aplicação exibe a a
 URL consultada: https://mapanutri.com.br/dados/
 
 INSTALAÇÃO
-- Extraia o conteúdo da pasta patch-v1.6.0 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
+- Extraia o conteúdo da pasta patch-v1.6.1 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
 - Preserve a pasta assets e os dados locais do aplicativo.
 - O pacote é incremental e não remove imagens ou outros recursos do repositório.
 - Após publicar, feche e reabra o PWA para carregar a nova versão.
@@ -36,3 +36,22 @@ VALIDAÇÃO EXECUTADA
 - Fluxo de geração automática preservado no código; a biblioteca atua apenas como fonte adicional no editor de alternativas.
 - A consulta externa requer conexão; alimentos já adicionados permanecem disponíveis offline.
 - Ainda é necessário testar a consulta real, a rolagem dos modais e a edição das refeições em navegador e aparelho Android.
+
+
+REFINAMENTOS DA DIETA — v1.6.1
+- O botão Catálogo de alimentos só aparece depois que uma sugestão de dieta foi gerada.
+- Os botões Atualizar/Gerar sugestão e Catálogo ficam lado a lado, com dimensões proporcionais e responsivas.
+- A edição de alternativas agora exibe os alimentos em uma lista; cada item possui ação própria para remover.
+- O seletor suspenso de alimentos foi removido do editor.
+- O botão Adicionar alimento abre uma pesquisa: primeiro procura no catálogo local; somente quando não há correspondência, consulta a base MapaNutri/TACO.
+- Ao selecionar um alimento da API, ele é salvo automaticamente no catálogo pessoal e incluído na alternativa.
+- Alimentos cadastrados manualmente também podem ser adicionados diretamente à alternativa.
+- Mantidos quantidade manual, botões de incremento, opções 5/25/50 g e recálculo nutricional ao salvar.
+- O gerador automático de dieta, suas seis refeições, três alternativas e receitas originais não foram alterados.
+
+VALIDAÇÃO ADICIONAL
+- Sintaxe JavaScript validada com Node.js.
+- Manifest JSON validado.
+- Conferido que a visibilidade do Catálogo depende da existência de dietPlan.
+- Conferido que o fluxo da geração automática permanece no mesmo bloco de funções.
+- Teste de interface real no Android ainda necessário.
