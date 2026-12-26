@@ -1,22 +1,38 @@
-MEU TREINO — ATUALIZAÇÃO v1.5.3
+MEU TREINO — ATUALIZAÇÃO v1.6.0
 
-AJUSTES DE NAVEGAÇÃO DOS RESUMOS DA TELA INICIAL
-- O botão “Ver detalhes” do Resumo semanal agora abre Meu Progresso e posiciona a tela diretamente no card “Resumo semanal”.
-- O botão “Ver detalhes” do Progresso do mês agora abre Meu Progresso e posiciona a tela diretamente no card “Progresso mensal”.
-- Os dois atalhos reutilizam os mesmos cards, cálculos, listas e informações renderizados na tela Meu Progresso. Isso evita divergência entre telas de detalhe separadas e impede que o resumo semanal abra Atividades Livres.
-- A navegação interna mantém o destino da seção ao restaurar o histórico da página. O botão Voltar do Android/navegação retorna à tela anterior normalmente.
-- Os atalhos para Peso e Medidas na tela inicial continuam abrindo os respectivos registros, sem alteração.
+NOVA BIBLIOTECA DE ALIMENTOS
+- Adicionado acesso independente “Catálogo de alimentos” na tela Minha Dieta.
+- Catálogo lista os alimentos já disponíveis no aplicativo e os itens adicionados pelo usuário.
+- Pesquisa de novos alimentos integrada à base aberta MapaNutri (dados TACO/NEPA-UNICAMP).
+- A base é consultada sob demanda, armazenada localmente por até 30 dias e usada para pesquisa no próprio aparelho.
+- Importação dos valores por 100 g: calorias, proteínas, carboidratos e gorduras.
+- Possibilidade de cadastro manual quando o alimento não estiver na base.
+- Alimentos importados e manuais são salvos no catálogo local do usuário.
+- O catálogo é separado do gerador automático: não altera as seis refeições, suas alternativas ou as receitas-base.
+- Alimentos do catálogo ficam disponíveis na seleção de alimentos ao editar uma alternativa da dieta.
+- Quantidade continua editável manualmente e ganha controles −/+ configuráveis em passos de 5, 25 ou 50 g.
+- A escolha do passo é salva por item da refeição.
+- Dados nutricionais por 100 g; atribuição da fonte apresentada no catálogo.
+
+PRESERVAÇÃO DE DADOS
+- Os alimentos adicionados são armazenados em dietFoodCatalogV1, sem sobrescrever dietPlanV1, dietPlanOriginalV1 ou dietConsumptionLogV1.
+- A geração automática mantém as mesmas refeições e alternativas predefinidas.
+- Os alimentos já cadastrados e os planos alimentares existentes continuam com seus IDs anteriores.
+
+FONTE DE DADOS
+MapaNutri (dados TACO/NEPA-UNICAMP), licença CC BY 4.0. A aplicação exibe a atribuição e link à fonte.
+URL consultada: https://mapanutri.com.br/dados/
 
 INSTALAÇÃO
-- Extraia o conteúdo da pasta patch-v1.5.3 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
+- Extraia o conteúdo da pasta patch-v1.6.0 na raiz do repositório GitHub Pages, substituindo os arquivos correspondentes.
 - Preserve a pasta assets e os dados locais do aplicativo.
-- O pacote é incremental e não remove imagens ou outros recursos existentes no repositório.
-- Após publicar, feche e reabra o PWA para carregar os arquivos da versão 1.5.3.
+- O pacote é incremental e não remove imagens ou outros recursos do repositório.
+- Após publicar, feche e reabra o PWA para carregar a nova versão.
 
 VALIDAÇÃO EXECUTADA
-- Sintaxe JavaScript verificada.
+- Sintaxe JavaScript verificada com Node.js.
 - JSON do manifest validado.
 - Integridade do ZIP verificada.
-- Verificado no código que o Resumo semanal navega para #progress-weekly-card e o Progresso do mês para #progress-monthly-card.
-- Verificado que ambos reutilizam a renderização de Meu Progresso e não chamam renderActivities().
-- Ainda é necessário confirmar o comportamento visual e de rolagem em aparelho Android real.
+- Fluxo de geração automática preservado no código; a biblioteca atua apenas como fonte adicional no editor de alternativas.
+- A consulta externa requer conexão; alimentos já adicionados permanecem disponíveis offline.
+- Ainda é necessário testar a consulta real, a rolagem dos modais e a edição das refeições em navegador e aparelho Android.

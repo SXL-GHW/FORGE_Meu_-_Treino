@@ -774,9 +774,9 @@ function renderMainView(view,focusId=null){
   $('#days').classList.remove('hidden');$('#workoutListHead').classList.remove('hidden');$('#workoutHistory')?.classList.remove('hidden');setActiveNav('treinos');renderDays();
   const libraryShortcut=$('#openLibraryFromList');if(libraryShortcut)libraryShortcut.onclick=()=>showMain('biblioteca');
   const generatorShortcut=$('#openWorkoutGenerator');if(generatorShortcut)generatorShortcut.onclick=openWorkoutGeneratorModal;
- }else if(view==='progresso'||view==='ajustes'||view==='biblioteca'||view==='corridas'||view==='atividades'||view==='dieta'||view==='mensal'||view==='energia'||view==='semanal'){
-  extraView.classList.remove('hidden');setActiveNav(view==='biblioteca'?'treinos':view==='corridas'?'atividades':(view==='mensal'||view==='energia'||view==='semanal'?'progresso':view));
-  if(view==='progresso')renderProgress();if(view==='ajustes')renderSettings();if(view==='biblioteca')renderLibrary();if(view==='corridas'||view==='atividades')renderActivities();if(view==='dieta')renderDiet();if(view==='mensal')renderMonthlyDetail();if(view==='energia')renderEnergyDetail();if(view==='semanal')renderWeeklyDetail();
+ }else if(view==='progresso'||view==='ajustes'||view==='biblioteca'||view==='corridas'||view==='atividades'||view==='dieta'||view==='alimentos'||view==='mensal'||view==='energia'||view==='semanal'){
+  extraView.classList.remove('hidden');setActiveNav(view==='biblioteca'?'treinos':view==='corridas'?'atividades':(view==='mensal'||view==='energia'||view==='semanal'?'progresso':view==='alimentos'?'dieta':view));
+  if(view==='progresso')renderProgress();if(view==='ajustes')renderSettings();if(view==='biblioteca')renderLibrary();if(view==='corridas'||view==='atividades')renderActivities();if(view==='dieta')renderDiet();if(view==='alimentos')renderDietFoodCatalog();if(view==='mensal')renderMonthlyDetail();if(view==='energia')renderEnergyDetail();if(view==='semanal')renderWeeklyDetail();
  }
  if(view==='progresso'&&focusId){
   requestAnimationFrame(()=>{
@@ -1726,7 +1726,7 @@ function planDayContext(date=new Date()){
 function parsePtNumber(raw){const value=String(raw??'').trim().replace(/\s/g,'').replace(',','.');if(!/^\d+(\.\d{1,2})?$/.test(value))return NaN;return Number(value);}
 // --- Dieta: estimativa educativa e plano editável baseado em alimentos da TACO ---
 // Composição por 100 g de parte comestível. Fonte principal: TACO, 4ª ed., NEPA/Unicamp (2011).
-const DIET_FOODS=[
+const DIET_BASE_FOODS=[
  {id:'rice',name:'Arroz tipo 1 cozido',kcal:128,p:2.5,f:.2,c:28.1,unit:'porção',unitGrams:100},
  {id:'brown-rice',name:'Arroz integral cozido',kcal:124,p:2.6,f:1,c:25.8,unit:'porção',unitGrams:100},
  {id:'beans',name:'Feijão carioca cozido',kcal:76,p:4.8,f:.5,c:13.6,unit:'concha',unitGrams:140},
@@ -1748,7 +1748,31 @@ const DIET_FOODS=[
  {id:'tomato',name:'Tomate para salada cru',kcal:21,p:.8,f:.05,c:5.1,unit:'porção',unitGrams:100},
  {id:'ricotta',name:'Ricota',kcal:140,p:12.6,f:8.1,c:3.8,unit:'porção',unitGrams:40}
 ];
-const DIET_FOOD_BY_ID=Object.fromEntries(DIET_FOODS.map(food=>[food.id,food]));
+let DIET_CUSTOM_FOODS=safeRead('dietFoodCatalogV1',[]);
+if(!Array.isArray(DIET_CUSTOM_FOODS))DIET_CUSTOM_FOODS=[];
+DIET_CUSTOM_FOODS=DIET_CUSTOM_FOODS.filter(food=>food&&typeof food.id==='string'&&typeof food.name==='string'&&[food.kcal,food.p,food.f,food.c].every(value=>Number.isFinite(Number(value))));
+function dietBaseFoodCategory(id){
+ const map={'rice':'Cereais e derivados','brown-rice':'Cereais e derivados','beans':'Leguminosas','chicken':'Carnes e aves','oats':'Cereais e derivados','egg':'Ovos','banana':'Frutas','apple':'Frutas','papaya':'Frutas','yogurt':'Leites e derivados','yogurt-skim':'Leites e derivados','bread':'Cereais e derivados','cheese':'Leites e derivados','sweet-potato':'Raízes e tubérculos','potato':'Raízes e tubérculos','cassava':'Raízes e tubérculos','peanuts':'Oleaginosas','olive-oil':'Óleos e gorduras','tomato':'Verduras e hortaliças','ricotta':'Leites e derivados'};
+ return map[id]||'Alimentos diversos';
+}
+let DIET_FOODS=[...DIET_BASE_FOODS.map(food=>({...food,category:food.category||dietBaseFoodCategory(food.id)})),...DIET_CUSTOM_FOODS];
+let DIET_FOOD_BY_ID=Object.fromEntries(DIET_FOODS.map(food=>[food.id,food]));
+function refreshDietFoodCatalog(){DIET_FOODS=[...DIET_BASE_FOODS.map(food=>({...food,category:food.category||dietBaseFoodCategory(food.id)})),...DIET_CUSTOM_FOODS];DIET_FOOD_BY_ID=Object.fromEntries(DIET_FOODS.map(food=>[food.id,food]));}
+function saveDietFoodCatalog(){localStorage.setItem('dietFoodCatalogV1',JSON.stringify(DIET_CUSTOM_FOODS));}
+function dietNormalizeText(value){return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();}
+function dietSuggestedStep(food){
+ const text=dietNormalizeText(`${food?.name||''} ${food?.category||''}`);
+ if(/azeite|oleo|manteiga|margarina|castanha|amendoim|semente|mel |acucar|geleia|pasta|tempero|molho|sal /.test(text))return 5;
+ if(/fruta|verdura|hortalica|arroz|feij|leguminosa|carne|ave|frango|peito|bife|peixe|raiz|tuberculo|batata|mandioca|macarrao|massa/.test(text))return 50;
+ return 25;
+}
+function dietSafeNumber(value){if(value==='tr'||value===null||value===undefined||value==='')return 0;const number=Number(value);return Number.isFinite(number)&&number>0?number:0;}
+function dietFoodFromMapaNutri(entry){
+ const data=entry?.por_100g||{};const slug=String(entry?.slug||'').trim();const name=String(entry?.nome||'').trim();
+ if(!slug||!name||data.kcal==null||data.proteinas_g==null||data.carboidratos_g==null||data.gorduras_totais_g==null)return null;
+ const food={id:`mapanutri-${slug}`,slug,name,category:String(entry.categoria||'Outros'),kcal:dietSafeNumber(data.kcal),p:dietSafeNumber(data.proteinas_g),c:dietSafeNumber(data.carboidratos_g),f:dietSafeNumber(data.gorduras_totais_g),unit:'porção',unitGrams:100,source:'MapaNutri',sourceUrl:String(entry.url||`https://mapanutri.com.br/calorias/${slug}/`)};
+ food.incrementGrams=dietSuggestedStep(food);return food;
+}
 const DIET_MEALS=[
  {id:'breakfast',label:'Café da manhã',share:.25,recipes:[
   {name:'Aveia, iogurte e banana',items:[['oats',40],['yogurt',170],['banana',90]]},
@@ -1846,8 +1870,9 @@ function renderDiet(){
  }).join('');
  const assumptionNotes=estimate?`${estimate.genderAssumed?' Gênero não informado; foi usado um coeficiente intermediário para uma estimativa inicial.':''}`:'';
  const summary=estimate?`<div class="diet-target-strip"><div><small>Meta calórica estimada</small><strong>${dietRound(estimate.target)} kcal</strong></div><div><small>Plano selecionado</small><strong>${dietPlan?`${dietRound(daily.kcal)} kcal`:'Aguardando geração'}</strong></div></div><div class="diet-macro-goals"><div><span>Carboidratos</span><b>${dietRound(dietPlan?daily.c:estimate.macros.c)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div><div><span>Proteínas</span><b>${dietRound(dietPlan?daily.p:estimate.macros.p)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div><div><span>Gorduras</span><b>${dietRound(dietPlan?daily.f:estimate.macros.f)} g</b><small>${dietPlan?'no plano':'meta aproximada'}</small></div></div>`:'';
- extraView.innerHTML=`<div class="view-heading diet-view-heading"><small>ALIMENTAÇÃO</small><h2>Minha Dieta</h2></div>${estimate?'<button type="button" class="workout-generator-shortcut diet-open-generator" id="dietOpenGenerator">Atualizar sugestão de dieta <span aria-hidden="true">✦</span></button>':''}<section class="view-card diet-generate-card"><p class="note">Gere uma sugestão a partir dos seus dados e registre as refeições consumidas ao longo do dia. A sugestão pode ser atualizada sem apagar o histórico de refeições que você marcou como consumidas.</p></section>${estimate?`<section class="view-card diet-daily-summary"><div class="diet-daily-head"><div><small>RESUMO DO DIA</small><h3>Calorias e macronutrientes</h3></div><span>Estimativa</span></div>${summary}<p class="note">${escapeHtml(assumptionNotes)} A meta usa a equação de Mifflin–St Jeor e um fator de atividade selecionável. Os macros são parâmetros iniciais, não uma prescrição nutricional.</p></section>`:`<section class="view-card diet-incomplete"><strong>Complete seu Perfil para calcular a sugestão.</strong><p>Informe peso, altura e data de nascimento no Perfil. A estimativa automática é limitada à faixa etária estudada para a equação utilizada.</p><button type="button" class="primary-btn" id="dietGoProfile">Abrir Perfil</button></section>`}${dietPlan?`<div class="diet-meals-heading"><div><small>SUGESTÃO DE REFEIÇÕES DIÁRIAS</small><h3>Escolha uma alternativa em cada refeição</h3></div><div class="diet-meal-header-actions"><button type="button" class="setting-btn" id="dietEditToggle">${dietEditMode?'Concluir alterações':'Alterar sugestão'}</button><button type="button" class="setting-btn" id="dietRestore">Restaurar original</button></div></div>${mealMarkup}<p class="note diet-source-note">Composição por 100 g de parte comestível baseada na Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp, 2011 (<a href="https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf" target="_blank" rel="noopener">consultar a tabela oficial</a>). Valores aproximados para os alimentos e preparações indicados; marcas, receitas e métodos de preparo podem alterar os números.</p>`:''}`;
+ extraView.innerHTML=`<div class="view-heading diet-view-heading"><small>ALIMENTAÇÃO</small><h2>Minha Dieta</h2></div><button type="button" class="workout-generator-shortcut diet-open-catalog" id="dietOpenFoodCatalog"><span aria-hidden="true">▤</span> Catálogo de alimentos</button>${estimate?'<button type="button" class="workout-generator-shortcut diet-open-generator" id="dietOpenGenerator">Atualizar sugestão de dieta <span aria-hidden="true">✦</span></button>':''}<section class="view-card diet-generate-card"><p class="note">Gere uma sugestão a partir dos seus dados e registre as refeições consumidas ao longo do dia. A sugestão pode ser atualizada sem apagar o histórico de refeições que você marcou como consumidas.</p></section>${estimate?`<section class="view-card diet-daily-summary"><div class="diet-daily-head"><div><small>RESUMO DO DIA</small><h3>Calorias e macronutrientes</h3></div><span>Estimativa</span></div>${summary}<p class="note">${escapeHtml(assumptionNotes)} A meta usa a equação de Mifflin–St Jeor e um fator de atividade selecionável. Os macros são parâmetros iniciais, não uma prescrição nutricional.</p></section>`:`<section class="view-card diet-incomplete"><strong>Complete seu Perfil para calcular a sugestão.</strong><p>Informe peso, altura e data de nascimento no Perfil. A estimativa automática é limitada à faixa etária estudada para a equação utilizada.</p><button type="button" class="primary-btn" id="dietGoProfile">Abrir Perfil</button></section>`}${dietPlan?`<div class="diet-meals-heading"><div><small>SUGESTÃO DE REFEIÇÕES DIÁRIAS</small><h3>Escolha uma alternativa em cada refeição</h3></div><div class="diet-meal-header-actions"><button type="button" class="setting-btn" id="dietEditToggle">${dietEditMode?'Concluir alterações':'Alterar sugestão'}</button><button type="button" class="setting-btn" id="dietRestore">Restaurar original</button></div></div>${mealMarkup}<p class="note diet-source-note">Composição por 100 g de parte comestível baseada na Tabela Brasileira de Composição de Alimentos (TACO), 4ª edição, NEPA/Unicamp, 2011 (<a href="https://nepa.unicamp.br/wp-content/uploads/sites/27/2023/10/taco_4_edicao_ampliada_e_revisada.pdf" target="_blank" rel="noopener">consultar a tabela oficial</a>). Valores aproximados para os alimentos e preparações indicados; marcas, receitas e métodos de preparo podem alterar os números.</p>`:''}`;
  const openGenerator=$('#dietOpenGenerator');if(openGenerator)openGenerator.onclick=openDietGeneratorModal;
+ const openFoodCatalog=$('#dietOpenFoodCatalog');if(openFoodCatalog)openFoodCatalog.onclick=()=>showMain('alimentos');
  const profileBtn=$('#dietGoProfile');if(profileBtn)profileBtn.onclick=()=>showMain('ajustes');
  const editToggle=$('#dietEditToggle');if(editToggle)editToggle.onclick=()=>{dietEditMode=!dietEditMode;renderDiet();};
  extraView.querySelectorAll('[data-diet-select]').forEach(button=>button.onclick=()=>{const meal=dietPlan.meals.find(item=>item.id===button.dataset.dietSelect);if(!meal)return;meal.selected=Number(button.dataset.option);saveDietPlan();renderDiet();});
@@ -1856,21 +1881,103 @@ function renderDiet(){
  extraView.querySelectorAll('[data-diet-consumed]').forEach(button=>button.onclick=()=>{const meal=dietPlan?.meals.find(item=>item.id===button.dataset.dietConsumed);if(!meal)return;const option=meal.options[meal.selected||0]||meal.options[0],kcal=dietFoodTotals(option.items).kcal;toggleDietMealConsumed(meal.id,kcal);renderDiet();renderHome();});
  const restore=$('#dietRestore');if(restore)restore.onclick=()=>showAppDialog({title:'Restaurar sugestão original?',message:'As alterações feitas manualmente nas refeições serão substituídas pela sugestão original gerada para este plano.',confirmLabel:'Restaurar',cancelLabel:'Cancelar',onConfirm:()=>{if(!dietOriginalPlan)return;dietPlan=JSON.parse(JSON.stringify(dietOriginalPlan));saveDietPlan();dietEditMode=false;renderDiet();showAppToast('Sugestão original restaurada.','success');}});
 }
+let dietCatalogSearch='';
+let dietFoodDatabasePromise=null;
+const DIET_FOOD_DB_CACHE_KEY='mapaNutriFoodDatabaseV1';
+const DIET_FOOD_DB_URL='https://mapanutri.com.br/dados/alimentos.json';
+async function loadDietFoodDatabase(){
+ const cached=safeRead(DIET_FOOD_DB_CACHE_KEY,null);
+ if(cached&&Array.isArray(cached.foods)&&cached.foods.length&&Date.now()-Number(cached.savedAt||0)<30*86400000)return cached.foods;
+ if(dietFoodDatabasePromise)return dietFoodDatabasePromise;
+ dietFoodDatabasePromise=(async()=>{
+  const response=await fetch(DIET_FOOD_DB_URL,{method:'GET',headers:{Accept:'application/json'}});
+  if(!response.ok)throw new Error(`Não foi possível consultar a base nutricional (${response.status}).`);
+  const payload=await response.json();
+  if(!Array.isArray(payload?.alimentos))throw new Error('A base nutricional retornou um formato inesperado.');
+  const foods=payload.alimentos.map(dietFoodFromMapaNutri).filter(Boolean);
+  if(!foods.length)throw new Error('A base nutricional não retornou alimentos válidos.');
+  try{localStorage.setItem(DIET_FOOD_DB_CACHE_KEY,JSON.stringify({savedAt:Date.now(),foods}));}catch(error){console.warn('Não foi possível armazenar o cache nutricional.',error);}
+  return foods;
+ })().finally(()=>{dietFoodDatabasePromise=null;});
+ return dietFoodDatabasePromise;
+}
+function renderDietFoodCatalog(){
+ const query=dietNormalizeText(dietCatalogSearch);
+ const foods=DIET_FOODS.filter(food=>!query||dietNormalizeText(`${food.name} ${food.category||''}`).includes(query)).sort((a,b)=>a.name.localeCompare(b.name,'pt-BR'));
+ extraView.innerHTML=`<div class="diet-catalog-heading"><button type="button" class="setting-btn library-back-btn" id="dietFoodCatalogBack">← Voltar à dieta</button><div><small>ALIMENTAÇÃO • BIBLIOTECA</small><h2>Catálogo de alimentos</h2><p>Alimentos disponíveis para personalizar suas refeições. Adicionar itens aqui não altera a sugestão automática nem o gerador de dietas.</p></div></div>
+ <div class="diet-catalog-toolbar"><label class="diet-catalog-search">⌕ <input id="dietFoodCatalogSearch" type="search" placeholder="Buscar no meu catálogo..." value="${escapeHtml(dietCatalogSearch)}"></label><button type="button" class="primary-btn" id="dietAddFoodFromApi">＋ Adicionar novo alimento</button></div>
+ <div class="diet-catalog-count">${foods.length} alimento(s) no seu catálogo</div>
+ <div class="diet-catalog-list">${foods.length?foods.map(food=>`<article class="diet-catalog-food"><div class="diet-catalog-food-head"><div><strong>${escapeHtml(food.name)}</strong><small>${escapeHtml(food.category||'Alimento do catálogo')} · ${food.source==='MapaNutri'?'MapaNutri':food.source==='manual'?'Cadastro manual':'Catálogo original'}</small></div><b>${dietRound(food.kcal,1)} <small>kcal</small></b></div><div class="diet-catalog-macros"><span><b>${dietRound(food.p,1)} g</b> proteínas</span><span><b>${dietRound(food.c,1)} g</b> carboidratos</span><span><b>${dietRound(food.f,1)} g</b> gorduras</span></div><small class="diet-catalog-per-100">Valores nutricionais por 100 g</small></article>`).join(''):'<div class="view-card"><p class="note">Nenhum alimento corresponde à busca. Use “Adicionar novo alimento” para consultar a base nutricional.</p></div>'}</div>
+ <p class="note diet-catalog-attribution">Dados importados da base MapaNutri (dados TACO/NEPA-UNICAMP), por 100 g, sob licença CC BY 4.0. <a href="https://mapanutri.com.br/dados/" target="_blank" rel="noopener">Fonte e licença</a>. Valores informativos; confira o alimento e o modo de preparo.</p>`;
+ $('#dietFoodCatalogBack').onclick=goBackInApp;
+ $('#dietAddFoodFromApi').onclick=openDietFoodSearchModal;
+ $('#dietFoodCatalogSearch').oninput=event=>{dietCatalogSearch=event.target.value;const cursor=event.target.selectionStart;renderDietFoodCatalog();const input=$('#dietFoodCatalogSearch');input.focus();input.setSelectionRange(cursor,cursor);};
+}
+function dietFoodAlreadyInCatalog(food){
+ const name=dietNormalizeText(food.name);
+ return DIET_FOODS.find(item=>item.id===food.id||dietNormalizeText(item.name)===name);
+}
+function addDietCatalogFood(food){
+ if(!food)return false;
+ const existing=dietFoodAlreadyInCatalog(food);
+ if(existing){showAppToast(`“${existing.name}” já está no catálogo.`,'info');return false;}
+ DIET_CUSTOM_FOODS.push({...food});saveDietFoodCatalog();refreshDietFoodCatalog();
+ showAppToast(`${food.name} adicionado ao catálogo.`,'success');return true;
+}
+async function openDietFoodSearchModal(){
+ const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay diet-food-search-modal';
+ modal.innerHTML=`<section class="modal-sheet diet-food-search-sheet" role="dialog" aria-modal="true" aria-label="Adicionar alimento ao catálogo"><div class="modal-head"><div><small>BASE NUTRICIONAL BRASILEIRA</small><h2>Adicionar alimento</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><p class="app-dialog-message">Pesquise alimentos da base MapaNutri/TACO. Confira os nutrientes por 100 g antes de adicionar ao seu catálogo.</p><label class="diet-food-search-input">Pesquisar alimento<input id="dietFoodApiSearch" type="search" placeholder="Ex.: batata-doce, frango, abacate..."></label><div class="diet-food-api-status" id="dietFoodApiStatus" role="status">Carregando a base nutricional...</div><div class="diet-food-api-results" id="dietFoodApiResults"></div><div class="diet-food-search-actions"><button type="button" class="setting-btn" id="dietFoodManualEntry">Cadastrar manualmente</button><button type="button" class="app-dialog-cancel">Fechar</button></div><p class="note diet-food-api-credit">Fonte: MapaNutri (dados TACO/NEPA-UNICAMP), licença CC BY 4.0. <a href="https://mapanutri.com.br/dados/" target="_blank" rel="noopener">Consultar fonte</a>.</p></section>`;
+ document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
+ const close=()=>{closeAppDialog(modal);renderDietFoodCatalog();};modal.querySelector('.modal-close').onclick=close;modal.querySelector('.app-dialog-cancel').onclick=close;modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ const input=modal.querySelector('#dietFoodApiSearch'),status=modal.querySelector('#dietFoodApiStatus'),results=modal.querySelector('#dietFoodApiResults');
+ let database=[];
+ const renderResults=()=>{
+  if(!database.length){results.innerHTML='';return;}
+  const term=dietNormalizeText(input.value);
+  if(term.length<2){status.textContent='Digite pelo menos duas letras para pesquisar nos 597 alimentos da base.';results.innerHTML='';return;}
+  const found=database.filter(food=>dietNormalizeText(`${food.name} ${food.category}`).includes(term)).slice(0,35);
+  status.textContent=found.length?`${found.length} resultado(s) exibido(s).`:'Nenhum alimento encontrado. Você pode cadastrar manualmente.';
+  results.innerHTML=found.map(food=>{const existing=dietFoodAlreadyInCatalog(food);return `<article class="diet-api-result"><div class="diet-api-result-head"><div><strong>${escapeHtml(food.name)}</strong><small>${escapeHtml(food.category)}</small></div><b>${dietRound(food.kcal,1)} kcal</b></div><div class="diet-api-result-macros"><span>P ${dietRound(food.p,1)} g</span><span>C ${dietRound(food.c,1)} g</span><span>G ${dietRound(food.f,1)} g</span></div><button type="button" class="setting-btn ${existing?'is-added':''}" data-diet-api-add="${escapeHtml(food.id)}" ${existing?'disabled':''}>${existing?'Já está no catálogo':'＋ Adicionar ao catálogo'}</button></article>`;}).join('');
+  results.querySelectorAll('[data-diet-api-add]').forEach(button=>button.onclick=()=>{const food=database.find(item=>item.id===button.dataset.dietApiAdd);if(addDietCatalogFood(food)){button.textContent='Adicionado ao catálogo';button.disabled=true;button.classList.add('is-added');}});
+ };
+ input.oninput=renderResults;
+ modal.querySelector('#dietFoodManualEntry').onclick=()=>openManualDietFoodModal(()=>{renderResults();});
+ try{database=await loadDietFoodDatabase();status.textContent=`Base carregada: ${database.length} alimentos. Digite para pesquisar.`;renderResults();}
+ catch(error){console.error(error);const cached=safeRead(DIET_FOOD_DB_CACHE_KEY,null);if(cached?.foods?.length){database=cached.foods;status.textContent='Sem conexão com a fonte agora. Exibindo a última base armazenada.';renderResults();}else{status.textContent='Não foi possível acessar a base agora. Verifique sua conexão ou cadastre o alimento manualmente.';results.innerHTML='';}}
+ input.focus();
+}
+function openManualDietFoodModal(afterSave=null){
+ const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay';
+ modal.innerHTML=`<section class="modal-sheet diet-manual-food-sheet" role="dialog" aria-modal="true" aria-label="Cadastrar alimento manualmente"><div class="modal-head"><div><small>MEU CATÁLOGO</small><h2>Novo alimento</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><p class="note">Informe os dados nutricionais referentes a 100 g do alimento.</p><label>Nome do alimento<input id="manualDietFoodName" type="text" maxlength="90" placeholder="Ex.: Iogurte proteico"></label><div class="diet-manual-food-grid"><label>Calorias (kcal)<input id="manualDietFoodKcal" type="number" min="0" max="1000" step="0.1" inputmode="decimal"></label><label>Proteínas (g)<input id="manualDietFoodProtein" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label><label>Carboidratos (g)<input id="manualDietFoodCarbs" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label><label>Gorduras (g)<input id="manualDietFoodFat" type="number" min="0" max="100" step="0.1" inputmode="decimal"></label></div><p class="note">Os valores serão usados como referência por 100 g e poderão ser editados na quantidade de cada refeição.</p><div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="primary-btn app-dialog-confirm">Adicionar ao catálogo</button></div></section>`;
+ document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
+ const close=()=>closeAppDialog(modal);modal.querySelector('.modal-close').onclick=close;modal.querySelector('.app-dialog-cancel').onclick=close;modal.addEventListener('click',event=>{if(event.target===modal)close();});
+ modal.querySelector('.app-dialog-confirm').onclick=()=>{
+  const name=modal.querySelector('#manualDietFoodName').value.trim();
+  const rawValues=['Kcal','Protein','Carbs','Fat'].map(key=>modal.querySelector(`#manualDietFood${key}`).value.trim());
+  const values=rawValues.map(value=>Number(value));
+  if(!name||rawValues.some(value=>value==='')||values.some(value=>!Number.isFinite(value)||value<0)){showAppToast('Informe o nome e todos os valores nutricionais válidos.','error');return;}
+  if(values[0]>1000||values.slice(1).some(value=>value>100)){showAppToast('Confira os valores por 100 g antes de salvar.','error');return;}
+  const id=`manual-${Date.now().toString(36)}-${Math.random().toString(36).slice(2,6)}`;
+  const food={id,name,category:'Personalizado',kcal:values[0],p:values[1],c:values[2],f:values[3],unit:'porção',unitGrams:100,source:'manual'};food.incrementGrams=dietSuggestedStep(food);
+  if(addDietCatalogFood(food)){close();renderDietFoodCatalog();if(afterSave)afterSave();}
+ };
+}
+
 function openDietOptionEditor(mealId){
  const meal=dietPlan?.meals.find(item=>item.id===mealId);if(!meal)return;
  const option=meal.options[meal.selected||0];if(!option)return;
  let draft=JSON.parse(JSON.stringify(option));
  const modal=document.createElement('div');modal.className='app-modal app-dialog-overlay';
- const foodOptions=selected=>DIET_FOODS.map(food=>`<option value="${food.id}" ${food.id===selected?'selected':''}>${escapeHtml(food.name)}</option>`).join('');
- const rows=()=>draft.items.map((item,index)=>`<div class="diet-editor-row" data-editor-row="${index}"><label>Alimento<select data-editor-food="${index}">${foodOptions(item.foodId)}</select></label><label>Quantidade (g)<input data-editor-grams="${index}" type="number" min="1" max="1500" step="1" value="${Math.round(item.grams)}"></label><button type="button" class="danger-btn" data-editor-remove="${index}" aria-label="Remover alimento">×</button></div>`).join('');
- const renderRows=()=>{const target=modal.querySelector('#dietEditorRows');target.innerHTML=rows();target.querySelectorAll('[data-editor-remove]').forEach(btn=>btn.onclick=()=>{const index=Number(btn.dataset.editorRemove);readRows();draft.items.splice(index,1);renderRows();});target.querySelectorAll('[data-editor-food]').forEach(select=>select.onchange=()=>{const index=Number(select.dataset.editorFood);draft.items[index].foodId=select.value;});};
- modal.innerHTML=`<section class="modal-sheet diet-editor-sheet" role="dialog" aria-modal="true" aria-label="Editar alternativa alimentar"><div class="modal-head"><div><small>${escapeHtml(meal.label)}</small><h2>Editar alternativa</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><label class="diet-editor-name">Nome da alternativa<input id="dietEditorName" type="text" maxlength="70" value="${escapeHtml(draft.name)}"></label><div id="dietEditorRows"></div><button type="button" class="setting-btn diet-add-food" id="dietAddFood">＋ Adicionar alimento</button><p class="note">A quantidade é editada em gramas. O aplicativo recalcula calorias e macronutrientes ao salvar.</p><div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="primary-btn app-dialog-confirm">Salvar alternativa</button></div></section>`;
+ const foodOptions=selected=>DIET_FOODS.map(food=>`<option value="${escapeHtml(food.id)}" ${food.id===selected?'selected':''}>${escapeHtml(food.name)}</option>`).join('');
+ const rows=()=>draft.items.map((item,index)=>{const food=DIET_FOOD_BY_ID[item.foodId]||DIET_FOODS[0];const step=Number(item.stepGrams)||Number(food?.incrementGrams)||dietSuggestedStep(food);item.stepGrams=step;return `<div class="diet-editor-row" data-editor-row="${index}"><label class="diet-editor-food-label">Alimento<select data-editor-food="${index}">${foodOptions(item.foodId)}</select></label><label class="diet-editor-quantity-label">Quantidade (g)<span class="diet-grams-stepper"><button type="button" data-editor-adjust="-1" data-editor-index="${index}" aria-label="Diminuir ${step} gramas">−</button><input data-editor-grams="${index}" type="number" min="1" max="1500" step="1" value="${Math.round(item.grams)}"><button type="button" data-editor-adjust="1" data-editor-index="${index}" aria-label="Aumentar ${step} gramas">＋</button></span></label><label class="diet-editor-step-label">Ajuste<select data-editor-step-size="${index}"><option value="5" ${step===5?'selected':''}>5 g</option><option value="25" ${step===25?'selected':''}>25 g</option><option value="50" ${step===50?'selected':''}>50 g</option></select></label><button type="button" class="danger-btn" data-editor-remove="${index}" aria-label="Remover alimento">×</button></div>`;}).join('');
+ const renderRows=()=>{const target=modal.querySelector('#dietEditorRows');target.innerHTML=rows();target.querySelectorAll('[data-editor-remove]').forEach(btn=>btn.onclick=()=>{const index=Number(btn.dataset.editorRemove);readRows();draft.items.splice(index,1);renderRows();});target.querySelectorAll('[data-editor-food]').forEach(select=>select.onchange=()=>{readRows();const index=Number(select.dataset.editorFood);draft.items[index].foodId=select.value;draft.items[index].stepGrams=dietSuggestedStep(DIET_FOOD_BY_ID[select.value]);renderRows();});target.querySelectorAll('[data-editor-step-size]').forEach(select=>select.onchange=()=>{readRows();const index=Number(select.dataset.editorStepSize);draft.items[index].stepGrams=Number(select.value);});target.querySelectorAll('[data-editor-adjust]').forEach(button=>button.onclick=()=>{readRows();const index=Number(button.dataset.editorIndex),input=target.querySelector(`[data-editor-grams="${index}"]`),step=Number(draft.items[index].stepGrams)||25;const next=Math.min(1500,Math.max(1,(Number(input.value)||1)+Number(button.dataset.editorAdjust)*step));input.value=String(next);draft.items[index].grams=next;});};
+ modal.innerHTML=`<section class="modal-sheet diet-editor-sheet" role="dialog" aria-modal="true" aria-label="Editar alternativa alimentar"><div class="modal-head"><div><small>${escapeHtml(meal.label)}</small><h2>Editar alternativa</h2></div><button type="button" class="modal-close" aria-label="Fechar">×</button></div><label class="diet-editor-name">Nome da alternativa<input id="dietEditorName" type="text" maxlength="70" value="${escapeHtml(draft.name)}"></label><div id="dietEditorRows"></div><button type="button" class="setting-btn diet-add-food" id="dietAddFood">＋ Adicionar alimento</button><p class="note">Digite a quantidade em gramas ou use − e +. O intervalo pode ser ajustado para 5, 25 ou 50 g. Calorias e macronutrientes serão recalculados ao salvar.</p><div class="app-dialog-actions"><button type="button" class="app-dialog-cancel">Cancelar</button><button type="button" class="primary-btn app-dialog-confirm">Salvar alternativa</button></div></section>`;
  document.body.append(modal);requestAnimationFrame(()=>modal.classList.add('is-visible'));
  const close=()=>closeAppDialog(modal);modal.querySelector('.modal-close').onclick=close;modal.querySelector('.app-dialog-cancel').onclick=close;modal.addEventListener('click',event=>{if(event.target===modal)close();});
- function readRows(){const list=[...modal.querySelectorAll('[data-editor-grams]')];list.forEach(input=>{const index=Number(input.dataset.editorGrams);if(draft.items[index])draft.items[index].grams=Number(input.value)||0;});const foods=[...modal.querySelectorAll('[data-editor-food]')];foods.forEach(select=>{const index=Number(select.dataset.editorFood);if(draft.items[index])draft.items[index].foodId=select.value;});}
+ function readRows(){const list=[...modal.querySelectorAll('[data-editor-grams]')];list.forEach(input=>{const index=Number(input.dataset.editorGrams);if(draft.items[index])draft.items[index].grams=Number(input.value)||0;});const foods=[...modal.querySelectorAll('[data-editor-food]')];foods.forEach(select=>{const index=Number(select.dataset.editorFood);if(draft.items[index])draft.items[index].foodId=select.value;});const steps=[...modal.querySelectorAll('[data-editor-step-size]')];steps.forEach(select=>{const index=Number(select.dataset.editorStepSize);if(draft.items[index])draft.items[index].stepGrams=Number(select.value)||25;});}
  renderRows();
- modal.querySelector('#dietAddFood').onclick=()=>{readRows();draft.items.push({foodId:'chicken',grams:100});renderRows();};
- modal.querySelector('.app-dialog-confirm').onclick=()=>{readRows();if(!draft.items.length||draft.items.some(item=>!DIET_FOOD_BY_ID[item.foodId]||!Number.isFinite(Number(item.grams))||Number(item.grams)<=0||Number(item.grams)>1500)){showAppToast('Mantenha ao menos um alimento e informe quantidades entre 1 e 1.500 g.','error');return;}draft.name=modal.querySelector('#dietEditorName').value.trim()||'Alternativa personalizada';option.name=draft.name;option.items=draft.items.map(item=>({foodId:item.foodId,grams:Math.round(Number(item.grams))}));saveDietPlan();close();renderDiet();showAppToast('Alternativa atualizada.','success');};
+ modal.querySelector('#dietAddFood').onclick=()=>{readRows();draft.items.push({foodId:'chicken',grams:100,stepGrams:dietSuggestedStep(DIET_FOOD_BY_ID.chicken)});renderRows();};
+ modal.querySelector('.app-dialog-confirm').onclick=()=>{readRows();if(!draft.items.length||draft.items.some(item=>!DIET_FOOD_BY_ID[item.foodId]||!Number.isFinite(Number(item.grams))||Number(item.grams)<=0||Number(item.grams)>1500)){showAppToast('Mantenha ao menos um alimento e informe quantidades entre 1 e 1.500 g.','error');return;}draft.name=modal.querySelector('#dietEditorName').value.trim()||'Alternativa personalizada';option.name=draft.name;option.items=draft.items.map(item=>({foodId:item.foodId,grams:Math.round(Number(item.grams)),stepGrams:[5,25,50].includes(Number(item.stepGrams))?Number(item.stepGrams):dietSuggestedStep(DIET_FOOD_BY_ID[item.foodId])}));saveDietPlan();close();renderDiet();showAppToast('Alternativa atualizada.','success');};
 }
 
 function renderProgress(){
