@@ -1,40 +1,31 @@
-MEU TREINO — ATUALIZAÇÃO v1.5.0
+MEU TREINO — ATUALIZAÇÃO v1.5.1
 
-Esta atualização consolida correções de interface, formulários e finalização de treinos.
+Esta atualização parte da v1.5.0 e reúne refinamentos identificados nos testes em celular.
 
-Popups e navegação:
-- Popups ajustados à área útil do celular, acima da navegação inferior e abaixo da área do cabeçalho.
-- Rolagem vertical interna padronizada para que todo o conteúdo permaneça acessível.
-- A janela de detalhes do exercício e a janela “Registrar resultado” recebem os mesmos limites responsivos.
-- O menu “Tipo / intensidade” mantém as opções acessíveis com rolagem.
-- O botão Voltar do Android fecha primeiro o seletor ou popup aberto; a navegação da tela só ocorre quando não há sobreposições abertas.
+Perfil e medidas:
+- Ordem dos dados corporais: Peso atual (kg), Altura (cm) e Data de nascimento.
+- Removido “(cm)” dos rótulos das medidas corporais no Perfil e no registro semanal; a unidade permanece nos placeholders.
 
-Gerador de treinos:
-- Sequência dos campos: Equipamentos disponíveis, Preferência de equipamento e Cardio no plano.
-- Preferências e campos do plano permanecem dentro de uma área rolável.
+Treinos e descanso:
+- Removidos símbolos de check dos botões Concluir série e Concluir atividade.
+- Indicadores de séries concluídas usam marcador circular, sem check.
+- Removido o símbolo de seta de Iniciar descanso.
+- Botões Editar título e Editar treino passam a ter larguras iguais e texto alinhado em uma linha.
 
-Finalização do treino:
-- Campo “Calorias estimadas” ao lado de “Duração (min)”.
-- Estimativa atualizada automaticamente conforme duração e intensidade/MET.
-- Cálculo usa peso corporal do perfil e o mesmo MET de referência do registro da sessão.
-- Campos com larguras proporcionais e mesma altura; intensidade ocupa uma linha completa.
+Dieta e atividades:
+- Removido o check do estado “Consumida hoje”.
+- Card de calorias de Atividades Livres usa o rótulo compacto “kcal registradas/estimadas”.
+- Histórico de atividades exibe o valor com “kcal” uma única vez; o texto auxiliar informa apenas se o valor é estimado ou informado.
 
-Registros de peso e medidas:
-- Ações de salvar ficam no fluxo do formulário, depois do último campo, sem posição fixa nem sobreposição.
-- Removido o símbolo de check dos botões “Salvar registro” e “Salvar progresso”.
-
-Detalhamento mensal:
-- Calorias e distância aparecem com valor e unidade na primeira linha e descrição abaixo.
-
-Perfil e dados corporais:
-- Rótulos com alturas consistentes, colunas proporcionais e campos alinhados, inclusive quando um rótulo ocupa duas linhas.
+Histórico energético:
+- Separação visual entre data, total diário e detalhes das atividades, evitando que a data e o total pareçam um único texto.
 
 Preservações:
-- Arquivos de dados locais e funcionamento PWA mantidos.
-- A atualização invalida o cache anterior para carregar a versão 1.5.0.
-- Pasta “assets/exercises” não é incluída neste patch: deve ser preservada na raiz existente do GitHub Pages.
+- Dados locais, chaves de armazenamento, identidade do PWA e pasta assets/exercises permanecem preservados.
+- Cache atualizado para v1.5.1.
+- Este é um patch incremental: não apague a pasta assets nem os dados locais.
 
 Instalação:
 1. Extraia o conteúdo desta pasta na raiz do GitHub Pages, substituindo os arquivos correspondentes.
-2. Não apague a pasta “assets” nem os dados locais do aplicativo.
-3. Após publicar, feche e reabra o PWA. Se a versão antiga continuar aparecendo, atualize a página uma vez para concluir a troca do cache.
+2. Preserve a pasta assets existente.
+3. Após publicar, feche e reabra o PWA. Se necessário, atualize a página uma vez para concluir a troca do cache.
