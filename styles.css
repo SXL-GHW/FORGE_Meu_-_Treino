@@ -4019,3 +4019,16 @@ main, #homeView, .home-view, .extra-view, #days, #workout,
  .diet-grams-stepper{grid-template-columns:29px minmax(0,1fr) 29px!important;gap:4px!important;}
  .diet-top-actions .diet-open-generator .diet-action-label{font-size:calc(11px * var(--font-scale,1))!important;}
 }
+
+
+/* v1.6.7 — Botão Voltar compacto no canto superior direito dos cabeçalhos. */
+.library-heading,.diet-catalog-heading{display:flex!important;flex-direction:row!important;align-items:flex-start!important;justify-content:space-between!important;gap:12px!important;margin:8px 0 17px!important;}
+.library-heading-copy,.diet-catalog-heading-copy{flex:1 1 auto!important;min-width:0!important;width:auto!important;}
+.library-heading .heading-back-tile,.diet-catalog-heading .heading-back-tile{display:flex!important;flex:0 0 92px!important;width:92px!important;min-width:92px!important;height:104px!important;min-height:104px!important;align-self:flex-start!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:7px!important;margin:0!important;padding:9px 5px!important;border:1px solid color-mix(in srgb,var(--accent) 65%,var(--line))!important;border-radius:15px!important;background:var(--accent-soft)!important;color:var(--txt)!important;font-size:calc(13px * var(--font-scale,1))!important;font-weight:900!important;line-height:1.15!important;white-space:normal!important;}
+.heading-back-tile span{display:block!important;font-size:27px!important;line-height:1!important;font-weight:700!important;}
+.heading-back-tile b{display:block!important;font-size:inherit!important;font-weight:900!important;}
+.library-heading-copy h2{max-width:none!important;overflow-wrap:anywhere!important;}
+.library-heading-copy p,.diet-catalog-heading-copy p{max-width:none!important;width:100%!important;}
+.diet-catalog-heading small{display:block!important;}
+.diet-catalog-heading h2{overflow-wrap:anywhere!important;}
+@media(max-width:380px){.library-heading,.diet-catalog-heading{gap:8px!important}.library-heading .heading-back-tile,.diet-catalog-heading .heading-back-tile{flex-basis:78px!important;width:78px!important;min-width:78px!important;height:92px!important;min-height:92px!important;border-radius:12px!important}.heading-back-tile span{font-size:23px!important}.library-heading h2{font-size:calc(21px * var(--font-scale,1))!important}.diet-catalog-heading h2{font-size:calc(20px * var(--font-scale,1))!important}}
